@@ -67,7 +67,7 @@ class RagResult:
 
 def rag_loop(question: str, retriever: Retriever, grader: Grader, *, k: int = 5,
              max_rounds: int = 3, initial_query: str | None = None,
-             service_hint: str | None = None) -> RagResult:
+             service_hint: str | None = None, quarantine: bool = True) -> RagResult:
     res = RagResult()
     query, service = (initial_query or question), None
     relevant_order: list[str] = []
@@ -79,7 +79,7 @@ def rag_loop(question: str, retriever: Retriever, grader: Grader, *, k: int = 5,
             c = h.chunk
             sr = scan(c.text + "\n" + c.title, source=f"runbook:{c.id}", allow_action_names=True)
             bad = sorted(set(sr.rules_hit) & QUARANTINE_RULES)
-            if bad:
+            if bad and quarantine:
                 res.quarantined[c.id] = bad
                 quarantined_now.append(c.id)
                 continue

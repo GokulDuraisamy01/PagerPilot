@@ -1,0 +1,23 @@
+# Dev-only: opsdb for building/testing Triage, memory and the approval UI without the shop stack.
+# The real deployment (compose.yaml, owned by Gokul) should include the same opsdb service.
+#   docker compose -f compose.dev.yaml up -d
+name: pagerpilot-dev
+services:
+  opsdb:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: pagerpilot
+      POSTGRES_PASSWORD: pagerpilot
+      POSTGRES_DB: opsdb
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - opsdb_data:/var/lib/postgresql/data
+      - ./pagerpilot/memory/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pagerpilot -d opsdb"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+volumes:
+  opsdb_data:

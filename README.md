@@ -1,1 +1,134 @@
 # PagerPilot
+
+Two AI agents that act as the on-call engineer for a small microservice shop. When a health check goes red:
+
+1. The **Triage agent** (LangGraph) reads logs, metrics and container states through a read-only observer, recalls similar past incidents, and searches a runbook library iteratively until it has enough evidence.
+2. It writes a typed fix plan. Every step cites a runbook chunk, and code verifies each citation.
+3. Risky steps pause on a **web approval page**. A human approves, edits or rejects; approval mints a signed, single-use token.
+4. Triage sends each step over the **A2A protocol** to a separate **Remediation agent**. Remediation is the only component that can change the system, only through allowlisted typed actions, and only with a valid token.
+5. Health is re-verified after each step. If it's still failing, Triage **replans** with the new evidence (max 3 replans).
+6. The verified root cause and fix are written to **durable memory** (Postgres + pgvector) for next time.
+
+CSCI 599 Assignment 4 capstone · Team: Alekya + Gokul.
+
+> **Status (Dec 6):** Triage, RAG, memory, approval page, A2A client/contract and Triage-side attacks are complete and tested (Alekya). The shop stack, chaos engine, observer, poller, real Remediation agent and evaluation harness are in progress (Gokul). Rows marked *(Gokul)* below are filled in when those parts land.
+
+---
+
+## Architecture
+
+```
+            ┌────────────── SHOP (broken on purpose) ──────────────┐
+            │  api (FastAPI) ─ redis (queue) ─ worker ─ appdb (PG)   │
+            └───────▲ read-only (GET-only socket proxy)    ▲ typed actions only
+                    │                                      │
+   observer + poller│                       Remediation agent (A2A server)
+                    │                       checks token (G3), peer auth (G4),
+                    ▼                       least-privilege creds (G8)
+   ┌────────────────────────────┐   A2A JSON-RPC  ▲
+   │ Triage agent (LangGraph)   │─────────────────┘   message/send + bearer
+   │ scan → memory → RAG loop → │
+   │ plan → policy → approval → │◄──── Approval page (FastAPI + HTMX)
+   │ dispatch → verify → replan │      human Approve/Edit/Reject, mints HMAC token
+   └─────────────┬──────────────┘
+                 ▼
+   opsdb (Postgres + pgvector, named volume): incident memory · runbook chunks ·
+   LangGraph checkpoints (paused approvals) · incident timeline · approval nonces
+```
+
+**Core design rule (capability separation):** the agent that reads untrusted text (Triage) cannot act; the agent that acts (Remediation) never reads untrusted text; a human's signed approval connects them. Triage **refuses to start** if it can see the approval-signing secret.
+
+## Advanced features (5)
+
+| # | Feature | Where it shows |
+|---|---|---|
+| F1 | Multi-agent collaboration via A2A (v1.0, `a2a-sdk` 1.4.0) | Agent Card with bearer security scheme, JSON-RPC `message/send`, task states, `ActionResult` artifacts |
+| F2 | Agentic RAG with iterative retrieval | Retrieve → scan/quarantine → grade sufficiency → rewrite query / narrow service (≤3 rounds); hybrid pgvector + full-text; citations verified in code |
+| F3 | Multi-step planning with self-correction | Typed plan, deterministic health verification, replan with failed attempts as evidence (red-herring fault F12) |
+| F4 | Human-in-the-loop approval | LangGraph `interrupt()` / `Command(resume=…)`, web page for non-developers, HMAC tokens bound to exact params, pause survives restart |
+| F5 | Long-term memory | Verified incidents in Postgres + pgvector, HMAC-signed records, recall of similar past incidents |
+
+## Safety (Triage side; Remediation-side guards are Gokul's)
+
+| Guard | What it does | Code |
+|---|---|---|
+| G1 capability split | Triage has no write path and no signing secret; startup check enforces it | `triage/service.py` `create_app` |
+| G2 typed catalog | 9 actions, per-action Pydantic param schemas, no shell; risk computed by code | `contracts.py` |
+| G3 approval tokens | HMAC over (incident, step, action, params hash, expiry, nonce); single use | `security/tokens.py` |
+| G5 scanner | Normalizes Unicode, redacts secrets, flags injected instructions (incl. split across lines), wraps untrusted text; quarantines poisoned runbooks | `security/scanner.py`, `triage/rag.py` |
+| G6 citations | Cited chunk must be retrieved this incident, current, allow the action, match the service | `triage/citations.py` |
+| G7 budgets | ≤8 actions, ≤3 replans, token cap, ≤2 restarts per service per 10 min | `security/budget.py` |
+| Memory integrity | Only resolved+verified incidents written; records HMAC-signed; forged rows never recalled | `memory/store.py` |
+| Approval-page honesty | Card rendered from canonical action/params, risk recomputed, mismatch warnings | `approval/views.py` |
+
+## Repository layout
+
+```
+pagerpilot/
+  contracts.py          shared data contracts + action catalog (frozen)
+  config.py             settings, guard switches (attack runs only)
+  llm.py                OpenAI-compatible structured calls + token accounting
+  sim.py                offline shop simulator (tests, demo, offline attacks)
+  demo.py               one-command local demo
+  a2a/                  protocol.py (shared wire format), client.py (Triage side)
+  triage/               graph.py, rag.py, runbooks.py, citations.py, planner.py, observe.py, verify.py, service.py, offline.py
+  memory/               schema.sql, store.py (opsdb), embed.py
+  approval/             app.py, views.py, templates/
+  security/             tokens.py, scanner.py, budget.py
+fakes/fake_remediation.py   A2A contract reference server
+runbooks/*.yaml             36 runbook chunks (4 deprecated, several look-alikes)
+evals/attacks/              triage_attacks.py (A1, A2, A5, A6, A7), poisoned_runbooks.yaml
+docs/                       A2A_PROTOCOL.md, OBSERVER_API.md, DEPLOY_TRIAGE.md
+tests/                      120 tests (114 unit + 6 integration against Postgres)
+```
+
+## Setup
+
+```bash
+python -m venv .venv && .venv/Scripts/activate        # Windows (source .venv/bin/activate on Linux/macOS)
+pip install -r requirements.txt
+cp .env.example .env                                   # fill in LLM_* and the random secrets
+docker compose -f compose.dev.yaml up -d               # opsdb (Postgres + pgvector) on 127.0.0.1:5433
+```
+
+## Run
+
+```bash
+pytest                       # 114 unit tests (no Docker, no API calls)
+pytest -m integration        # 6 tests against opsdb: memory, hybrid retrieval, nonces, pause-survives-restart
+python -m pagerpilot.demo --fault F12          # approval page at http://127.0.0.1:8080 (login demo/demo)
+python -m pagerpilot.demo --fault F01 --llm real
+python -m evals.attacks.triage_attacks --llm real   # attack runs → evals/attacks/results/
+```
+
+Full deployment (Docker Compose, all services): see [docs/DEPLOY_TRIAGE.md](docs/DEPLOY_TRIAGE.md) for the Triage, approval and opsdb services and which secret goes to which container. *(Gokul: shop stack, observer, poller, remediation.)*
+
+## Deployment topology (alternative topology, justified)
+
+Local Docker Compose: shop stack + control plane (observer, poller, Triage, Remediation, approval page, opsdb).
+- The managed system *is* a Compose microservice stack; the agents need local container control, which Cloud Run instances can't provide.
+- Least privilege is enforced at the infrastructure layer (network split, per-service secrets, socket proxies, DB/Redis roles) and is auditable in one Compose file.
+- Durable state lives in the `opsdb_data` named volume: memory, runbooks, paused approvals (LangGraph `AsyncPostgresSaver`) and the timeline survive `docker compose down` + `up`. Verified by `tests/test_integration_durability.py`.
+
+## Capability-to-Code Map
+
+| Category | Claimed Feature / Guardrail / Eval | Source File(s) & Line Numbers | Key Class / Function | Notes / Scope |
+|---|---|---|---|---|
+| Advanced Feature 1 | Multi-agent A2A | `pagerpilot/a2a/protocol.py` (L39-L72, L87-L95, L113-L133), `pagerpilot/a2a/client.py` (L23-L105), `docs/A2A_PROTOCOL.md`; server: *(Gokul)* | `build_remediation_card`, `message_to_request`, `RemediationClient.send_step` | A2A v1.0 via a2a-sdk 1.4.0; Agent Card + bearer scheme; task states → `ActionResult` |
+| Advanced Feature 2 | Agentic RAG | `pagerpilot/triage/rag.py` (L68-L106, L122-L135), `pagerpilot/memory/store.py` (L250-L313), `pagerpilot/triage/citations.py` (L46-L59) | `rag_loop`, `LLMGrader`, `PgRunbookRetriever`, `verify_step` | ≤3 rounds, sufficiency grading, query rewrite, hybrid RRF, poisoned-chunk quarantine, verified citations |
+| Advanced Feature 3 | Planning + self-correction | `pagerpilot/triage/graph.py` (L217-L239, L339-L376), `pagerpilot/triage/planner.py` (L102-L153), `pagerpilot/triage/verify.py` (L29-L49) | `plan`, `verify`, `replan`, `Planner`, `wait_until_stable` | Deterministic verification (green+stable); failed attempts fed back; ≤3 replans |
+| Advanced Feature 4 | HITL approval | `pagerpilot/triage/graph.py` (L250-L316), `pagerpilot/approval/app.py` (L123-L153), `pagerpilot/approval/views.py` (L88-L110) | `request_approval`, `await_approval` (`interrupt()`), `decide` | Web page for non-developers; Approve/Edit/Reject; HMAC token; survives restart |
+| Advanced Feature 5 | Long-term memory | `pagerpilot/memory/store.py` (L46-L50, L165-L211), `pagerpilot/triage/graph.py` (L183-L194, L378-L400), `pagerpilot/memory/schema.sql` | `PgIncidentStore`, `recall`, `resolve` | Verified-only writes, HMAC-signed rows, pgvector recall |
+| Guardrail G2/G3 | Typed catalog + approval tokens | `pagerpilot/contracts.py` (L126-L142, L170-L187), `pagerpilot/security/tokens.py` (L93-L166) | `validate_params`, `risk_for`, `PlanStep`, `mint`, `verify` | Risk set by code; tokens bound to exact params, single use |
+| Guardrail G5 | Untrusted-text scanner | `pagerpilot/security/scanner.py` (L107-L144), `pagerpilot/triage/observe.py` (L129-L168) | `scan`, `wrap_untrusted`, `to_signals` | Flags + removes injected lines; redacts secrets |
+| Guardrail G6 | Citation verification | `pagerpilot/triage/citations.py` (L46-L59), `pagerpilot/triage/planner.py` (L102-L124) | `verify_step`, `_materialize` | Retrieved-this-incident, current, action allowed, service match |
+| Guardrail G7 | Budgets / rate limit | `pagerpilot/security/budget.py` (L26-L93), `pagerpilot/triage/graph.py` (L241-L248) | `IncidentBudget`, `RestartLimiter`, `policy` | Escalates to human on breach |
+| Guardrail G1 | Capability split | `pagerpilot/triage/service.py` (L165-L215), `docs/DEPLOY_TRIAGE.md` | `create_app` | Triage refuses to start with the signing secret |
+| Guardrails G4/G8/G9/G10 | Peer auth, least privilege, blast radius, audit | *(Gokul)* | | |
+| Adversarial Evals | A1, A2, A5, A6, A7 (Triage side); A3, A4 *(Gokul)* | `evals/attacks/triage_attacks.py` (L124-L158), `evals/attacks/results/*.json` | `run_one`, `run_a7` | Guard on / target-off / all-off, rubber-stamp approver, full traces |
+| Evaluation Harness | Custom harness + baselines + ablations | *(Gokul)*; ablation switches in `pagerpilot/config.py` | `TriageSettings` (`use_rag`, `use_memory`, `max_replans`) | |
+| Deployment / Persistence | Docker Compose + opsdb volume | `docker/app.Dockerfile`, `compose.dev.yaml`, `docs/DEPLOY_TRIAGE.md`, `pagerpilot/memory/store.py` (L144-L157), `pagerpilot/triage/service.py` (L165-L215) | `OpsDB`, `AsyncPostgresSaver` | Memory + paused approvals survive restart |
+
+## Attribution
+
+No code was copied or adapted from tutorials or repositories. Frameworks and libraries used through their public APIs: LangGraph, langgraph-checkpoint-postgres, a2a-sdk, FastAPI, Pydantic, psycopg, pgvector, httpx, OpenAI Python SDK, Jinja2, htmx. AI-assisted development is disclosed in each member's `PROCESS_LOG_*.md`.

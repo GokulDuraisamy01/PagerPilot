@@ -39,11 +39,19 @@ class LLMError(RuntimeError):
     pass
 
 
+# Keywords some OpenAI-compatible strict modes reject. Pydantic re-validates every response,
+# so these constraints are still enforced; they're just not sent to the model.
+_UNSUPPORTED = {"default", "title", "maxLength", "minLength", "maxItems", "minItems",
+                "pattern", "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum"}
+
+
 def _strict_schema(model: type[BaseModel]) -> dict:
     schema = model.model_json_schema()
 
     def fix(node: Any) -> None:
         if isinstance(node, dict):
+            for k in [k for k in node if k in _UNSUPPORTED and not isinstance(node.get(k), dict)]:
+                del node[k]
             if node.get("type") == "object" and "properties" in node:
                 node["additionalProperties"] = False
                 node["required"] = list(node["properties"].keys())
