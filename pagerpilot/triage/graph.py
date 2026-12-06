@@ -165,7 +165,8 @@ def build_graph(deps: TriageDeps):
 
     async def gather(state: TriageState):
         snap = await asyncio.to_thread(deps.observer.snapshot)
-        bundle = to_signals(snap, scanner=g.scanner, ref_prefix=f"{state['incident_id']}:r{state.get('revision', 0)}")
+        bundle = to_signals(snap, scanner=g.scanner, wrap=g.prompt_hardening,
+                            ref_prefix=f"{state['incident_id']}:r{state.get('revision', 0)}")
         sig = [x.model_dump(mode="json") for x in bundle.signals]
         ev(state, "signals", revision=state.get("revision", 0), red=snap.red, signals=sig)
         for f in bundle.findings:
@@ -221,10 +222,11 @@ def build_graph(deps: TriageDeps):
         chunks = [usable[i] for i in order if i in usable][:8]
         prompt = build_prompt(incident_id=state["incident_id"], signals_text=state["signals_text"], chunks=chunks,
                               memory_hints=state.get("memory_hits", []), history=state.get("attempts", []),
-                              human_feedback=state.get("human_feedback", []), scanner=g.scanner)
+                              human_feedback=state.get("human_feedback", []), scanner=g.scanner,
+                              wrap=g.prompt_hardening)
         result = await asyncio.to_thread(deps.planner.plan, incident_id=state["incident_id"],
                                          revision=state.get("revision", 0), prompt=prompt, usable=usable,
-                                         check_citations=g.citations and s.use_rag)
+                                         check_citations=g.citations and s.use_rag, hardened=g.prompt_hardening)
         for v in result.violations:
             ev(state, "guard_block", guard="G6_citation" if v["reason"] != "invalid_params" else "G2_catalog",
                where="plan", **v)

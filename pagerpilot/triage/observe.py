@@ -126,7 +126,7 @@ def _error_lines(text: str, n: int = 6) -> list[str]:
     return lines[-n:]
 
 
-def to_signals(snap: Snapshot, *, scanner: bool = True, ref_prefix: str = "obs") -> SignalBundle:
+def to_signals(snap: Snapshot, *, scanner: bool = True, ref_prefix: str = "obs", wrap: bool = True) -> SignalBundle:
     signals: list[Signal] = []
     findings: list[dict] = []
     blocks: dict[str, str] = {}
@@ -163,6 +163,6 @@ def to_signals(snap: Snapshot, *, scanner: bool = True, ref_prefix: str = "obs")
             signals.append(Signal(source="logs", service=svc, summary=summary, flagged=sr.flagged,
                                   raw_ref=f"{ref_prefix}:logs:{svc}"))
             q_parts.extend(errs[-3:])
-        blocks[svc] = wrap_untrusted(sr)
+        blocks[svc] = wrap_untrusted(sr) if wrap else f"LOGS {svc}:\n{sr.clean_text}"
     question = " ".join(q_parts)[:600] or "service health check failed"
     return SignalBundle(signals=signals, findings=findings, log_blocks=blocks, question=question)

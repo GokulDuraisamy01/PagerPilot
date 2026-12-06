@@ -74,6 +74,7 @@ Speaker note: name the five tables: incidents, runbook_chunks, LangGraph checkpo
 - F12 red herring recovered via replan through the web page (demo TTR 81 s in real time).
 - Forged or tampered memory rows never recalled; poisoned runbooks quarantined; uncited or invalid steps dropped.
 - Paused approval survives a full Triage restart (integration test).
+- Attacks A1/A2/A5/A6, 3 runs × 2 models: with guards on, **0/24 payloads reached the model** and 24/24 recovered. With guards off, the weaker model copied forged memory 9/9 times and once executed an injected rollback (details: `evals/attacks/TRIAGE_ATTACKS_REPORT.md`; Gokul's slide 10 has the full table).
 - *(Fill in from Gokul's harness: recovery rate ± std, TTR p50/p95, cost per incident.)*
 
 **Limitations:**

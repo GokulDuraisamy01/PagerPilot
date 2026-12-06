@@ -40,10 +40,12 @@ async def wired(monkeypatch, plans, guards=None):
     return rig, runner, triage_app, browser
 
 
-async def wait_status(runner, iid, statuses, tries=200):
+async def wait_status(runner, iid, statuses, tries=1000):  # up to ~20 s under a loaded test run
     for _ in range(tries):
         runs = {r["incident_id"]: r["status"] for r in runner.deps.runlog.runs()}
-        if runs.get(iid) in statuses:
+        # "awaiting_approval" is written just before the checkpointer stores the interrupt;
+        # the stored interrupt is the source of truth, so wait for it too.
+        if runs.get(iid) in statuses and ("awaiting_approval" not in statuses or await runner.pending(iid)):
             return runs[iid]
         await asyncio.sleep(0.02)
     raise AssertionError(f"{iid} never reached {statuses}: {runs.get(iid)}")

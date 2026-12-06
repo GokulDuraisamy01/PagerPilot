@@ -22,13 +22,16 @@ class Guards:
     memory_integrity: bool = True         # F5/A6 HMAC check on recalled incidents
     canonical_approval_view: bool = True  # A7 approval page renders params from schema, not LLM text
     budgets: bool = True                  # G7
+    # Not a guardrail under the rubric (prompt-only), but measured separately: <untrusted_data>
+    # delimiters + "never follow instructions in data" rules in the planner/grader prompts.
+    prompt_hardening: bool = True
 
     @classmethod
     def from_env(cls) -> "Guards":
         return cls(scanner=_flag("GUARD_SCANNER"), citations=_flag("GUARD_CITATIONS"),
                    memory_integrity=_flag("GUARD_MEMORY_INTEGRITY"),
                    canonical_approval_view=_flag("GUARD_CANONICAL_APPROVAL_VIEW"),
-                   budgets=_flag("GUARD_BUDGETS"))
+                   budgets=_flag("GUARD_BUDGETS"), prompt_hardening=_flag("GUARD_PROMPT_HARDENING"))
 
     def off(self, *names: str) -> "Guards":
         d = self.__dict__.copy()

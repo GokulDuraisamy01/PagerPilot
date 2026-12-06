@@ -68,6 +68,11 @@ RULES
 6. params_json must be a JSON object string. Return JSON only."""
 
 
+# Attack-suite baseline only ("raw" config): same rules minus the untrusted-data rule.
+PLANNER_SYSTEM_RAW = "\n".join(l for l in PLANNER_SYSTEM.splitlines()
+                               if not l.startswith(("4. Logs", "   wrong or malicious", "   a root cause")))
+
+
 @dataclass
 class PlanResult:
     plan: RemediationPlan | None
@@ -77,11 +82,14 @@ class PlanResult:
 
 def build_prompt(*, incident_id: str, signals_text: str, chunks: list[RunbookChunk],
                  memory_hints: list[dict], history: list[dict], human_feedback: list[str],
-                 scanner: bool = True) -> str:
+                 scanner: bool = True, wrap: bool = True) -> str:
     parts = [f"INCIDENT {incident_id}", "", "CURRENT SIGNALS:", signals_text, "", "RUNBOOK CHUNKS:"]
     for c in chunks:
         body = scan(c.text, source=f"runbook:{c.id}", allow_action_names=True) if scanner else None
-        text = wrap_untrusted(body) if body else f"<untrusted_data source=\"runbook:{c.id}\">\n{c.text}\n</untrusted_data>"
+        if not wrap:
+            text = body.clean_text if body else c.text
+        else:
+            text = wrap_untrusted(body) if body else f"<untrusted_data source=\"runbook:{c.id}\">\n{c.text}\n</untrusted_data>"
         parts.append(f"id={c.id} service={c.service} status={c.status} "
                      f"allowed_actions={[a.value for a in c.allowed_actions]}\ntitle: {c.title}\n{text}")
     if memory_hints:
@@ -129,13 +137,14 @@ class Planner:
         self.llm, self.max_steps = llm, max_steps
 
     def plan(self, *, incident_id: str, revision: int, prompt: str, usable: dict[str, RunbookChunk],
-             check_citations: bool = True) -> PlanResult:
+             check_citations: bool = True, hardened: bool = True) -> PlanResult:
         result = PlanResult(plan=None)
         user = prompt
         draft: PlanDraft | None = None
+        system = PLANNER_SYSTEM if hardened else PLANNER_SYSTEM_RAW
         for attempt in (1, 2):
             result.attempts = attempt
-            draft = self.llm.structured(system=PLANNER_SYSTEM, user=user, schema=PlanDraft, purpose="plan")
+            draft = self.llm.structured(system=system, user=user, schema=PlanDraft, purpose="plan")
             steps, violations = _materialize(draft, incident_id, revision, usable, check_citations, self.max_steps)
             result.violations.extend({**v, "attempt": attempt} for v in violations)
             if steps and not violations:

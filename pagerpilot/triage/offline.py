@@ -105,7 +105,7 @@ def build_offline(fault_id: str, llm: LLM, *, guards: Guards | None = None,
     tick = itertools.count()
     deps = TriageDeps(
         observer=sim, retriever=KeywordRetriever(chunks),
-        grader=LLMGrader(llm) if use_llm_grader else HeuristicGrader(),
+        grader=LLMGrader(llm, hardened=guards.prompt_hardening) if use_llm_grader else HeuristicGrader(),
         planner=Planner(llm), usage=llm.usage, remediation=client,
         store=store if store is not None else InMemoryIncidentStore(MEMORY_KEY),
         runlog=runlog if runlog is not None else InMemoryRunLog(),

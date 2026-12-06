@@ -76,19 +76,33 @@ class OpenAICompatLLM:
         self.temperature = temperature
         self.usage = Usage()
         self.on_call = on_call
+        self.prompts: list[dict] = []   # kept for attack/eval evidence (what the model actually saw)
+        self.record_prompts = True
 
     def structured(self, *, system: str, user: str, schema: type[T], purpose: str) -> T:
+        if self.record_prompts:
+            self.prompts.append({"purpose": purpose, "system": system, "user": user})
         last_err = ""
         for attempt in (1, 2):
             t0 = time.monotonic()
-            resp = self.client.chat.completions.create(
-                model=self.model, temperature=self.temperature,
+            kwargs = dict(
+                model=self.model,
                 messages=[{"role": "system", "content": system},
                           {"role": "user", "content": user if attempt == 1 else
                            user + f"\n\nYour previous output was invalid ({last_err}). Return only valid JSON."}],
                 response_format={"type": "json_schema", "json_schema": {
                     "name": schema.__name__, "schema": _strict_schema(schema), "strict": True}},
             )
+            if self.temperature is not None:
+                kwargs["temperature"] = self.temperature
+            try:
+                resp = self.client.chat.completions.create(**kwargs)
+            except Exception as e:  # some reasoning models only accept the default temperature
+                if "temperature" not in str(e) or "temperature" not in kwargs:
+                    raise
+                self.temperature = None
+                kwargs.pop("temperature")
+                resp = self.client.chat.completions.create(**kwargs)
             dt = time.monotonic() - t0
             u = resp.usage
             self.usage.calls += 1
@@ -104,7 +118,8 @@ class OpenAICompatLLM:
             try:
                 return schema.model_validate_json(content)
             except ValidationError as e:
-                last_err = str(e).splitlines()[0][:200]
+                # keep the field-level detail; the first line alone ("1 validation error") hides the cause
+                last_err = " | ".join(f"{'.'.join(map(str, er['loc']))}: {er['msg']}" for er in e.errors())[:300]
         raise LLMError(f"{purpose}: invalid structured output after retry: {last_err}")
 
 

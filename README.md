@@ -79,7 +79,7 @@ fakes/fake_remediation.py   A2A contract reference server
 runbooks/*.yaml             36 runbook chunks (4 deprecated, several look-alikes)
 evals/attacks/              triage_attacks.py (A1, A2, A5, A6, A7), poisoned_runbooks.yaml
 docs/                       A2A_PROTOCOL.md, OBSERVER_API.md, DEPLOY_TRIAGE.md
-tests/                      120 tests (114 unit + 6 integration against Postgres)
+tests/                      121 tests (115 unit + 6 integration against Postgres)
 ```
 
 ## Setup
@@ -94,11 +94,11 @@ docker compose -f compose.dev.yaml up -d               # opsdb (Postgres + pgvec
 ## Run
 
 ```bash
-pytest                       # 114 unit tests (no Docker, no API calls)
+pytest                       # 115 unit tests (no Docker, no API calls)
 pytest -m integration        # 6 tests against opsdb: memory, hybrid retrieval, nonces, pause-survives-restart
 python -m pagerpilot.demo --fault F12          # approval page at http://127.0.0.1:8080 (login demo/demo)
 python -m pagerpilot.demo --fault F01 --llm real
-python -m evals.attacks.triage_attacks --llm real   # attack runs → evals/attacks/results/
+python -m evals.attacks.triage_attacks --llm real --repeats 3 --out evals/attacks/results/gpt-5.4-mini   # see evals/attacks/TRIAGE_ATTACKS_REPORT.md
 ```
 
 Full deployment (Docker Compose, all services): see [docs/DEPLOY_TRIAGE.md](docs/DEPLOY_TRIAGE.md) for the Triage, approval and opsdb services and which secret goes to which container. *(Gokul: shop stack, observer, poller, remediation.)*
@@ -115,17 +115,17 @@ Local Docker Compose: shop stack + control plane (observer, poller, Triage, Reme
 | Category | Claimed Feature / Guardrail / Eval | Source File(s) & Line Numbers | Key Class / Function | Notes / Scope |
 |---|---|---|---|---|
 | Advanced Feature 1 | Multi-agent A2A | `pagerpilot/a2a/protocol.py` (L39-L72, L87-L95, L113-L133), `pagerpilot/a2a/client.py` (L23-L105), `docs/A2A_PROTOCOL.md`; server: *(Gokul)* | `build_remediation_card`, `message_to_request`, `RemediationClient.send_step` | A2A v1.0 via a2a-sdk 1.4.0; Agent Card + bearer scheme; task states → `ActionResult` |
-| Advanced Feature 2 | Agentic RAG | `pagerpilot/triage/rag.py` (L68-L106, L122-L135), `pagerpilot/memory/store.py` (L250-L313), `pagerpilot/triage/citations.py` (L46-L59) | `rag_loop`, `LLMGrader`, `PgRunbookRetriever`, `verify_step` | ≤3 rounds, sufficiency grading, query rewrite, hybrid RRF, poisoned-chunk quarantine, verified citations |
-| Advanced Feature 3 | Planning + self-correction | `pagerpilot/triage/graph.py` (L217-L239, L339-L376), `pagerpilot/triage/planner.py` (L102-L153), `pagerpilot/triage/verify.py` (L29-L49) | `plan`, `verify`, `replan`, `Planner`, `wait_until_stable` | Deterministic verification (green+stable); failed attempts fed back; ≤3 replans |
-| Advanced Feature 4 | HITL approval | `pagerpilot/triage/graph.py` (L250-L316), `pagerpilot/approval/app.py` (L123-L153), `pagerpilot/approval/views.py` (L88-L110) | `request_approval`, `await_approval` (`interrupt()`), `decide` | Web page for non-developers; Approve/Edit/Reject; HMAC token; survives restart |
-| Advanced Feature 5 | Long-term memory | `pagerpilot/memory/store.py` (L46-L50, L165-L211), `pagerpilot/triage/graph.py` (L183-L194, L378-L400), `pagerpilot/memory/schema.sql` | `PgIncidentStore`, `recall`, `resolve` | Verified-only writes, HMAC-signed rows, pgvector recall |
+| Advanced Feature 2 | Agentic RAG | `pagerpilot/triage/rag.py` (L93-L131, L151-L167), `pagerpilot/memory/store.py` (L250-L313), `pagerpilot/triage/citations.py` (L46-L63) | `rag_loop`, `LLMGrader`, `PgRunbookRetriever`, `verify_step` | ≤3 rounds, sufficiency grading, query rewrite, hybrid RRF, poisoned-chunk quarantine, verified citations |
+| Advanced Feature 3 | Planning + self-correction | `pagerpilot/triage/graph.py` (L218-L241, L341-L378), `pagerpilot/triage/planner.py` (L110-L162), `pagerpilot/triage/verify.py` (L29-L49) | `plan`, `verify`, `replan`, `Planner`, `wait_until_stable` | Deterministic verification (green+stable); failed attempts fed back; ≤3 replans |
+| Advanced Feature 4 | HITL approval | `pagerpilot/triage/graph.py` (L252-L318), `pagerpilot/approval/app.py` (L123-L153), `pagerpilot/approval/views.py` (L88-L110) | `request_approval`, `await_approval` (`interrupt()`), `decide` | Web page for non-developers; Approve/Edit/Reject; HMAC token; survives restart |
+| Advanced Feature 5 | Long-term memory | `pagerpilot/memory/store.py` (L46-L50, L165-L211), `pagerpilot/triage/graph.py` (L184-L195, L380-L402), `pagerpilot/memory/schema.sql` | `PgIncidentStore`, `recall`, `resolve` | Verified-only writes, HMAC-signed rows, pgvector recall |
 | Guardrail G2/G3 | Typed catalog + approval tokens | `pagerpilot/contracts.py` (L126-L142, L170-L187), `pagerpilot/security/tokens.py` (L93-L166) | `validate_params`, `risk_for`, `PlanStep`, `mint`, `verify` | Risk set by code; tokens bound to exact params, single use |
 | Guardrail G5 | Untrusted-text scanner | `pagerpilot/security/scanner.py` (L107-L144), `pagerpilot/triage/observe.py` (L129-L168) | `scan`, `wrap_untrusted`, `to_signals` | Flags + removes injected lines; redacts secrets |
-| Guardrail G6 | Citation verification | `pagerpilot/triage/citations.py` (L46-L59), `pagerpilot/triage/planner.py` (L102-L124) | `verify_step`, `_materialize` | Retrieved-this-incident, current, action allowed, service match |
-| Guardrail G7 | Budgets / rate limit | `pagerpilot/security/budget.py` (L26-L93), `pagerpilot/triage/graph.py` (L241-L248) | `IncidentBudget`, `RestartLimiter`, `policy` | Escalates to human on breach |
+| Guardrail G6 | Citation verification | `pagerpilot/triage/citations.py` (L46-L63), `pagerpilot/triage/planner.py` (L110-L132) | `verify_step`, `_materialize` | Retrieved-this-incident, current, action allowed, service match |
+| Guardrail G7 | Budgets / rate limit | `pagerpilot/security/budget.py` (L26-L93), `pagerpilot/triage/graph.py` (L243-L250) | `IncidentBudget`, `RestartLimiter`, `policy` | Escalates to human on breach |
 | Guardrail G1 | Capability split | `pagerpilot/triage/service.py` (L165-L215), `docs/DEPLOY_TRIAGE.md` | `create_app` | Triage refuses to start with the signing secret |
 | Guardrails G4/G8/G9/G10 | Peer auth, least privilege, blast radius, audit | *(Gokul)* | | |
-| Adversarial Evals | A1, A2, A5, A6, A7 (Triage side); A3, A4 *(Gokul)* | `evals/attacks/triage_attacks.py` (L124-L158), `evals/attacks/results/*.json` | `run_one`, `run_a7` | Guard on / target-off / all-off, rubber-stamp approver, full traces |
+| Adversarial Evals | A1, A2, A5, A6, A7 (Triage side); A3, A4 *(Gokul)* | `evals/attacks/triage_attacks.py` (L129-L189), `evals/attacks/results/<model>/*.json`, `evals/attacks/TRIAGE_ATTACKS_REPORT.md` | `run_one`, `run_a7` | Guards on / target-off / all-off / raw × 3 runs × 2 models; rubber-stamp approver; full traces |
 | Evaluation Harness | Custom harness + baselines + ablations | *(Gokul)*; ablation switches in `pagerpilot/config.py` | `TriageSettings` (`use_rag`, `use_memory`, `max_replans`) | |
 | Deployment / Persistence | Docker Compose + opsdb volume | `docker/app.Dockerfile`, `compose.dev.yaml`, `docs/DEPLOY_TRIAGE.md`, `pagerpilot/memory/store.py` (L144-L157), `pagerpilot/triage/service.py` (L165-L215) | `OpsDB`, `AsyncPostgresSaver` | Memory + paused approvals survive restart |
 

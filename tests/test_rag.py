@@ -124,6 +124,12 @@ def test_citation_rules(chunks):
     assert verify_step(_step("restart_service", {"service": "worker"}, "rb-redis-003"), retrieved) is None
     # F12 correct fix: db auth runbook justifies restoring the api config
     assert verify_step(_step("restore_config", {"service": "api"}, "rb-db-004"), retrieved) is None
+    # read-only observe may follow a runbook's pointer to another service...
+    assert verify_step(_step("observe", {"check": "container_state", "service": "appdb"}, "rb-api-006"),
+                       retrieved) is None
+    # ...but still must cite a retrieved, current chunk
+    assert verify_step(_step("observe", {"check": "health", "service": "appdb"}, "rb-db-006"), retrieved).reason \
+        == "deprecated_runbook"
 
 
 def test_verify_plan_collects_all_violations(chunks):

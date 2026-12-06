@@ -53,6 +53,10 @@ def verify_step(step: PlanStep, retrieved: dict[str, RunbookChunk]) -> CitationV
     if step.action not in chunk.allowed_actions:
         return CitationViolation(step.step_id, cid, f"action_not_allowed_by_runbook:{step.action.value}")
     target = step_target_service(step)
+    # Read-only observation may follow a runbook's pointer to another service
+    # (e.g. rb-api-006 says "check appdb container_state first"); only changes are service-matched.
+    if step.action is ActionType.observe:
+        return None
     if target and chunk.service != "general" and chunk.service != target \
             and (chunk.service, target) not in _CROSS_SERVICE_OK:
         return CitationViolation(step.step_id, cid, f"service_mismatch:{chunk.service}->{target}")
