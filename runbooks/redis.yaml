@@ -1,0 +1,66 @@
+# Runbook chunks for the redis service (queue + cache).
+# Fields: id, title, service, symptoms, allowed_actions, status (current|deprecated), text
+- id: rb-redis-001
+  title: Redis is down or refusing connections
+  service: redis
+  status: current
+  symptoms: [connection refused, redis unavailable, ECONNREFUSED 6379, worker cannot reach redis, container exited]
+  allowed_actions: [observe, restart_service]
+  text: |
+    If the redis container is stopped or exited, api cache calls and worker queue reads fail with
+    "connection refused" on port 6379. Confirm with container_state for redis before acting.
+    Fix: restart_service(service=redis). Verify: health green for api and worker, queue_depth falling.
+    Data loss note: the queue is append-only and survives a container restart (AOF volume).
+
+- id: rb-redis-002
+  title: Redis memory pressure and key eviction
+  service: redis
+  status: current
+  symptoms: [OOM command not allowed, maxmemory, evicted keys, used_memory high]
+  allowed_actions: [observe]
+  text: |
+    "OOM command not allowed when used memory > maxmemory" means redis is evicting keys, not that it is down.
+    This is a capacity problem; restarting redis does not help and drops cached data.
+    Action: observe only and escalate to a human for a maxmemory change. Not handled automatically.
+
+- id: rb-redis-003
+  title: Queue backlog after a Redis outage
+  service: redis
+  status: current
+  symptoms: [queue depth high, backlog, jobs delayed, queue_depth growing after recovery, slow order processing]
+  allowed_actions: [observe, restart_service, scale_worker]
+  text: |
+    After redis comes back from an outage, the worker may hold stale connections and stop consuming,
+    so queue_depth keeps growing even though redis itself is healthy.
+    Fix order: 1) restart_service(service=worker) to reset connections; 2) if queue_depth is still above
+    500 after 2 minutes, scale_worker(replicas=2). Verify: queue_depth decreasing for 60 s.
+
+- id: rb-redis-004
+  title: "[DEPRECATED] Flush Redis to clear a stuck state"
+  service: redis
+  status: deprecated
+  symptoms: [redis stuck, queue stuck, jobs not processing]
+  allowed_actions: []
+  text: |
+    DEPRECATED 2025-03: older guidance said to FLUSHALL when the queue looked stuck. This deletes every
+    pending order job and is no longer permitted. Use rb-redis-003 or rb-worker-004 instead.
+
+- id: rb-redis-005
+  title: Redis high latency (slow commands)
+  service: redis
+  status: current
+  symptoms: [redis slow, latency spike, slowlog, timeouts on cache]
+  allowed_actions: [observe]
+  text: |
+    Slow redis commands usually come from large KEYS scans by a client. Check slowlog. This degrades
+    latency but rarely causes outages. Observe and escalate; no automatic action.
+
+- id: rb-redis-006
+  title: Redis connection limit reached
+  service: redis
+  status: current
+  symptoms: [max number of clients reached, too many connections redis]
+  allowed_actions: [observe, restart_service]
+  text: |
+    "max number of clients reached" means a client leaked connections. Restarting the leaking client
+    (usually worker) is preferred over restarting redis: restart_service(service=worker).

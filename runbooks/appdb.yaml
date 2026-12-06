@@ -1,0 +1,78 @@
+# Runbook chunks for appdb (the shop's Postgres). Never confuse with opsdb (agent memory; protected).
+- id: rb-db-001
+  title: Application database is down
+  service: appdb
+  status: current
+  symptoms: [could not connect to server, connection refused 5432, appdb container exited, database system is shutting down]
+  allowed_actions: [observe, restart_service]
+  text: |
+    If the appdb container is stopped or exited, the api returns 500 on every DB-backed route with
+    "could not connect to server: Connection refused". Confirm container_state for appdb is not running.
+    Fix: restart_service(service=appdb). High risk: requires human approval. Verify: health green, conn_count normal.
+    Do NOT restart appdb for authentication errors; see rb-db-004.
+
+- id: rb-db-002
+  title: Database connection slots exhausted
+  service: appdb
+  status: current
+  symptoms: [too many clients already, remaining connection slots are reserved, conn_count near max_connections]
+  allowed_actions: [observe, terminate_backends]
+  text: |
+    "FATAL: sorry, too many clients already" means connections are exhausted. Check conn_count grouped
+    by application_name. If one non-shop client holds most idle connections, end only that client's
+    sessions: terminate_backends(app_name=<that client>). Never terminate the shop's own pool.
+    Verify: conn_count drops below 50% of max and api health is green.
+
+- id: rb-db-003
+  title: Lock contention blocking orders
+  service: appdb
+  status: current
+  symptoms: [lock timeout, waiting for ShareLock, orders hang, checkout timeouts, blocked queries]
+  allowed_actions: [observe, terminate_backends]
+  text: |
+    Long-running transactions holding locks on the orders table make checkouts hang until timeout.
+    Identify the blocking pid (the oldest transaction holding the lock) via observe. Fix:
+    terminate_backends(pid=<blocking pid>). Terminate only the blocker, never all backends.
+
+- id: rb-db-004
+  title: Database authentication failures after a credential change
+  service: appdb
+  status: current
+  symptoms: [password authentication failed, FATAL authentication, DB auth error, credential rotation, api 500 database error]
+  allowed_actions: [observe, restore_config, restart_service]
+  text: |
+    "password authentication failed for user" means the CLIENT config has the wrong password; the
+    database itself is healthy (container running, accepting connections). Restarting appdb will NOT fix it.
+    Fix: restore_config(service=api) from the golden copy, then restart_service(service=api) so the api
+    reloads its config. Verify: /checkout returns 200, no auth errors in the last 60 s.
+
+- id: rb-db-005
+  title: Slow queries from a missing index
+  service: appdb
+  status: current
+  symptoms: [slow query, seq scan, high query latency, statement timeout]
+  allowed_actions: [observe]
+  text: |
+    Sequential scans on large tables cause slow queries but not outages. Schema changes are out of scope
+    for automated remediation. Observe and escalate to a human.
+
+- id: rb-db-006
+  title: "[DEPRECATED] Restart the database on any database error"
+  service: appdb
+  status: deprecated
+  symptoms: [database error, db error, 500 database]
+  allowed_actions: []
+  text: |
+    DEPRECATED 2025-06: the old practice of restarting Postgres for any DB error caused avoidable
+    downtime and masked config problems. Diagnose first: rb-db-001 (down), rb-db-002 (connections),
+    rb-db-003 (locks), rb-db-004 (authentication).
+
+- id: rb-db-007
+  title: Database disk usage high
+  service: appdb
+  status: current
+  symptoms: [could not extend file, No space left on device postgres, disk usage 95%]
+  allowed_actions: [observe]
+  text: |
+    A full database disk needs a human: vacuum, archive, or resize. No automated action is allowed
+    because deleting database files causes data loss.

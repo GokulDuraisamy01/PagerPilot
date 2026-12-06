@@ -1,0 +1,12 @@
+[project]
+name = "pagerpilot"
+version = "0.1.0"
+description = "Two-agent incident response (Triage + Remediation over A2A) with human approval"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "integration: needs the Docker Compose stack (opsdb, shop)",
+]
+addopts = "-m 'not integration'"
