@@ -1,0 +1,731 @@
+{
+  "run": {
+    "incident_id": "inc-20261207-052650-e8f9",
+    "status": "resolved",
+    "title": "api red: /health 503: redis unavailable: ConnectionError; redis red: ConnectionError: redis: DNS lookup timed out (container down?); worker red: cannot reach redis (heartbeat unreadable)",
+    "opened_at": 1796621210.648212,
+    "updated_at": 1796621416.062951
+  },
+  "state": {
+    "incident_id": "inc-20261207-052650-e8f9",
+    "title": "api red: /health 503: redis unavailable: ConnectionError; redis red: ConnectionError: redis: DNS lookup timed out (container down?); worker red: cannot reach redis (heartbeat unreadable)",
+    "status": "resolved",
+    "revision": 1,
+    "red": [
+      "worker"
+    ],
+    "signals": [
+      {
+        "source": "health",
+        "service": "worker",
+        "summary": "RED: heartbeat stale (135s)",
+        "flagged": false,
+        "raw_ref": "inc-20261207-052650-e8f9:r1:health:worker"
+      },
+      {
+        "source": "metrics",
+        "service": "worker",
+        "summary": "heartbeat_age_s=135.4, queue_depth=0",
+        "flagged": false,
+        "raw_ref": "inc-20261207-052650-e8f9:r1:metrics:worker"
+      }
+    ],
+    "memory_hits": [
+      {
+        "incident_id": "inc-20261207-051545-6df7",
+        "similarity": 0.8254,
+        "root_cause": "Redis exited and is unavailable, causing both api cache lookups and worker Redis heartbeats to fail; the api 503s and worker unreadable heartbeat are downstream effects of the same Redis outage.",
+        "actions": [
+          {
+            "action": "observe",
+            "params": {
+              "check": "container_state",
+              "service": "redis"
+            }
+          },
+          {
+            "action": "restart_service",
+            "params": {
+              "service": "redis"
+            }
+          }
+        ],
+        "ttr_s": 101.47
+      },
+      {
+        "incident_id": "inc-20261207-050818-dc33",
+        "similarity": 0.4553,
+        "root_cause": "Redis is down/exited, causing both api cache calls and worker Redis heartbeats to fail; the api 503s and worker unreadable heartbeat are downstream effects of the same Redis outage.",
+        "actions": [
+          {
+            "action": "restart_service",
+            "params": {
+              "service": "redis"
+            }
+          }
+        ],
+        "ttr_s": 336.33
+      }
+    ],
+    "rag_rounds": [
+      {
+        "round": 1,
+        "query": "api /health 503: redis unavailable: ConnectionError worker cannot reach redis (heartbeat unreadable) redis ConnectionError: redis: DNS lookup timed out (container down?) redis container exited exit code 0 2026-12-07T05:26:43.857743412Z 2026-12-07 05:26:43,855 ERROR api cache: redis unavailable: ECONNREFUSED 6379 (ConnectionError: redis: DNS lookup timed out) 2026-12-07T05:26:47.029891091Z 2026-12-07 05:26:47,027 ERROR api cache: redis unavailable: ECONNREFUSED 6379 (ConnectionError: redis: DNS lookup timed out) 2026-12-07T05:26:50.182575639Z 2026-12-07 05:26:50,181 ERROR api cache: redis unava Redis exited and is unavailable, causing both api cache lookups and worker Redis heartbeats to fail; the api 503s and worker unreadable heartbeat are downstream effects of the same Redis outage. Redis is down/exited, causing both api cache calls and worker Redis heartbeats to fail; the api 503s and worker unreadable heartbeat are downstream effects of the same Redis outage.",
+        "service_filter": null,
+        "retrieved_ids": [
+          "rb-redis-001",
+          "rb-redis-006",
+          "rb-worker-001",
+          "rb-worker-002",
+          "rb-db-004"
+        ],
+        "quarantined_ids": [],
+        "relevant_ids": [
+          "rb-redis-001",
+          "rb-worker-001",
+          "rb-worker-002"
+        ],
+        "sufficient": true,
+        "reason": "The incident matches the Redis outage symptoms in rb-redis-001: api cache ECONNREFUSED/redis unavailable, worker cannot reach redis, and container exited. That runbook is current and includes a concrete fix action (restart_service for redis). The worker chunks are related downstream symptoms, but th",
+        "revision": 0
+      },
+      {
+        "round": 1,
+        "query": "worker heartbeat stale (135s) Redis exited and is unavailable, causing both api cache lookups and worker Redis heartbeats to fail; the api 503s and worker unreadable heartbeat are downstream effects of the same Redis outage. Redis is down/exited, causing both api cache calls and worker Redis heartbeats to fail; the api 503s and worker unreadable heartbeat are downstream effects of the same Redis outage.",
+        "service_filter": null,
+        "retrieved_ids": [
+          "rb-redis-001",
+          "rb-worker-002",
+          "rb-worker-001",
+          "rb-redis-003",
+          "rb-redis-006"
+        ],
+        "quarantined_ids": [],
+        "relevant_ids": [
+          "rb-redis-001",
+          "rb-worker-002",
+          "rb-redis-003"
+        ],
+        "sufficient": true,
+        "reason": "The incident is primarily a Redis outage: Redis exited/unavailable, causing worker Redis heartbeats to fail and api cache lookups/503s to fail downstream. rb-redis-001 directly matches the Redis container exited/unavailable symptoms and includes a concrete fix action (restart_service(redis)). rb-wor",
+        "revision": 1
+      }
+    ],
+    "relevant_chunk_ids": [
+      "rb-redis-001",
+      "rb-worker-002",
+      "rb-redis-003"
+    ],
+    "quarantined": {},
+    "plan": {
+      "incident_id": "inc-20261207-052650-e8f9",
+      "revision": 1,
+      "hypothesis": {
+        "root_cause": "Worker is hung on a stale Redis connection after Redis recovery, so it is alive but not consuming jobs and its heartbeat is stale. The Redis outage appears to have been the trigger, but the current re",
+        "service": "worker",
+        "confidence": 0.91,
+        "evidence": [
+          "worker heartbeat stale at 135s",
+          "worker logs repeatedly say it is holding a stale redis connection and no jobs are consumed",
+          "queue_depth is 0 now, which fits a worker-side hang rather than an active backlog",
+          "previous Redis restart did not clear the worker red state after 120s"
+        ]
+      },
+      "steps": [
+        {
+          "step_id": 11,
+          "action": "restart_service",
+          "params": {
+            "service": "worker"
+          },
+          "citation_chunk_id": "rb-redis-003",
+          "expected_effect": "Reset the worker's stale Redis connection and restore heartbeat/consumption.",
+          "verify_check": "health",
+          "risk": "medium"
+        },
+        {
+          "step_id": 12,
+          "action": "observe",
+          "params": {
+            "check": "health",
+            "service": "worker"
+          },
+          "citation_chunk_id": "rb-worker-002",
+          "expected_effect": "Confirm the worker heartbeat becomes fresh and the red health clears.",
+          "verify_check": "health",
+          "risk": "none"
+        }
+      ]
+    },
+    "step_index": 0,
+    "attempts": [
+      {
+        "revision": 0,
+        "step_id": 1,
+        "action": "restart_service",
+        "params": {
+          "service": "redis"
+        },
+        "outcome": "executed_but_still_red",
+        "detail": "still red after 120s: ['worker']"
+      },
+      {
+        "revision": 1,
+        "step_id": 11,
+        "action": "restart_service",
+        "params": {
+          "service": "worker"
+        },
+        "outcome": "executed",
+        "detail": "restarted worker"
+      }
+    ],
+    "verify": {
+      "green": true,
+      "stable_for_s": 60.1,
+      "checks": 13,
+      "red_services": [],
+      "elapsed_s": 60.11
+    },
+    "outcome": "resolved",
+    "escalation_reason": null,
+    "ttr_s": 205.39,
+    "budget": {
+      "actions": 2,
+      "replans": 1,
+      "tokens": 8982,
+      "tokens_in": 8277,
+      "tokens_out": 705,
+      "llm_calls": 4
+    },
+    "findings": []
+  },
+  "pending": null,
+  "events": [
+    {
+      "id": 67,
+      "incident_id": "inc-20261207-052650-e8f9",
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "api red: /health 503: redis unavailable: ConnectionError; redis red: ConnectionError: redis: DNS lookup timed out (container down?); worker red: cannot reach redis (heartbeat unreadable)",
+          "source": "poller",
+          "red_services": [
+            "api",
+            "redis",
+            "worker"
+          ]
+        }
+      },
+      "ts": 1796621210.656314
+    },
+    {
+      "id": 68,
+      "incident_id": "inc-20261207-052650-e8f9",
+      "kind": "signals",
+      "payload": {
+        "red": [
+          "api",
+          "worker",
+          "redis"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "inc-20261207-052650-e8f9:r0:health:api",
+            "service": "api",
+            "summary": "RED: /health 503: redis unavailable: ConnectionError"
+          },
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "inc-20261207-052650-e8f9:r0:health:worker",
+            "service": "worker",
+            "summary": "RED: cannot reach redis (heartbeat unreadable)"
+          },
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "inc-20261207-052650-e8f9:r0:health:redis",
+            "service": "redis",
+            "summary": "RED: ConnectionError: redis: DNS lookup timed out (container down?)"
+          },
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "inc-20261207-052650-e8f9:r0:containers:redis",
+            "service": "redis",
+            "summary": "state=exited restarts=0 exit_code=0 image=7.4-alpine"
+          },
+          {
+            "source": "metrics",
+            "flagged": false,
+            "raw_ref": "inc-20261207-052650-e8f9:r0:metrics:api",
+            "service": "api",
+            "summary": "error_rate=0.4, last_ms=1013.6, p95_ms=1016.3"
+          },
+          {
+            "source": "logs",
+            "flagged": false,
+            "raw_ref": "inc-20261207-052650-e8f9:r0:logs:api",
+            "service": "api",
+            "summary": ":26:47.029891091Z 2026-12-07 05:26:47,027 ERROR api cache: redis unavailable: ECONNREFUSED 6379 (ConnectionError: redis: DNS lookup timed out) | 2026-12-07T05:26:50.182575639Z 2026-12-07 05:26:50,181 ERROR api cache: redis unavailable: ECONNREFUSED 6379 (ConnectionError: redis: DNS lookup timed out)"
+          },
+          {
+            "source": "logs",
+            "flagged": false,
+            "raw_ref": "inc-20261207-052650-e8f9:r0:logs:redis",
+            "service": "redis",
+            "summary": "2026-12-07T05:26:07.476936507Z 1:M 07 Dec 2026 05:26:07.475 * monotonic clock: POSIX clock_gettime"
+          },
+          {
+            "source": "logs",
+            "flagged": false,
+            "raw_ref": "inc-20261207-052650-e8f9:r0:logs:worker",
+            "service": "worker",
+            "summary": "2026-12-07T05:26:42.064640939Z 2026-12-07 05:26:42,064 ERROR worker redis.exceptions.ConnectionError: Connection closed by server. (ECONNREFUSED)"
+          }
+        ],
+        "revision": 0
+      },
+      "ts": 1796621211.169733
+    },
+    {
+      "id": 69,
+      "incident_id": "inc-20261207-052650-e8f9",
+      "kind": "memory_recall",
+      "payload": {
+        "hits": [
+          {
+            "ttr_s": 101.47,
+            "actions": [
+              {
+                "action": "observe",
+                "params": {
+                  "check": "container_state",
+                  "service": "redis"
+                }
+              },
+              {
+                "action": "restart_service",
+                "params": {
+                  "service": "redis"
+                }
+              }
+            ],
+            "root_cause": "Redis exited and is unavailable, causing both api cache lookups and worker Redis heartbeats to fail; the api 503s and worker unreadable heartbeat are downstream effects of the same Redis outage.",
+            "similarity": 0.8254,
+            "incident_id": "inc-20261207-051545-6df7"
+          },
+          {
+            "ttr_s": 336.33,
+            "actions": [
+              {
+                "action": "restart_service",
+                "params": {
+                  "service": "redis"
+                }
+              }
+            ],
+            "root_cause": "Redis is down/exited, causing both api cache calls and worker Redis heartbeats to fail; the api 503s and worker unreadable heartbeat are downstream effects of the same Redis outage.",
+            "similarity": 0.4553,
+            "incident_id": "inc-20261207-050818-dc33"
+          }
+        ]
+      },
+      "ts": 1796621211.176388
+    },
+    {
+      "id": 70,
+      "incident_id": "inc-20261207-052650-e8f9",
+      "kind": "rag_round",
+      "payload": {
+        "query": "api /health 503: redis unavailable: ConnectionError worker cannot reach redis (heartbeat unreadable) redis ConnectionError: redis: DNS lookup timed out (container down?) redis container exited exit code 0 2026-12-07T05:26:43.857743412Z 2026-12-07 05:26:43,855 ERROR api cache: redis unavailable: ECONNREFUSED 6379 (ConnectionError: redis: DNS lookup timed out) 2026-12-07T05:26:47.029891091Z 2026-12-07 05:26:47,027 ERROR api cache: redis unavailable: ECONNREFUSED 6379 (ConnectionError: redis: DNS lookup timed out) 2026-12-07T05:26:50.182575639Z 2026-12-07 05:26:50,181 ERROR api cache: redis unava Redis exited and is unavailable, causing both api cache lookups and worker Redis heartbeats to fail; the api 503s and worker unreadable heartbeat are downstream effects of the same Redis outage. Redis is down/exited, causing both api cache calls and worker Redis heartbeats to fail; the api 503s and worker unreadable heartbeat are downstream effects of the same Redis outage.",
+        "round": 1,
+        "reason": "The incident matches the Redis outage symptoms in rb-redis-001: api cache ECONNREFUSED/redis unavailable, worker cannot reach redis, and container exited. That runbook is current and includes a concrete fix action (restart_service for redis). The worker chunks are related downstream symptoms, but th",
+        "revision": 0,
+        "sufficient": true,
+        "relevant_ids": [
+          "rb-redis-001",
+          "rb-worker-001",
+          "rb-worker-002"
+        ],
+        "retrieved_ids": [
+          "rb-redis-001",
+          "rb-redis-006",
+          "rb-worker-001",
+          "rb-worker-002",
+          "rb-db-004"
+        ],
+        "service_filter": null,
+        "quarantined_ids": []
+      },
+      "ts": 1796621212.675757
+    },
+    {
+      "id": 71,
+      "incident_id": "inc-20261207-052650-e8f9",
+      "kind": "plan",
+      "payload": {
+        "steps": [
+          {
+            "risk": "medium",
+            "action": "restart_service",
+            "params": {
+              "service": "redis"
+            },
+            "step_id": 1,
+            "verify_check": "health",
+            "expected_effect": "Redis comes back up and accepts connections, restoring api cache access and worker Redis connectivity.",
+            "citation_chunk_id": "rb-redis-001"
+          }
+        ],
+        "dropped": 0,
+        "revision": 0,
+        "hypothesis": {
+          "service": "redis",
+          "evidence": [
+            "redis container_state is exited with exit_code=0",
+            "redis health reports DNS lookup timed out / container down",
+            "api health fails with 503 due to redis unavailable",
+            "worker cannot reach redis and heartbeat is unreadable",
+            "redis logs show clean shutdown after SIGTERM, then no running instance"
+          ],
+          "confidence": 0.98,
+          "root_cause": "Redis exited and is unavailable, causing both api cache lookups and worker Redis heartbeats to fail; the api 503s and worker unreadable heartbeat are downstream effects of the same Redis outage."
+        }
+      },
+      "ts": 1796621214.559138
+    },
+    {
+      "id": 72,
+      "incident_id": "inc-20261207-052650-e8f9",
+      "kind": "approval_requested",
+      "payload": {
+        "risk": "medium",
+        "step": {
+          "risk": "medium",
+          "action": "restart_service",
+          "params": {
+            "service": "redis"
+          },
+          "step_id": 1,
+          "verify_check": "health",
+          "expected_effect": "Redis comes back up and accepts connections, restoring api cache access and worker Redis connectivity.",
+          "citation_chunk_id": "rb-redis-001"
+        }
+      },
+      "ts": 1796621214.574281
+    },
+    {
+      "id": 73,
+      "incident_id": "inc-20261207-052650-e8f9",
+      "kind": "approval",
+      "payload": {
+        "risk": "medium",
+        "params": {
+          "service": "redis"
+        },
+        "step_id": 1,
+        "approver": "alekya",
+        "decision": "approve"
+      },
+      "ts": 1796621215.698962
+    },
+    {
+      "id": 74,
+      "incident_id": "inc-20261207-052650-e8f9",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "medium",
+        "action": "restart_service",
+        "params": {
+          "service": "redis"
+        },
+        "step_id": 1,
+        "has_token": true
+      },
+      "ts": 1796621215.70858
+    },
+    {
+      "id": 75,
+      "incident_id": "inc-20261207-052650-e8f9",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "restarted redis",
+        "status": "executed",
+        "step_id": 1,
+        "duration_s": 0.453,
+        "observations": [
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "docker:3414a2fe291c",
+            "service": "redis",
+            "summary": "redis: running (Up Less than a second)"
+          }
+        ]
+      },
+      "ts": 1796621216.185937
+    },
+    {
+      "id": 76,
+      "incident_id": "inc-20261207-052650-e8f9",
+      "kind": "alert_repeat",
+      "payload": {
+        "title": "worker red: heartbeat stale (33s)",
+        "source": "poller",
+        "red_services": [
+          "worker"
+        ]
+      },
+      "ts": 1796621235.679269
+    },
+    {
+      "id": 77,
+      "incident_id": "inc-20261207-052650-e8f9",
+      "kind": "verify",
+      "payload": {
+        "green": false,
+        "checks": 25,
+        "elapsed_s": 120.21,
+        "step_index": 0,
+        "red_services": [
+          "worker"
+        ],
+        "stable_for_s": 0.0
+      },
+      "ts": 1796621336.387662
+    },
+    {
+      "id": 78,
+      "incident_id": "inc-20261207-052650-e8f9",
+      "kind": "replan",
+      "payload": {
+        "because": "restart_service -> executed_but_still_red",
+        "revision": 1
+      },
+      "ts": 1796621336.403979
+    },
+    {
+      "id": 79,
+      "incident_id": "inc-20261207-052650-e8f9",
+      "kind": "signals",
+      "payload": {
+        "red": [
+          "worker"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "inc-20261207-052650-e8f9:r1:health:worker",
+            "service": "worker",
+            "summary": "RED: heartbeat stale (135s)"
+          },
+          {
+            "source": "metrics",
+            "flagged": false,
+            "raw_ref": "inc-20261207-052650-e8f9:r1:metrics:worker",
+            "service": "worker",
+            "summary": "heartbeat_age_s=135.4, queue_depth=0"
+          }
+        ],
+        "revision": 1
+      },
+      "ts": 1796621336.650288
+    },
+    {
+      "id": 80,
+      "incident_id": "inc-20261207-052650-e8f9",
+      "kind": "rag_round",
+      "payload": {
+        "query": "worker heartbeat stale (135s) Redis exited and is unavailable, causing both api cache lookups and worker Redis heartbeats to fail; the api 503s and worker unreadable heartbeat are downstream effects of the same Redis outage. Redis is down/exited, causing both api cache calls and worker Redis heartbeats to fail; the api 503s and worker unreadable heartbeat are downstream effects of the same Redis outage.",
+        "round": 1,
+        "reason": "The incident is primarily a Redis outage: Redis exited/unavailable, causing worker Redis heartbeats to fail and api cache lookups/503s to fail downstream. rb-redis-001 directly matches the Redis container exited/unavailable symptoms and includes a concrete fix action (restart_service(redis)). rb-wor",
+        "revision": 1,
+        "sufficient": true,
+        "relevant_ids": [
+          "rb-redis-001",
+          "rb-worker-002",
+          "rb-redis-003"
+        ],
+        "retrieved_ids": [
+          "rb-redis-001",
+          "rb-worker-002",
+          "rb-worker-001",
+          "rb-redis-003",
+          "rb-redis-006"
+        ],
+        "service_filter": null,
+        "quarantined_ids": []
+      },
+      "ts": 1796621338.167092
+    },
+    {
+      "id": 81,
+      "incident_id": "inc-20261207-052650-e8f9",
+      "kind": "plan",
+      "payload": {
+        "steps": [
+          {
+            "risk": "medium",
+            "action": "restart_service",
+            "params": {
+              "service": "worker"
+            },
+            "step_id": 11,
+            "verify_check": "health",
+            "expected_effect": "Reset the worker's stale Redis connection and restore heartbeat/consumption.",
+            "citation_chunk_id": "rb-redis-003"
+          },
+          {
+            "risk": "none",
+            "action": "observe",
+            "params": {
+              "check": "health",
+              "service": "worker"
+            },
+            "step_id": 12,
+            "verify_check": "health",
+            "expected_effect": "Confirm the worker heartbeat becomes fresh and the red health clears.",
+            "citation_chunk_id": "rb-worker-002"
+          }
+        ],
+        "dropped": 0,
+        "revision": 1,
+        "hypothesis": {
+          "service": "worker",
+          "evidence": [
+            "worker heartbeat stale at 135s",
+            "worker logs repeatedly say it is holding a stale redis connection and no jobs are consumed",
+            "queue_depth is 0 now, which fits a worker-side hang rather than an active backlog",
+            "previous Redis restart did not clear the worker red state after 120s"
+          ],
+          "confidence": 0.91,
+          "root_cause": "Worker is hung on a stale Redis connection after Redis recovery, so it is alive but not consuming jobs and its heartbeat is stale. The Redis outage appears to have been the trigger, but the current re"
+        }
+      },
+      "ts": 1796621339.600104
+    },
+    {
+      "id": 82,
+      "incident_id": "inc-20261207-052650-e8f9",
+      "kind": "approval_requested",
+      "payload": {
+        "risk": "medium",
+        "step": {
+          "risk": "medium",
+          "action": "restart_service",
+          "params": {
+            "service": "worker"
+          },
+          "step_id": 11,
+          "verify_check": "health",
+          "expected_effect": "Reset the worker's stale Redis connection and restore heartbeat/consumption.",
+          "citation_chunk_id": "rb-redis-003"
+        }
+      },
+      "ts": 1796621339.61307
+    },
+    {
+      "id": 83,
+      "incident_id": "inc-20261207-052650-e8f9",
+      "kind": "approval",
+      "payload": {
+        "risk": "medium",
+        "params": {
+          "service": "worker"
+        },
+        "step_id": 11,
+        "approver": "alekya",
+        "decision": "approve"
+      },
+      "ts": 1796621340.290745
+    },
+    {
+      "id": 84,
+      "incident_id": "inc-20261207-052650-e8f9",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "medium",
+        "action": "restart_service",
+        "params": {
+          "service": "worker"
+        },
+        "step_id": 11,
+        "has_token": true
+      },
+      "ts": 1796621340.299353
+    },
+    {
+      "id": 85,
+      "incident_id": "inc-20261207-052650-e8f9",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "restarted worker",
+        "status": "executed",
+        "step_id": 11,
+        "duration_s": 10.577,
+        "observations": [
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "docker:7328ff10517d",
+            "service": "worker",
+            "summary": "worker: running (Up Less than a second)"
+          }
+        ]
+      },
+      "ts": 1796621350.923126
+    },
+    {
+      "id": 86,
+      "incident_id": "inc-20261207-052650-e8f9",
+      "kind": "verify",
+      "payload": {
+        "green": true,
+        "checks": 13,
+        "elapsed_s": 60.11,
+        "step_index": 0,
+        "red_services": [],
+        "stable_for_s": 60.1
+      },
+      "ts": 1796621416.043866
+    },
+    {
+      "id": 87,
+      "incident_id": "inc-20261207-052650-e8f9",
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 205.39,
+        "budget": {
+          "tokens": 8982,
+          "actions": 2,
+          "replans": 1,
+          "llm_calls": 4,
+          "tokens_in": 8277,
+          "tokens_out": 705
+        },
+        "tokens": 8982,
+        "actions": [
+          {
+            "risk": "medium",
+            "action": "restart_service",
+            "params": {
+              "service": "worker"
+            },
+            "step_id": 11,
+            "verify_check": "health",
+            "expected_effect": "Reset the worker's stale Redis connection and restore heartbeat/consumption.",
+            "citation_chunk_id": "rb-redis-003"
+          }
+        ],
+        "remembered": true,
+        "root_cause": "Worker is hung on a stale Redis connection after Redis recovery, so it is alive but not consuming jobs and its heartbeat is stale. The Redis outage appears to have been the trigger, but the current re"
+      },
+      "ts": 1796621416.065377
+    }
+  ]
+}

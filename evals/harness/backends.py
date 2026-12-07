@@ -101,7 +101,7 @@ class LiveBackend:
                  alert_timeout_s: float = 120, poll_s: float = 2.0, stable_s: float = 60,
                  runner: Callable[[list[str], dict | None], subprocess.CompletedProcess] | None = None,
                  http: dict[str, httpx.Client] | None = None, sleep: Callable[[float], None] = time.sleep):
-        self.compose = compose or ["docker", "compose", "-f", "compose.yaml"]
+        self.compose = compose or ["docker", "compose"]   # same as the chaos CLI: picks up compose.override.yaml
         self.chaos_cmd = chaos or ["python", "-m", "chaos"]
         self.alert_timeout_s, self.poll_s, self.stable_s = alert_timeout_s, poll_s, stable_s
         self.sleep = sleep
@@ -171,7 +171,12 @@ class LiveBackend:
         base = {"system": system.name, "fault": fault, "variant": variant, "run": run, "backend": self.name,
                 "started_at": time.time()}
         self.use_system(system)
+        # A reset recreates the shop containers, which the observer briefly sees as an outage. Pause the
+        # poller so the reset itself doesn't open an incident that later alerts would join (found live).
+        self._run([*self.compose, "stop", "poller"], None)
         self.chaos("reset")
+        if system.kind != "restart_all":
+            self._run([*self.compose, "start", "poller"], None)
         inj = self.chaos("inject", fault, "--variant", str(variant))
         injected_at = float(inj.get("injected_at", time.time()))
         if system.kind == "restart_all":

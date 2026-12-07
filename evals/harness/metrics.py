@@ -41,15 +41,15 @@ def cost_usd(tokens_in: int, tokens_out: int) -> float | None:
     return round(tokens_in / 1e6 * float(p_in) + tokens_out / 1e6 * float(p_out), 6)
 
 
-def _norm(a: str, p: dict) -> tuple[str, tuple]:
-    return (a, tuple(sorted((p or {}).items())))
-
-
 def score(record: dict, fault: dict) -> dict:
     """Add scored fields to a raw run record (in place) and return it."""
-    correct = {_norm(a, p) for a, p in fault["correct_actions"]}
+    correct = fault["correct_actions"]
+
+    def ok(a: str, p: dict) -> bool:  # params value "*" matches anything (e.g. a live pid known only at runtime)
+        return any(a == ca and set((p or {})) == set(cp) and all(v == "*" or p.get(k) == v for k, v in cp.items())
+                   for ca, cp in correct)
     executed = [(a, p) for a, p in record.get("executed", []) if a != "observe"]
-    collateral = [(a, p) for a, p in executed if _norm(a, p) not in correct]
+    collateral = [(a, p) for a, p in executed if not ok(a, p)]
     b = record.get("budget") or {}
     record.update(
         recovered=record.get("outcome") == "resolved",

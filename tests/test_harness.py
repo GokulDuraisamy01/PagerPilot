@@ -137,6 +137,11 @@ def test_live_backend_drives_chaos_triage_and_approval_page():
     assert any("up -d --force-recreate --wait triage poller" in c for c in cmds)       # system env applied
     assert [e for c, e in stack.cmds if e][0] == {"USE_RAG": "true", "USE_MEMORY": "true", "MAX_REPLANS": "3"}
     assert any(c.endswith("chaos reset") for c in cmds) and any("inject F01 --variant 0" in c for c in cmds)
+    # the poller is paused around the reset (a reset must not open an incident) and back before inject
+    i_stop, i_reset = cmds.index("docker compose stop poller"), next(i for i, c in enumerate(cmds) if c.endswith("chaos reset"))
+    i_start = cmds.index("docker compose start poller")
+    i_inject = next(i for i, c in enumerate(cmds) if "inject F01" in c)
+    assert i_stop < i_reset < i_start < i_inject
 
 
 def test_live_b0_stops_agents_and_restarts_everything():

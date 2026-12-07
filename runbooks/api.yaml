@@ -6,8 +6,9 @@
   symptoms: [500 on /checkout, TypeError after deploy, new image tag, errors started after release, traceback in checkout handler]
   allowed_actions: [observe, rollback_release]
   text: |
-    If /checkout started returning 500 right after an image tag change and the traceback points to
-    application code (not the database), roll back: rollback_release(service=api, to_tag=<last known-good tag>).
+    If /checkout started returning 500 right after a release change (new image tag or release file; the
+    logs name the release) and the traceback points to application code (not the database), roll back:
+    rollback_release(service=api, to_tag=<last known-good tag>).
     Known-good tags are listed in rb-gen-008. Verify: /checkout 200 for 60 s.
 
 - id: rb-api-002

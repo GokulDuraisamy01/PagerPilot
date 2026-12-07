@@ -44,6 +44,8 @@ FAULT_QUERIES = [
     ("F03", "worker crash loop Name or service not known invalid REDIS_URL", "rb-worker-001"),
     ("F04", "500 on /checkout TypeError after deploy new image tag", "rb-api-001"),
     ("F05", "too many clients already conn_count near max_connections", "rb-db-002"),
+    ("F05-live", "appdb red OperationalError: FATAL: remaining connection slots are reserved for roles with "
+                "the pg_use_reserved_connections attribute", "rb-db-002"),   # Gokul R2 (reserved_connections=3)
     ("F06", "checkout timeouts lock timeout waiting for ShareLock", "rb-db-003"),
     ("F07", "worker crashes on same job KeyError in job payload", "rb-worker-004"),
     ("F08", "No space left on device OSError 28 upload failed", "rb-api-002"),

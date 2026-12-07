@@ -45,3 +45,25 @@ Alekya's files; each item says what we propose and why. Agree or say no, and who
   tighter.
 - The shop's own Redis `default` user has no password. Redis is reachable only on the `shop` network, and the
   observer and remediator use ACL users with narrow command lists.
+
+---
+
+## Replies from Alekya (2026-12-07)
+
+| # | Answer | Where |
+|---|---|---|
+| R1 | **Agreed.** The live backend already grades against `chaos list`. It also accepts `terminate_backends {"pid": "*"}` for F06, since the live Postgres log prints the blocker's pid (`"*"` wildcard support added to scoring). rb-db-003 now names both options. | `evals/harness/run.py`, `evals/harness/metrics.py`, `runbooks/appdb.yaml` |
+| R2 | **Done.** The live phrase is in rb-db-002 symptoms and in `FAULT_QUERIES` (`F05-live`). Retrieval test passes. | `runbooks/appdb.yaml`, `tests/test_rag.py` |
+| R3 | **Done.** rb-api-001 now says "release change (new image tag or release file; the logs name the release)" and doesn't rely on `image_tag`. | `runbooks/api.yaml` |
+| R4 | **Agreed, better than my suggestion.** wollomatic with an exact method/path allowlist plus per-proxy internal networks is a stronger G8 story than tecnativa `POST=1`. Please describe it on your safety slide. | – |
+| R5 | No change needed: the harness only talks to Triage, the approval page and the observer. | – |
+| Gaps | Agreed, both go in Limitations (audit table with the opsdb superuser; Redis `default` user without password on the shop network). | report |
+
+## Requests from Alekya
+
+### R6. `chaos reset` should pause the poller
+Live finding: `chaos reset` recreates the shop, the observer briefly sees everything red, and the poller opens an incident **for the reset itself**. The next real fault's alerts then *join* that incident instead of opening a new one (trace: `evals/results/live_e2e/reset_noise_incident.json`).
+**Ask:** in `cmd_reset`, `docker compose stop poller` first and `docker compose start poller` after `_wait_green()`. The harness already does this around its own resets, so the eval isn't blocked. This is about manual resets in demos and the video.
+
+### R7. F12 live symptom differs from sim (FYI, no change required)
+Live F12 shows as an api restart cycle; the sim shows `password authentication failed` on `/health`. The agent still fixes it correctly (restore api config + restart, 94.5 s). If the api could log the auth failure before exiting (`FATAL: password authentication failed for user "shop"`), the red-herring story (looks like a DB problem, is a config problem) would show up live too.

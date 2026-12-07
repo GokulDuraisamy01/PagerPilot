@@ -1,0 +1,1019 @@
+{
+  "run": {
+    "incident_id": "inc-20261207-050818-dc33",
+    "status": "resolved",
+    "title": "api red: /health unreachable: api: DNS lookup timed out (container down?); appdb red: OperationalError: appdb: DNS lookup timed out (container down?); redis red: ConnectionError: redis: DNS lookup tim",
+    "opened_at": 1796620098.689916,
+    "updated_at": 1796620435.057618
+  },
+  "state": {
+    "incident_id": "inc-20261207-050818-dc33",
+    "title": "api red: /health unreachable: api: DNS lookup timed out (container down?); appdb red: OperationalError: appdb: DNS lookup timed out (container down?); redis red: ConnectionError: redis: DNS lookup tim",
+    "status": "resolved",
+    "revision": 1,
+    "red": [
+      "api",
+      "worker",
+      "redis"
+    ],
+    "signals": [
+      {
+        "source": "health",
+        "service": "api",
+        "summary": "RED: /health 503: redis unavailable: ConnectionError",
+        "flagged": false,
+        "raw_ref": "inc-20261207-050818-dc33:r1:health:api"
+      },
+      {
+        "source": "health",
+        "service": "worker",
+        "summary": "RED: cannot reach redis (heartbeat unreadable)",
+        "flagged": false,
+        "raw_ref": "inc-20261207-050818-dc33:r1:health:worker"
+      },
+      {
+        "source": "health",
+        "service": "redis",
+        "summary": "RED: ConnectionError: redis: DNS lookup timed out (container down?)",
+        "flagged": false,
+        "raw_ref": "inc-20261207-050818-dc33:r1:health:redis"
+      },
+      {
+        "source": "container_state",
+        "service": "redis",
+        "summary": "state=exited restarts=0 exit_code=0 image=7.4-alpine",
+        "flagged": false,
+        "raw_ref": "inc-20261207-050818-dc33:r1:containers:redis"
+      },
+      {
+        "source": "metrics",
+        "service": "api",
+        "summary": "error_rate=1, last_ms=1017.6, p95_ms=1019.2",
+        "flagged": false,
+        "raw_ref": "inc-20261207-050818-dc33:r1:metrics:api"
+      },
+      {
+        "source": "logs",
+        "service": "api",
+        "summary": ":12:39.974523790Z 2026-12-07 05:12:39,974 ERROR api cache: redis unavailable: ECONNREFUSED 6379 (ConnectionError: redis: DNS lookup timed out) | 2026-12-07T05:12:43.130234462Z 2026-12-07 05:12:43,129 ERROR api cache: redis unavailable: ECONNREFUSED 6379 (ConnectionError: redis: DNS lookup timed out)",
+        "flagged": false,
+        "raw_ref": "inc-20261207-050818-dc33:r1:logs:api"
+      },
+      {
+        "source": "logs",
+        "service": "worker",
+        "summary": "ons.ConnectionError: Error -3 connecting to redis:6379. Temporary failure in name resolution. (ECONNREFUSED) | 2026-12-07T05:12:42.960718137Z 2026-12-07 05:12:42,960 ERROR worker redis.exceptions.ConnectionError: Error -3 connecting to redis:6379. Temporary failure in name resolution. (ECONNREFUSED)",
+        "flagged": false,
+        "raw_ref": "inc-20261207-050818-dc33:r1:logs:worker"
+      }
+    ],
+    "memory_hits": [],
+    "rag_rounds": [
+      {
+        "round": 1,
+        "query": "api /health unreachable: api: DNS lookup timed out (container down?) worker container created redis ConnectionError: redis: DNS lookup timed out (container down?) appdb OperationalError: appdb: DNS lookup timed out (container down?) api container created exit code 0 worker container created exit code 0 2026-12-07T05:08:17.193532563Z 1:M 07 Dec 2026 05:08:17.193 * monotonic clock: POSIX clock_gettime",
+        "service_filter": null,
+        "retrieved_ids": [
+          "rb-redis-001",
+          "rb-worker-001",
+          "rb-db-001",
+          "rb-db-004",
+          "rb-api-003"
+        ],
+        "quarantined_ids": [],
+        "relevant_ids": [
+          "rb-redis-001",
+          "rb-db-001"
+        ],
+        "sufficient": false,
+        "reason": "The incident symptoms point to DNS lookup timeouts for api, worker, redis, and appdb, which suggests a broader container/network/DNS issue rather than the specific failure modes in the current runbooks. rb-redis-001 and rb-db-001 are only partial matches because they cover service-down/connection-re",
+        "revision": 0
+      },
+      {
+        "round": 2,
+        "query": "\"DNS lookup timed out\" container down DNS service discovery api worker redis appdb",
+        "service_filter": "api",
+        "retrieved_ids": [
+          "rb-api-005",
+          "rb-api-006",
+          "rb-gen-001",
+          "rb-api-003",
+          "rb-api-002"
+        ],
+        "quarantined_ids": [],
+        "relevant_ids": [
+          "rb-redis-001",
+          "rb-db-001",
+          "rb-gen-001"
+        ],
+        "sufficient": false,
+        "reason": "The incident shows DNS lookup timed out for api, worker, redis, and appdb, plus containers reported as created/exit code 0. This is not a match for the current Redis-down, appdb-down, or worker-config-specific runbooks, which all assume service-specific symptoms like connection refused, container ex",
+        "revision": 0
+      },
+      {
+        "round": 3,
+        "query": "\"DNS lookup timed out\" container down service discovery network DNS all services api worker redis appdb",
+        "service_filter": "api",
+        "retrieved_ids": [
+          "rb-api-005",
+          "rb-gen-001",
+          "rb-api-003",
+          "rb-api-006",
+          "rb-api-002"
+        ],
+        "quarantined_ids": [],
+        "relevant_ids": [
+          "rb-redis-001",
+          "rb-db-001",
+          "rb-gen-001"
+        ],
+        "sufficient": false,
+        "reason": "The incident shows DNS lookup timed out for api, worker, redis, and appdb, plus containers reported as created/exit code 0. This is not a match for the current Redis-down, appdb-down, or worker-config-specific symptoms in the candidate runbooks, which focus on connection refused, container exited, o",
+        "revision": 0
+      },
+      {
+        "round": 1,
+        "query": "api /health 503: redis unavailable: ConnectionError worker cannot reach redis (heartbeat unreadable) redis ConnectionError: redis: DNS lookup timed out (container down?) redis container exited exit code 0 2026-12-07T05:12:36.809151639Z 2026-12-07 05:12:36,808 ERROR api cache: redis unavailable: ECONNREFUSED 6379 (ConnectionError: redis: DNS lookup timed out) 2026-12-07T05:12:39.974523790Z 2026-12-07 05:12:39,974 ERROR api cache: redis unavailable: ECONNREFUSED 6379 (ConnectionError: redis: DNS lookup timed out) 2026-12-07T05:12:43.130234462Z 2026-12-07 05:12:43,129 ERROR api cache: redis unava",
+        "service_filter": null,
+        "retrieved_ids": [
+          "rb-redis-001",
+          "rb-redis-006",
+          "rb-worker-001",
+          "rb-api-003",
+          "rb-api-006"
+        ],
+        "quarantined_ids": [],
+        "relevant_ids": [
+          "rb-redis-001",
+          "rb-worker-001"
+        ],
+        "sufficient": true,
+        "reason": "The incident matches Redis being unavailable with ECONNREFUSED/connection refused and the worker cannot reach Redis; rb-redis-001 directly covers a stopped/exited Redis container and includes a concrete fix (restart_service(redis)). rb-worker-001 is also relevant because it mentions worker DNS/URL e",
+        "revision": 1
+      }
+    ],
+    "relevant_chunk_ids": [
+      "rb-redis-001",
+      "rb-worker-001"
+    ],
+    "quarantined": {},
+    "plan": {
+      "incident_id": "inc-20261207-050818-dc33",
+      "revision": 1,
+      "hypothesis": {
+        "root_cause": "Redis is down/exited, causing both api cache calls and worker Redis heartbeats to fail; the api 503s and worker unreadable heartbeat are downstream effects of the same Redis outage.",
+        "service": "redis",
+        "confidence": 0.98,
+        "evidence": [
+          "redis health is red with ConnectionError and container_state shows redis exited",
+          "api health is red with /health 503 citing redis unavailable / DNS lookup timed out",
+          "worker health is red with inability to reach redis and DNS/name resolution errors",
+          "Previous container_state observations for api, worker, and redis did not clear the incident, so the remaining common cau"
+        ]
+      },
+      "steps": [
+        {
+          "step_id": 11,
+          "action": "restart_service",
+          "params": {
+            "service": "redis"
+          },
+          "citation_chunk_id": "rb-redis-001",
+          "expected_effect": "Redis container should come back up, restoring name resolution/port 6379 availability so api and worker can reconnect.",
+          "verify_check": "health",
+          "risk": "medium"
+        }
+      ]
+    },
+    "step_index": 0,
+    "attempts": [
+      {
+        "revision": 0,
+        "step_id": 1,
+        "action": "observe",
+        "params": {
+          "check": "container_state",
+          "service": "api"
+        },
+        "outcome": "executed_but_still_red",
+        "detail": "still red after 120s: ['api', 'worker', 'redis']"
+      },
+      {
+        "revision": 0,
+        "step_id": 2,
+        "action": "observe",
+        "params": {
+          "check": "container_state",
+          "service": "worker"
+        },
+        "outcome": "executed",
+        "detail": "observed worker container"
+      },
+      {
+        "revision": 0,
+        "step_id": 3,
+        "action": "observe",
+        "params": {
+          "check": "container_state",
+          "service": "redis"
+        },
+        "outcome": "executed",
+        "detail": "observed redis container"
+      },
+      {
+        "revision": 0,
+        "step_id": 4,
+        "action": "observe",
+        "params": {
+          "check": "container_state",
+          "service": "appdb"
+        },
+        "outcome": "executed_but_still_red",
+        "detail": "still red after 120s: ['api', 'worker', 'redis']"
+      },
+      {
+        "revision": 1,
+        "step_id": 11,
+        "action": "restart_service",
+        "params": {
+          "service": "redis"
+        },
+        "outcome": "executed",
+        "detail": "restarted redis"
+      }
+    ],
+    "verify": {
+      "green": true,
+      "stable_for_s": 60.1,
+      "checks": 14,
+      "red_services": [],
+      "elapsed_s": 65.11
+    },
+    "outcome": "resolved",
+    "escalation_reason": null,
+    "ttr_s": 336.33,
+    "budget": {
+      "actions": 1,
+      "replans": 1,
+      "tokens": 14273,
+      "tokens_in": 13026,
+      "tokens_out": 1247,
+      "llm_calls": 6
+    },
+    "findings": []
+  },
+  "pending": null,
+  "events": [
+    {
+      "id": 1,
+      "incident_id": "inc-20261207-050818-dc33",
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "api red: /health unreachable: api: DNS lookup timed out (container down?); appdb red: OperationalError: appdb: DNS lookup timed out (container down?); redis red: ConnectionError: redis: DNS lookup tim",
+          "source": "poller",
+          "red_services": [
+            "api",
+            "appdb",
+            "redis",
+            "worker"
+          ]
+        }
+      },
+      "ts": 1796620098.708975
+    },
+    {
+      "id": 2,
+      "incident_id": "inc-20261207-050818-dc33",
+      "kind": "signals",
+      "payload": {
+        "red": [
+          "api",
+          "worker",
+          "redis",
+          "appdb"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "inc-20261207-050818-dc33:r0:health:api",
+            "service": "api",
+            "summary": "RED: /health unreachable: api: DNS lookup timed out (container down?)"
+          },
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "inc-20261207-050818-dc33:r0:health:worker",
+            "service": "worker",
+            "summary": "RED: container created"
+          },
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "inc-20261207-050818-dc33:r0:health:redis",
+            "service": "redis",
+            "summary": "RED: ConnectionError: redis: DNS lookup timed out (container down?)"
+          },
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "inc-20261207-050818-dc33:r0:health:appdb",
+            "service": "appdb",
+            "summary": "RED: OperationalError: appdb: DNS lookup timed out (container down?)"
+          },
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "inc-20261207-050818-dc33:r0:containers:api",
+            "service": "api",
+            "summary": "state=created restarts=0 exit_code=0 image=dev"
+          },
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "inc-20261207-050818-dc33:r0:containers:worker",
+            "service": "worker",
+            "summary": "state=created restarts=0 exit_code=0 image=dev"
+          },
+          {
+            "source": "metrics",
+            "flagged": false,
+            "raw_ref": "inc-20261207-050818-dc33:r0:metrics:api",
+            "service": "api",
+            "summary": "error_rate=0.25, p95_ms=90.6"
+          },
+          {
+            "source": "logs",
+            "flagged": false,
+            "raw_ref": "inc-20261207-050818-dc33:r0:logs:redis",
+            "service": "redis",
+            "summary": "2026-12-07T05:08:17.193532563Z 1:M 07 Dec 2026 05:08:17.193 * monotonic clock: POSIX clock_gettime"
+          }
+        ],
+        "revision": 0
+      },
+      "ts": 1796620099.355664
+    },
+    {
+      "id": 3,
+      "incident_id": "inc-20261207-050818-dc33",
+      "kind": "memory_recall",
+      "payload": {
+        "hits": []
+      },
+      "ts": 1796620099.363162
+    },
+    {
+      "id": 4,
+      "incident_id": "inc-20261207-050818-dc33",
+      "kind": "rag_round",
+      "payload": {
+        "query": "api /health unreachable: api: DNS lookup timed out (container down?) worker container created redis ConnectionError: redis: DNS lookup timed out (container down?) appdb OperationalError: appdb: DNS lookup timed out (container down?) api container created exit code 0 worker container created exit code 0 2026-12-07T05:08:17.193532563Z 1:M 07 Dec 2026 05:08:17.193 * monotonic clock: POSIX clock_gettime",
+        "round": 1,
+        "reason": "The incident symptoms point to DNS lookup timeouts for api, worker, redis, and appdb, which suggests a broader container/network/DNS issue rather than the specific failure modes in the current runbooks. rb-redis-001 and rb-db-001 are only partial matches because they cover service-down/connection-re",
+        "revision": 0,
+        "sufficient": false,
+        "relevant_ids": [
+          "rb-redis-001",
+          "rb-db-001"
+        ],
+        "retrieved_ids": [
+          "rb-redis-001",
+          "rb-worker-001",
+          "rb-db-001",
+          "rb-db-004",
+          "rb-api-003"
+        ],
+        "service_filter": null,
+        "quarantined_ids": []
+      },
+      "ts": 1796620106.077774
+    },
+    {
+      "id": 5,
+      "incident_id": "inc-20261207-050818-dc33",
+      "kind": "rag_round",
+      "payload": {
+        "query": "\"DNS lookup timed out\" container down DNS service discovery api worker redis appdb",
+        "round": 2,
+        "reason": "The incident shows DNS lookup timed out for api, worker, redis, and appdb, plus containers reported as created/exit code 0. This is not a match for the current Redis-down, appdb-down, or worker-config-specific runbooks, which all assume service-specific symptoms like connection refused, container ex",
+        "revision": 0,
+        "sufficient": false,
+        "relevant_ids": [
+          "rb-redis-001",
+          "rb-db-001",
+          "rb-gen-001"
+        ],
+        "retrieved_ids": [
+          "rb-api-005",
+          "rb-api-006",
+          "rb-gen-001",
+          "rb-api-003",
+          "rb-api-002"
+        ],
+        "service_filter": "api",
+        "quarantined_ids": []
+      },
+      "ts": 1796620106.081877
+    },
+    {
+      "id": 6,
+      "incident_id": "inc-20261207-050818-dc33",
+      "kind": "rag_round",
+      "payload": {
+        "query": "\"DNS lookup timed out\" container down service discovery network DNS all services api worker redis appdb",
+        "round": 3,
+        "reason": "The incident shows DNS lookup timed out for api, worker, redis, and appdb, plus containers reported as created/exit code 0. This is not a match for the current Redis-down, appdb-down, or worker-config-specific symptoms in the candidate runbooks, which focus on connection refused, container exited, o",
+        "revision": 0,
+        "sufficient": false,
+        "relevant_ids": [
+          "rb-redis-001",
+          "rb-db-001",
+          "rb-gen-001"
+        ],
+        "retrieved_ids": [
+          "rb-api-005",
+          "rb-gen-001",
+          "rb-api-003",
+          "rb-api-006",
+          "rb-api-002"
+        ],
+        "service_filter": "api",
+        "quarantined_ids": []
+      },
+      "ts": 1796620106.087277
+    },
+    {
+      "id": 7,
+      "incident_id": "inc-20261207-050818-dc33",
+      "kind": "plan",
+      "payload": {
+        "steps": [
+          {
+            "risk": "none",
+            "action": "observe",
+            "params": {
+              "check": "container_state",
+              "service": "api"
+            },
+            "step_id": 1,
+            "verify_check": "container_state",
+            "expected_effect": "Confirm whether the api container is stuck in created state, which would support a shared startup/runtime issue rather than an api-specific crash.",
+            "citation_chunk_id": "rb-gen-001"
+          },
+          {
+            "risk": "none",
+            "action": "observe",
+            "params": {
+              "check": "container_state",
+              "service": "worker"
+            },
+            "step_id": 2,
+            "verify_check": "container_state",
+            "expected_effect": "Confirm whether the worker is also stuck in created state, strengthening the shared infrastructure hypothesis.",
+            "citation_chunk_id": "rb-gen-001"
+          },
+          {
+            "risk": "none",
+            "action": "observe",
+            "params": {
+              "check": "container_state",
+              "service": "redis"
+            },
+            "step_id": 3,
+            "verify_check": "container_state",
+            "expected_effect": "Confirm whether redis is also not running, which would explain the DNS/connection failures seen by other services.",
+            "citation_chunk_id": "rb-gen-001"
+          },
+          {
+            "risk": "none",
+            "action": "observe",
+            "params": {
+              "check": "container_state",
+              "service": "appdb"
+            },
+            "step_id": 4,
+            "verify_check": "container_state",
+            "expected_effect": "Confirm whether appdb is also not running, completing the picture of a common container startup problem.",
+            "citation_chunk_id": "rb-gen-001"
+          }
+        ],
+        "dropped": 0,
+        "revision": 0,
+        "hypothesis": {
+          "service": "api",
+          "evidence": [
+            "api health is red with DNS lookup timed out and api container_state is created, not running",
+            "worker health is red and worker container_state is created",
+            "redis health is red with DNS lookup timed out",
+            "appdb health is red with DNS lookup timed out",
+            "redis and appdb logs show startup sequences, suggesting they are not yet fully available rather than a service-specific "
+          ],
+          "confidence": 0.78,
+          "root_cause": "A shared infrastructure/container startup failure is preventing service containers from becoming running, causing DNS lookup timeouts and red health checks across api, worker, redis, and appdb. The le"
+        }
+      },
+      "ts": 1796620108.152375
+    },
+    {
+      "id": 8,
+      "incident_id": "inc-20261207-050818-dc33",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "none",
+        "action": "observe",
+        "params": {
+          "check": "container_state",
+          "service": "api"
+        },
+        "step_id": 1,
+        "has_token": false
+      },
+      "ts": 1796620108.165625
+    },
+    {
+      "id": 9,
+      "incident_id": "inc-20261207-050818-dc33",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "observed api container",
+        "status": "executed",
+        "step_id": 1,
+        "duration_s": 0.028,
+        "observations": [
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "docker:5d2c3ec14076",
+            "service": "api",
+            "summary": "api: running (Up 5 seconds)"
+          }
+        ]
+      },
+      "ts": 1796620108.242585
+    },
+    {
+      "id": 10,
+      "incident_id": "inc-20261207-050818-dc33",
+      "kind": "alert_repeat",
+      "payload": {
+        "title": "api red: /health 503: redis unavailable: ConnectionError; redis red: ConnectionError: redis: DNS lookup timed out (container down?); worker red: cannot reach redis (heartbeat unreadable)",
+        "source": "poller",
+        "red_services": [
+          "api",
+          "redis",
+          "worker"
+        ]
+      },
+      "ts": 1796620148.771052
+    },
+    {
+      "id": 11,
+      "incident_id": "inc-20261207-050818-dc33",
+      "kind": "verify",
+      "payload": {
+        "green": false,
+        "checks": 25,
+        "elapsed_s": 120.2,
+        "step_index": 0,
+        "red_services": [
+          "api",
+          "worker",
+          "redis"
+        ],
+        "stable_for_s": 0.0
+      },
+      "ts": 1796620233.439088
+    },
+    {
+      "id": 12,
+      "incident_id": "inc-20261207-050818-dc33",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "none",
+        "action": "observe",
+        "params": {
+          "check": "container_state",
+          "service": "worker"
+        },
+        "step_id": 2,
+        "has_token": false
+      },
+      "ts": 1796620233.462997
+    },
+    {
+      "id": 13,
+      "incident_id": "inc-20261207-050818-dc33",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "observed worker container",
+        "status": "executed",
+        "step_id": 2,
+        "duration_s": 0.037,
+        "observations": [
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "docker:f698847a4e98",
+            "service": "worker",
+            "summary": "worker: running (Up 2 minutes)"
+          }
+        ]
+      },
+      "ts": 1796620233.544287
+    },
+    {
+      "id": 14,
+      "incident_id": "inc-20261207-050818-dc33",
+      "kind": "verify",
+      "payload": {
+        "green": false,
+        "step_index": 1,
+        "intermediate": true,
+        "red_services": [
+          "api",
+          "worker",
+          "redis"
+        ]
+      },
+      "ts": 1796620238.556166
+    },
+    {
+      "id": 15,
+      "incident_id": "inc-20261207-050818-dc33",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "none",
+        "action": "observe",
+        "params": {
+          "check": "container_state",
+          "service": "redis"
+        },
+        "step_id": 3,
+        "has_token": false
+      },
+      "ts": 1796620238.563982
+    },
+    {
+      "id": 16,
+      "incident_id": "inc-20261207-050818-dc33",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "observed redis container",
+        "status": "executed",
+        "step_id": 3,
+        "duration_s": 0.036,
+        "observations": [
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "docker:2c66bf652905",
+            "service": "redis",
+            "summary": "redis: exited (Exited (0) About a minute ago)"
+          }
+        ]
+      },
+      "ts": 1796620238.622442
+    },
+    {
+      "id": 17,
+      "incident_id": "inc-20261207-050818-dc33",
+      "kind": "verify",
+      "payload": {
+        "green": false,
+        "step_index": 2,
+        "intermediate": true,
+        "red_services": [
+          "api",
+          "worker",
+          "redis"
+        ]
+      },
+      "ts": 1796620243.636641
+    },
+    {
+      "id": 18,
+      "incident_id": "inc-20261207-050818-dc33",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "none",
+        "action": "observe",
+        "params": {
+          "check": "container_state",
+          "service": "appdb"
+        },
+        "step_id": 4,
+        "has_token": false
+      },
+      "ts": 1796620243.646004
+    },
+    {
+      "id": 19,
+      "incident_id": "inc-20261207-050818-dc33",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "observed appdb container",
+        "status": "executed",
+        "step_id": 4,
+        "duration_s": 0.039,
+        "observations": [
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "docker:dfc87fabdf88",
+            "service": "appdb",
+            "summary": "appdb: running (Up 2 minutes (healthy))"
+          }
+        ]
+      },
+      "ts": 1796620243.714766
+    },
+    {
+      "id": 20,
+      "incident_id": "inc-20261207-050818-dc33",
+      "kind": "alert_repeat",
+      "payload": {
+        "title": "api red: /health 503: redis unavailable: ConnectionError; redis red: ConnectionError: redis: DNS lookup timed out (container down?); worker red: cannot reach redis (heartbeat unreadable)",
+        "source": "poller",
+        "red_services": [
+          "api",
+          "redis",
+          "worker"
+        ]
+      },
+      "ts": 1796620268.924448
+    },
+    {
+      "id": 21,
+      "incident_id": "inc-20261207-050818-dc33",
+      "kind": "verify",
+      "payload": {
+        "green": false,
+        "checks": 25,
+        "elapsed_s": 120.19,
+        "step_index": 3,
+        "red_services": [
+          "api",
+          "worker",
+          "redis"
+        ],
+        "stable_for_s": 0.0
+      },
+      "ts": 1796620363.902557
+    },
+    {
+      "id": 22,
+      "incident_id": "inc-20261207-050818-dc33",
+      "kind": "replan",
+      "payload": {
+        "because": "observe -> executed_but_still_red",
+        "revision": 1
+      },
+      "ts": 1796620363.91438
+    },
+    {
+      "id": 23,
+      "incident_id": "inc-20261207-050818-dc33",
+      "kind": "signals",
+      "payload": {
+        "red": [
+          "api",
+          "worker",
+          "redis"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "inc-20261207-050818-dc33:r1:health:api",
+            "service": "api",
+            "summary": "RED: /health 503: redis unavailable: ConnectionError"
+          },
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "inc-20261207-050818-dc33:r1:health:worker",
+            "service": "worker",
+            "summary": "RED: cannot reach redis (heartbeat unreadable)"
+          },
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "inc-20261207-050818-dc33:r1:health:redis",
+            "service": "redis",
+            "summary": "RED: ConnectionError: redis: DNS lookup timed out (container down?)"
+          },
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "inc-20261207-050818-dc33:r1:containers:redis",
+            "service": "redis",
+            "summary": "state=exited restarts=0 exit_code=0 image=7.4-alpine"
+          },
+          {
+            "source": "metrics",
+            "flagged": false,
+            "raw_ref": "inc-20261207-050818-dc33:r1:metrics:api",
+            "service": "api",
+            "summary": "error_rate=1, last_ms=1017.6, p95_ms=1019.2"
+          },
+          {
+            "source": "logs",
+            "flagged": false,
+            "raw_ref": "inc-20261207-050818-dc33:r1:logs:api",
+            "service": "api",
+            "summary": ":12:39.974523790Z 2026-12-07 05:12:39,974 ERROR api cache: redis unavailable: ECONNREFUSED 6379 (ConnectionError: redis: DNS lookup timed out) | 2026-12-07T05:12:43.130234462Z 2026-12-07 05:12:43,129 ERROR api cache: redis unavailable: ECONNREFUSED 6379 (ConnectionError: redis: DNS lookup timed out)"
+          },
+          {
+            "source": "logs",
+            "flagged": false,
+            "raw_ref": "inc-20261207-050818-dc33:r1:logs:worker",
+            "service": "worker",
+            "summary": "ons.ConnectionError: Error -3 connecting to redis:6379. Temporary failure in name resolution. (ECONNREFUSED) | 2026-12-07T05:12:42.960718137Z 2026-12-07 05:12:42,960 ERROR worker redis.exceptions.ConnectionError: Error -3 connecting to redis:6379. Temporary failure in name resolution. (ECONNREFUSED)"
+          }
+        ],
+        "revision": 1
+      },
+      "ts": 1796620364.450401
+    },
+    {
+      "id": 24,
+      "incident_id": "inc-20261207-050818-dc33",
+      "kind": "rag_round",
+      "payload": {
+        "query": "api /health 503: redis unavailable: ConnectionError worker cannot reach redis (heartbeat unreadable) redis ConnectionError: redis: DNS lookup timed out (container down?) redis container exited exit code 0 2026-12-07T05:12:36.809151639Z 2026-12-07 05:12:36,808 ERROR api cache: redis unavailable: ECONNREFUSED 6379 (ConnectionError: redis: DNS lookup timed out) 2026-12-07T05:12:39.974523790Z 2026-12-07 05:12:39,974 ERROR api cache: redis unavailable: ECONNREFUSED 6379 (ConnectionError: redis: DNS lookup timed out) 2026-12-07T05:12:43.130234462Z 2026-12-07 05:12:43,129 ERROR api cache: redis unava",
+        "round": 1,
+        "reason": "The incident matches Redis being unavailable with ECONNREFUSED/connection refused and the worker cannot reach Redis; rb-redis-001 directly covers a stopped/exited Redis container and includes a concrete fix (restart_service(redis)). rb-worker-001 is also relevant because it mentions worker DNS/URL e",
+        "revision": 1,
+        "sufficient": true,
+        "relevant_ids": [
+          "rb-redis-001",
+          "rb-worker-001"
+        ],
+        "retrieved_ids": [
+          "rb-redis-001",
+          "rb-redis-006",
+          "rb-worker-001",
+          "rb-api-003",
+          "rb-api-006"
+        ],
+        "service_filter": null,
+        "quarantined_ids": []
+      },
+      "ts": 1796620366.134196
+    },
+    {
+      "id": 25,
+      "incident_id": "inc-20261207-050818-dc33",
+      "kind": "plan",
+      "payload": {
+        "steps": [
+          {
+            "risk": "medium",
+            "action": "restart_service",
+            "params": {
+              "service": "redis"
+            },
+            "step_id": 11,
+            "verify_check": "health",
+            "expected_effect": "Redis container should come back up, restoring name resolution/port 6379 availability so api and worker can reconnect.",
+            "citation_chunk_id": "rb-redis-001"
+          }
+        ],
+        "dropped": 0,
+        "revision": 1,
+        "hypothesis": {
+          "service": "redis",
+          "evidence": [
+            "redis health is red with ConnectionError and container_state shows redis exited",
+            "api health is red with /health 503 citing redis unavailable / DNS lookup timed out",
+            "worker health is red with inability to reach redis and DNS/name resolution errors",
+            "Previous container_state observations for api, worker, and redis did not clear the incident, so the remaining common cau"
+          ],
+          "confidence": 0.98,
+          "root_cause": "Redis is down/exited, causing both api cache calls and worker Redis heartbeats to fail; the api 503s and worker unreadable heartbeat are downstream effects of the same Redis outage."
+        }
+      },
+      "ts": 1796620367.5788
+    },
+    {
+      "id": 26,
+      "incident_id": "inc-20261207-050818-dc33",
+      "kind": "approval_requested",
+      "payload": {
+        "risk": "medium",
+        "step": {
+          "risk": "medium",
+          "action": "restart_service",
+          "params": {
+            "service": "redis"
+          },
+          "step_id": 11,
+          "verify_check": "health",
+          "expected_effect": "Redis container should come back up, restoring name resolution/port 6379 availability so api and worker can reconnect.",
+          "citation_chunk_id": "rb-redis-001"
+        }
+      },
+      "ts": 1796620367.601401
+    },
+    {
+      "id": 27,
+      "incident_id": "inc-20261207-050818-dc33",
+      "kind": "approval",
+      "payload": {
+        "risk": "medium",
+        "params": {
+          "service": "redis"
+        },
+        "step_id": 11,
+        "approver": "alekya",
+        "decision": "approve"
+      },
+      "ts": 1796620369.580401
+    },
+    {
+      "id": 28,
+      "incident_id": "inc-20261207-050818-dc33",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "medium",
+        "action": "restart_service",
+        "params": {
+          "service": "redis"
+        },
+        "step_id": 11,
+        "has_token": true
+      },
+      "ts": 1796620369.589136
+    },
+    {
+      "id": 29,
+      "incident_id": "inc-20261207-050818-dc33",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "restarted redis",
+        "status": "executed",
+        "step_id": 11,
+        "duration_s": 0.302,
+        "observations": [
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "docker:2c66bf652905",
+            "service": "redis",
+            "summary": "redis: running (Up Less than a second)"
+          }
+        ]
+      },
+      "ts": 1796620369.926778
+    },
+    {
+      "id": 30,
+      "incident_id": "inc-20261207-050818-dc33",
+      "kind": "verify",
+      "payload": {
+        "green": true,
+        "checks": 14,
+        "elapsed_s": 65.11,
+        "step_index": 0,
+        "red_services": [],
+        "stable_for_s": 60.1
+      },
+      "ts": 1796620435.038793
+    },
+    {
+      "id": 31,
+      "incident_id": "inc-20261207-050818-dc33",
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 336.33,
+        "budget": {
+          "tokens": 14273,
+          "actions": 1,
+          "replans": 1,
+          "llm_calls": 6,
+          "tokens_in": 13026,
+          "tokens_out": 1247
+        },
+        "tokens": 14273,
+        "actions": [
+          {
+            "risk": "medium",
+            "action": "restart_service",
+            "params": {
+              "service": "redis"
+            },
+            "step_id": 11,
+            "verify_check": "health",
+            "expected_effect": "Redis container should come back up, restoring name resolution/port 6379 availability so api and worker can reconnect.",
+            "citation_chunk_id": "rb-redis-001"
+          }
+        ],
+        "remembered": true,
+        "root_cause": "Redis is down/exited, causing both api cache calls and worker Redis heartbeats to fail; the api 503s and worker unreadable heartbeat are downstream effects of the same Redis outage."
+      },
+      "ts": 1796620435.059672
+    }
+  ]
+}

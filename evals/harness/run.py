@@ -86,7 +86,11 @@ async def main_async(a) -> None:
                               observer_url=os.getenv("OBSERVER_PUBLIC_URL", "http://localhost:9200"),
                               stable_s=float(os.getenv("VERIFY_STABLE_S", 60)))
         listed = {f["id"]: f for f in backend.faults()}
-        fault_meta = {f: {v: {**listed[f], "variant": v} for v in variants} for f in faults}
+        # R1 (docs/REQUESTS.md): live logs show the blocker's pid, so killing it by pid is also correct for F06.
+        LIVE_EQUIVALENTS = {"F06": [["terminate_backends", {"pid": "*"}]]}
+        fault_meta = {f: {v: {**listed[f], "variant": v,
+                              "correct_actions": listed[f]["correct_actions"] + LIVE_EQUIVALENTS.get(f, [])}
+                          for v in variants} for f in faults}
         model = os.getenv("LLM_MODEL")
         verify = f"live: all services green and stable for {os.getenv('VERIFY_STABLE_S', 60)} s"
 
