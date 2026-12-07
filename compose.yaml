@@ -11,9 +11,9 @@ x-shop: &shop
   volumes: ["./runtime/config:/config:ro"]   # written by chaos (host) and remediation only
   networks: [shop]
 
-x-app: &app
-  build: {context: ., dockerfile: docker/app.Dockerfile}
+x-app: &app                                   # built once by the observer service; the rest reuse the image
   image: pagerpilot-app:dev
+  pull_policy: never
   restart: unless-stopped
 
 services:
@@ -69,7 +69,7 @@ services:
     restart: unless-stopped
     environment: {CONTAINERS: "1", POST: "0"}
     volumes: ["/var/run/docker.sock:/var/run/docker.sock:ro"]
-    networks: [shop]
+    networks: [docker_ro]                      # only the observer joins this network
 
   socket-proxy-rw:                             # remediation: list + start/stop/restart, nothing else
     image: wollomatic/socket-proxy:1.14.0      # exact per-method path allowlist (tecnativa POST=1 would also allow exec/create)
@@ -81,7 +81,7 @@ services:
       - '-allowGET=^(/v1\.[0-9]+)?/containers/json$$'
       - '-allowPOST=^(/v1\.[0-9]+)?/containers/[a-zA-Z0-9_.-]+/(start|stop|restart)$$'
     volumes: ["/var/run/docker.sock:/var/run/docker.sock:ro"]
-    networks: [shop]
+    networks: [docker_rw]                      # only remediation joins this network
 
   # ============================ CONTROL PLANE ============================
   opsdb:
@@ -96,6 +96,7 @@ services:
 
   observer:
     <<: *app
+    build: {context: ., dockerfile: docker/app.Dockerfile}
     command: uvicorn pagerpilot.observer.app:create_app --factory --host 0.0.0.0 --port 9200
     environment:
       PORT: "9200"
@@ -107,7 +108,7 @@ services:
       POLL_S: "2"
     ports: ["127.0.0.1:9200:9200"]
     depends_on: [socket-proxy-ro]
-    networks: [shop, control]
+    networks: [shop, control, docker_ro]
 
   poller:
     <<: *app
@@ -176,11 +177,13 @@ services:
       - shop_tmp:/shop-tmp                     # clear_tmp
     ports: ["127.0.0.1:9100:9100"]             # host access for the A3/A4 attack scripts; still needs the peer token
     depends_on: {opsdb: {condition: service_healthy}, socket-proxy-rw: {condition: service_started}}
-    networks: [shop, control]
+    networks: [shop, control, docker_rw]
 
 networks:
   shop: {}
   control: {}
+  docker_ro: {internal: true}                  # observer <-> read-only Docker proxy
+  docker_rw: {internal: true}                  # remediation <-> start/stop/restart proxy
 
 volumes:
   opsdb_data: {}
