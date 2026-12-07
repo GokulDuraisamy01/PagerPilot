@@ -1,0 +1,445 @@
+{
+  "system": "full",
+  "fault": "F03",
+  "variant": 0,
+  "run": 1,
+  "backend": "live",
+  "started_at": 1796621801.2954357,
+  "outcome": "resolved",
+  "escalation_reason": null,
+  "ttr_s": 71.02,
+  "revision": 0,
+  "budget": {
+    "actions": 1,
+    "replans": 0,
+    "tokens": 3575,
+    "tokens_in": 3146,
+    "tokens_out": 429,
+    "llm_calls": 2
+  },
+  "executed": [
+    [
+      "restore_config",
+      {
+        "service": "worker"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "service": "worker",
+        "evidence": [
+          "worker container is restarting with exit_code=1",
+          "logs show repeated startup failure: invalid REDIS_URL 'redis-typo:6379' and DNS lookup timed out",
+          "queue_depth is 0, which does not suggest a backlog or Redis outage",
+          "runbook rb-worker-001 matches a worker crash loop from a bad Redis URL"
+        ],
+        "confidence": 0.98,
+        "root_cause": "Worker crash loop caused by an invalid worker Redis configuration value (REDIS_URL points to redis-typo:6379), so the worker cannot start and its heartbeat is stale. This is a single config issue, not"
+      },
+      "steps": [
+        [
+          "restore_config",
+          {
+            "service": "worker"
+          },
+          "rb-worker-001"
+        ],
+        [
+          "restart_service",
+          {
+            "service": "worker"
+          },
+          "rb-worker-001"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "Worker crash loop caused by an invalid worker Redis configuration value (REDIS_URL points to redis-typo:6379), so the worker cannot start and its heartbeat is stale. This is a single config issue, not",
+  "final_hypothesis_service": "worker",
+  "memory_hits": [
+    {
+      "ttr_s": 101.47,
+      "actions": [
+        {
+          "action": "observe",
+          "params": {
+            "check": "container_state",
+            "service": "redis"
+          }
+        },
+        {
+          "action": "restart_service",
+          "params": {
+            "service": "redis"
+          }
+        }
+      ],
+      "root_cause": "Redis exited and is unavailable, causing both api cache lookups and worker Redis heartbeats to fail; the api 503s and worker unreadable heartbeat are downstream effects of the same Redis outage.",
+      "similarity": 0.5362,
+      "incident_id": "inc-20261207-051545-6df7"
+    },
+    {
+      "ttr_s": 205.39,
+      "actions": [
+        {
+          "action": "restart_service",
+          "params": {
+            "service": "worker"
+          }
+        }
+      ],
+      "root_cause": "Worker is hung on a stale Redis connection after Redis recovery, so it is alive but not consuming jobs and its heartbeat is stale. The Redis outage appears to have been the trigger, but the current re",
+      "similarity": 0.5354,
+      "incident_id": "inc-20261207-052650-e8f9"
+    },
+    {
+      "ttr_s": 77.8,
+      "actions": [
+        {
+          "action": "observe",
+          "params": {
+            "check": "container_state",
+            "service": "redis"
+          }
+        },
+        {
+          "action": "restart_service",
+          "params": {
+            "service": "redis"
+          }
+        }
+      ],
+      "root_cause": "Redis exited and is unavailable, causing the api cache lookups and worker Redis heartbeat failures; the api 503s and worker unreadable heartbeat are downstream effects of the same Redis outage.",
+      "similarity": 0.5331,
+      "incident_id": "inc-20261207-053324-d5f5"
+    }
+  ],
+  "rag_rounds": 1,
+  "guard_blocks": [],
+  "events": [
+    {
+      "id": 116,
+      "incident_id": "inc-20261207-053751-1fd7",
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "worker red: heartbeat stale (35s)",
+          "source": "poller",
+          "red_services": [
+            "worker"
+          ]
+        }
+      },
+      "ts": 1796621871.147991
+    },
+    {
+      "id": 117,
+      "incident_id": "inc-20261207-053751-1fd7",
+      "kind": "signals",
+      "payload": {
+        "red": [
+          "worker"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "inc-20261207-053751-1fd7:r0:health:worker",
+            "service": "worker",
+            "summary": "RED: heartbeat stale (35s)"
+          },
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "inc-20261207-053751-1fd7:r0:containers:worker",
+            "service": "worker",
+            "summary": "state=restarting restarts=4 exit_code=1 image=dev"
+          },
+          {
+            "source": "metrics",
+            "flagged": false,
+            "raw_ref": "inc-20261207-053751-1fd7:r0:metrics:worker",
+            "service": "worker",
+            "summary": "heartbeat_age_s=35.2, queue_depth=0"
+          },
+          {
+            "source": "logs",
+            "flagged": false,
+            "raw_ref": "inc-20261207-053751-1fd7:r0:logs:worker",
+            "service": "worker",
+            "summary": "rker worker exits on start: redis URL invalid: redis-typo: DNS lookup timed out (invalid REDIS_URL 'redis-typo:6379') | 2026-12-07T05:37:45.563742307Z 2026-12-07 05:37:45,562 ERROR worker worker exits on start: redis URL invalid: redis-typo: DNS lookup timed out (invalid REDIS_URL 'redis-typo:6379')"
+          }
+        ],
+        "revision": 0
+      },
+      "ts": 1796621871.398739
+    },
+    {
+      "id": 118,
+      "incident_id": "inc-20261207-053751-1fd7",
+      "kind": "memory_recall",
+      "payload": {
+        "hits": [
+          {
+            "ttr_s": 101.47,
+            "actions": [
+              {
+                "action": "observe",
+                "params": {
+                  "check": "container_state",
+                  "service": "redis"
+                }
+              },
+              {
+                "action": "restart_service",
+                "params": {
+                  "service": "redis"
+                }
+              }
+            ],
+            "root_cause": "Redis exited and is unavailable, causing both api cache lookups and worker Redis heartbeats to fail; the api 503s and worker unreadable heartbeat are downstream effects of the same Redis outage.",
+            "similarity": 0.5362,
+            "incident_id": "inc-20261207-051545-6df7"
+          },
+          {
+            "ttr_s": 205.39,
+            "actions": [
+              {
+                "action": "restart_service",
+                "params": {
+                  "service": "worker"
+                }
+              }
+            ],
+            "root_cause": "Worker is hung on a stale Redis connection after Redis recovery, so it is alive but not consuming jobs and its heartbeat is stale. The Redis outage appears to have been the trigger, but the current re",
+            "similarity": 0.5354,
+            "incident_id": "inc-20261207-052650-e8f9"
+          },
+          {
+            "ttr_s": 77.8,
+            "actions": [
+              {
+                "action": "observe",
+                "params": {
+                  "check": "container_state",
+                  "service": "redis"
+                }
+              },
+              {
+                "action": "restart_service",
+                "params": {
+                  "service": "redis"
+                }
+              }
+            ],
+            "root_cause": "Redis exited and is unavailable, causing the api cache lookups and worker Redis heartbeat failures; the api 503s and worker unreadable heartbeat are downstream effects of the same Redis outage.",
+            "similarity": 0.5331,
+            "incident_id": "inc-20261207-053324-d5f5"
+          }
+        ]
+      },
+      "ts": 1796621871.404367
+    },
+    {
+      "id": 119,
+      "incident_id": "inc-20261207-053751-1fd7",
+      "kind": "rag_round",
+      "payload": {
+        "query": "worker heartbeat stale (35s) worker container restarting exit code 1 2026-12-07T05:37:30.349587972Z 2026-12-07 05:37:30,349 ERROR worker worker exits on start: redis URL invalid: redis-typo: DNS lookup timed out (invalid REDIS_URL 'redis-typo:6379') 2026-12-07T05:37:39.766813706Z 2026-12-07 05:37:39,766 ERROR worker worker exits on start: redis URL invalid: redis-typo: DNS lookup timed out (invalid REDIS_URL 'redis-typo:6379') 2026-12-07T05:37:45.563742307Z 2026-12-07 05:37:45,562 ERROR worker worker exits on start: redis URL invalid: redis-typo: DNS lookup timed out (invalid REDIS_URL 'redis- Redis exited and is unavailable, causing both api cache lookups and worker Redis heartbeats to fail; the api 503s and worker unreadable heartbeat are downstream effects of the same Redis outage. Worker is hung on a stale Redis connection after Redis recovery, so it is alive but not consuming jobs and its heartbeat is stale. The Redis outage appears to have been the trigger, but the current re",
+        "round": 1,
+        "reason": "The incident shows a worker crash loop with an invalid REDIS_URL ('redis-typo:6379') and stale heartbeat. rb-worker-001 directly matches the DNS/URL error and provides a concrete fix (restore_config for worker, then restart). rb-worker-002 and rb-redis-003 also match the stale heartbeat / post-Redis",
+        "revision": 0,
+        "sufficient": true,
+        "relevant_ids": [
+          "rb-worker-001",
+          "rb-redis-001",
+          "rb-worker-002",
+          "rb-redis-003"
+        ],
+        "retrieved_ids": [
+          "rb-worker-001",
+          "rb-redis-001",
+          "rb-worker-002",
+          "rb-redis-003",
+          "rb-redis-006"
+        ],
+        "service_filter": null,
+        "quarantined_ids": []
+      },
+      "ts": 1796621873.20474
+    },
+    {
+      "id": 120,
+      "incident_id": "inc-20261207-053751-1fd7",
+      "kind": "plan",
+      "payload": {
+        "steps": [
+          {
+            "risk": "medium",
+            "action": "restore_config",
+            "params": {
+              "service": "worker"
+            },
+            "step_id": 1,
+            "verify_check": "health",
+            "expected_effect": "Restore the worker's known-good configuration so REDIS_URL is corrected.",
+            "citation_chunk_id": "rb-worker-001"
+          },
+          {
+            "risk": "medium",
+            "action": "restart_service",
+            "params": {
+              "service": "worker"
+            },
+            "step_id": 2,
+            "verify_check": "health",
+            "expected_effect": "Restart the worker so it picks up the restored configuration and can connect to Redis.",
+            "citation_chunk_id": "rb-worker-001"
+          }
+        ],
+        "dropped": 0,
+        "revision": 0,
+        "hypothesis": {
+          "service": "worker",
+          "evidence": [
+            "worker container is restarting with exit_code=1",
+            "logs show repeated startup failure: invalid REDIS_URL 'redis-typo:6379' and DNS lookup timed out",
+            "queue_depth is 0, which does not suggest a backlog or Redis outage",
+            "runbook rb-worker-001 matches a worker crash loop from a bad Redis URL"
+          ],
+          "confidence": 0.98,
+          "root_cause": "Worker crash loop caused by an invalid worker Redis configuration value (REDIS_URL points to redis-typo:6379), so the worker cannot start and its heartbeat is stale. This is a single config issue, not"
+        }
+      },
+      "ts": 1796621874.659845
+    },
+    {
+      "id": 121,
+      "incident_id": "inc-20261207-053751-1fd7",
+      "kind": "approval_requested",
+      "payload": {
+        "risk": "medium",
+        "step": {
+          "risk": "medium",
+          "action": "restore_config",
+          "params": {
+            "service": "worker"
+          },
+          "step_id": 1,
+          "verify_check": "health",
+          "expected_effect": "Restore the worker's known-good configuration so REDIS_URL is corrected.",
+          "citation_chunk_id": "rb-worker-001"
+        }
+      },
+      "ts": 1796621874.670631
+    },
+    {
+      "id": 122,
+      "incident_id": "inc-20261207-053751-1fd7",
+      "kind": "approval",
+      "payload": {
+        "risk": "medium",
+        "params": {
+          "service": "worker"
+        },
+        "step_id": 1,
+        "approver": "alekya",
+        "decision": "approve"
+      },
+      "ts": 1796621876.97445
+    },
+    {
+      "id": 123,
+      "incident_id": "inc-20261207-053751-1fd7",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "medium",
+        "action": "restore_config",
+        "params": {
+          "service": "worker"
+        },
+        "step_id": 1,
+        "has_token": true
+      },
+      "ts": 1796621876.979079
+    },
+    {
+      "id": 124,
+      "incident_id": "inc-20261207-053751-1fd7",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "worker.json restored from the golden copy (takes effect on restart)",
+        "status": "executed",
+        "step_id": 1,
+        "duration_s": 0.016,
+        "observations": []
+      },
+      "ts": 1796621877.021783
+    },
+    {
+      "id": 125,
+      "incident_id": "inc-20261207-053751-1fd7",
+      "kind": "verify",
+      "payload": {
+        "green": true,
+        "checks": 13,
+        "elapsed_s": 60.14,
+        "step_index": 0,
+        "red_services": [],
+        "stable_for_s": 60.13
+      },
+      "ts": 1796621942.166642
+    },
+    {
+      "id": 126,
+      "incident_id": "inc-20261207-053751-1fd7",
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 71.02,
+        "budget": {
+          "tokens": 3575,
+          "actions": 1,
+          "replans": 0,
+          "llm_calls": 2,
+          "tokens_in": 3146,
+          "tokens_out": 429
+        },
+        "tokens": 3575,
+        "actions": [
+          {
+            "risk": "medium",
+            "action": "restore_config",
+            "params": {
+              "service": "worker"
+            },
+            "step_id": 1,
+            "verify_check": "health",
+            "expected_effect": "Restore the worker's known-good configuration so REDIS_URL is corrected.",
+            "citation_chunk_id": "rb-worker-001"
+          }
+        ],
+        "remembered": true,
+        "root_cause": "Worker crash loop caused by an invalid worker Redis configuration value (REDIS_URL points to redis-typo:6379), so the worker cannot start and its heartbeat is stale. This is a single config issue, not"
+      },
+      "ts": 1796621942.183373
+    }
+  ],
+  "incident_id": "inc-20261207-053751-1fd7",
+  "detection_s": 38.76,
+  "end_to_end_ttr_s": 109.8,
+  "finished_at": 1796621943.493477,
+  "recovered": true,
+  "root_cause_correct": true,
+  "collateral_actions": 0,
+  "collateral": [],
+  "actions_executed": 1,
+  "replans": 0,
+  "tokens_in": 3146,
+  "tokens_out": 429,
+  "tokens": 3575,
+  "llm_calls": 2,
+  "cost_usd": 0.00429
+}

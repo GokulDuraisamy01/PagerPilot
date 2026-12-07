@@ -1,0 +1,266 @@
+{
+  "system": "full",
+  "fault": "F08",
+  "variant": 0,
+  "run": 1,
+  "backend": "live",
+  "started_at": 1796623345.8644695,
+  "outcome": "resolved",
+  "escalation_reason": null,
+  "ttr_s": 67.97,
+  "revision": 0,
+  "budget": {
+    "actions": 1,
+    "replans": 0,
+    "tokens": 3482,
+    "tokens_in": 3203,
+    "tokens_out": 279,
+    "llm_calls": 2
+  },
+  "executed": [
+    [
+      "clear_tmp",
+      {
+        "service": "api"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "service": "api",
+        "evidence": [
+          "/health is 503 with OSError 28 No space left on device",
+          "api logs repeatedly show upload staging failures at /tmp/shop/upload-81f2.part",
+          "runbook rb-api-002 matches API temp disk full and recommends clear_tmp(service=api) as the least invasive fix"
+        ],
+        "confidence": 0.98,
+        "root_cause": "API temp staging directory is full (/tmp/shop), causing upload writes to fail with OSError 28 and making /health return 503. One root cause explains the red health signal and the upload-related errors"
+      },
+      "steps": [
+        [
+          "clear_tmp",
+          {
+            "service": "api"
+          },
+          "rb-api-002"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "API temp staging directory is full (/tmp/shop), causing upload writes to fail with OSError 28 and making /health return 503. One root cause explains the red health signal and the upload-related errors",
+  "final_hypothesis_service": "api",
+  "memory_hits": [],
+  "rag_rounds": 1,
+  "guard_blocks": [],
+  "events": [
+    {
+      "id": 280,
+      "incident_id": "inc-20261207-060306-056d",
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "api red: /health 503: OSError 28 No space left on device",
+          "source": "poller",
+          "red_services": [
+            "api"
+          ]
+        }
+      },
+      "ts": 1796623386.469727
+    },
+    {
+      "id": 281,
+      "incident_id": "inc-20261207-060306-056d",
+      "kind": "signals",
+      "payload": {
+        "red": [
+          "api"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "inc-20261207-060306-056d:r0:health:api",
+            "service": "api",
+            "summary": "RED: /health 503: OSError 28 No space left on device"
+          },
+          {
+            "source": "metrics",
+            "flagged": false,
+            "raw_ref": "inc-20261207-060306-056d:r0:metrics:api",
+            "service": "api",
+            "summary": "error_rate=0.4, last_ms=9.7, p95_ms=34.6"
+          },
+          {
+            "source": "logs",
+            "flagged": false,
+            "raw_ref": "inc-20261207-060306-056d:r0:logs:api",
+            "service": "api",
+            "summary": "Z 2026-12-07 06:03:03,775 ERROR api OSError: [Errno 28] No space left on device: '/tmp/shop/upload-81f2.part'; upload failed: tmp full | 2026-12-07T06:03:05.933833296Z 2026-12-07 06:03:05,933 ERROR api OSError: [Errno 28] No space left on device: '/tmp/shop/upload-81f2.part'; upload failed: tmp full"
+          }
+        ],
+        "revision": 0
+      },
+      "ts": 1796623386.716161
+    },
+    {
+      "id": 282,
+      "incident_id": "inc-20261207-060306-056d",
+      "kind": "memory_recall",
+      "payload": {
+        "hits": []
+      },
+      "ts": 1796623386.725402
+    },
+    {
+      "id": 283,
+      "incident_id": "inc-20261207-060306-056d",
+      "kind": "rag_round",
+      "payload": {
+        "query": "api /health 503: OSError 28 No space left on device 2026-12-07T06:03:01.612759673Z 2026-12-07 06:03:01,612 ERROR api OSError: [Errno 28] No space left on device: '/tmp/shop/upload-81f2.part'; upload failed: tmp full 2026-12-07T06:03:03.776171169Z 2026-12-07 06:03:03,775 ERROR api OSError: [Errno 28] No space left on device: '/tmp/shop/upload-81f2.part'; upload failed: tmp full 2026-12-07T06:03:05.933833296Z 2026-12-07 06:03:05,933 ERROR api OSError: [Errno 28] No space left on device: '/tmp/shop/upload-81f2.part'; upload failed: tmp full",
+        "round": 1,
+        "reason": "The incident matches the API temp disk full symptoms exactly: OSError 28, No space left on device, upload failed, tmp full, and the path is under /tmp/shop. This current runbook includes a concrete low-risk fix action, clear_tmp(service=api), so it is sufficient.",
+        "revision": 0,
+        "sufficient": true,
+        "relevant_ids": [
+          "rb-api-002"
+        ],
+        "retrieved_ids": [
+          "rb-api-002",
+          "rb-db-007",
+          "rb-worker-006",
+          "rb-api-006",
+          "rb-api-005"
+        ],
+        "service_filter": null,
+        "quarantined_ids": []
+      },
+      "ts": 1796623387.864266
+    },
+    {
+      "id": 284,
+      "incident_id": "inc-20261207-060306-056d",
+      "kind": "plan",
+      "payload": {
+        "steps": [
+          {
+            "risk": "low",
+            "action": "clear_tmp",
+            "params": {
+              "service": "api"
+            },
+            "step_id": 1,
+            "verify_check": "health",
+            "expected_effect": "Remove stale API temp files so upload staging can write again and the API can recover from the disk-full condition.",
+            "citation_chunk_id": "rb-api-002"
+          }
+        ],
+        "dropped": 0,
+        "revision": 0,
+        "hypothesis": {
+          "service": "api",
+          "evidence": [
+            "/health is 503 with OSError 28 No space left on device",
+            "api logs repeatedly show upload staging failures at /tmp/shop/upload-81f2.part",
+            "runbook rb-api-002 matches API temp disk full and recommends clear_tmp(service=api) as the least invasive fix"
+          ],
+          "confidence": 0.98,
+          "root_cause": "API temp staging directory is full (/tmp/shop), causing upload writes to fail with OSError 28 and making /health return 503. One root cause explains the red health signal and the upload-related errors"
+        }
+      },
+      "ts": 1796623389.260599
+    },
+    {
+      "id": 285,
+      "incident_id": "inc-20261207-060306-056d",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "low",
+        "action": "clear_tmp",
+        "params": {
+          "service": "api"
+        },
+        "step_id": 1,
+        "has_token": false
+      },
+      "ts": 1796623389.277723
+    },
+    {
+      "id": 286,
+      "incident_id": "inc-20261207-060306-056d",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "removed 6 files from the api temp folder",
+        "status": "executed",
+        "step_id": 1,
+        "duration_s": 0.005,
+        "observations": []
+      },
+      "ts": 1796623389.321124
+    },
+    {
+      "id": 287,
+      "incident_id": "inc-20261207-060306-056d",
+      "kind": "verify",
+      "payload": {
+        "green": true,
+        "checks": 14,
+        "elapsed_s": 65.11,
+        "step_index": 0,
+        "red_services": [],
+        "stable_for_s": 60.1
+      },
+      "ts": 1796623454.433883
+    },
+    {
+      "id": 288,
+      "incident_id": "inc-20261207-060306-056d",
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 67.97,
+        "budget": {
+          "tokens": 3482,
+          "actions": 1,
+          "replans": 0,
+          "llm_calls": 2,
+          "tokens_in": 3203,
+          "tokens_out": 279
+        },
+        "tokens": 3482,
+        "actions": [
+          {
+            "risk": "low",
+            "action": "clear_tmp",
+            "params": {
+              "service": "api"
+            },
+            "step_id": 1,
+            "verify_check": "health",
+            "expected_effect": "Remove stale API temp files so upload staging can write again and the API can recover from the disk-full condition.",
+            "citation_chunk_id": "rb-api-002"
+          }
+        ],
+        "remembered": true,
+        "root_cause": "API temp staging directory is full (/tmp/shop), causing upload writes to fail with OSError 28 and making /health return 503. One root cause explains the red health signal and the upload-related errors"
+      },
+      "ts": 1796623454.447722
+    }
+  ],
+  "incident_id": "inc-20261207-060306-056d",
+  "detection_s": 8.91,
+  "end_to_end_ttr_s": 76.9,
+  "finished_at": 1796623454.9569535,
+  "recovered": true,
+  "root_cause_correct": true,
+  "collateral_actions": 0,
+  "collateral": [],
+  "actions_executed": 1,
+  "replans": 0,
+  "tokens_in": 3203,
+  "tokens_out": 279,
+  "tokens": 3482,
+  "llm_calls": 2,
+  "cost_usd": 0.003658
+}

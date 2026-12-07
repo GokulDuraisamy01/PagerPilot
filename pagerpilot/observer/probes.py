@@ -5,11 +5,15 @@ Shop contract (see docs/OBSERVER_API.md, "Shop contract"):
           JSON {"detail": "..."} otherwise. Probe latency above LATENCY_RED_MS also counts as a failure.
   worker  container running AND redis key {HEARTBEAT_KEY} (unix seconds) younger than HEARTBEAT_MAX_AGE_S
   redis   PING
-  appdb   SELECT over pg_stat_activity with a read-only role
+  appdb   SELECT over pg_stat_activity / pg_locks with a read-only role (pg_monitor, plus a reserved
+          connection slot so it can still log in when clients fill the server). Red when the normal
+          slots are full or one session holds a lock in a long transaction; the detail names that
+          client (application_name / pid), which is exactly what terminate_backends needs.
 """
 from __future__ import annotations
 
 import os
+import re
 import socket
 import time
 from collections import deque
@@ -48,6 +52,63 @@ class ProbeResult:
     ok: bool
     detail: str = "ok"
     metrics: dict[str, float] = field(default_factory=dict)
+
+
+# appdb queries. pg_monitor can read pg_stat_activity and pg_locks for every session.
+APPDB_SUMMARY_SQL = """
+    SELECT (SELECT count(*) FROM pg_stat_activity WHERE backend_type = 'client backend'),
+           current_setting('max_connections')::int,
+           COALESCE((SELECT max(extract(epoch FROM now() - xact_start)) FROM pg_stat_activity
+                     WHERE xact_start IS NOT NULL AND pid <> pg_backend_pid()), 0),
+           (SELECT count(*) FROM pg_stat_activity WHERE cardinality(pg_blocking_pids(pid)) > 0),
+           current_setting('superuser_reserved_connections')::int
+           + COALESCE(current_setting('reserved_connections', true)::int, 0)
+"""
+APPDB_BY_APP_SQL = """
+    SELECT application_name, count(*) FROM pg_stat_activity
+    WHERE backend_type = 'client backend' AND pid <> pg_backend_pid()
+    GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 4
+"""
+# Sessions that block someone right now, or hold an exclusive table lock in a long transaction.
+# The second half matters live: the api's lock waits are short (lock_timeout), so "blocked right now"
+# is often 0 at the instant we look, while the holder sits there for minutes.
+APPDB_LOCK_HOLDERS_SQL = """
+    SELECT a.pid, a.application_name, round(extract(epoch FROM now() - a.xact_start))::int,
+           (SELECT count(*) FROM pg_stat_activity w WHERE a.pid = ANY(pg_blocking_pids(w.pid)))
+    FROM pg_stat_activity a
+    WHERE a.pid <> pg_backend_pid() AND a.xact_start IS NOT NULL
+      AND (EXISTS (SELECT 1 FROM pg_stat_activity w WHERE a.pid = ANY(pg_blocking_pids(w.pid)))
+           OR (now() - a.xact_start > make_interval(secs => %s)
+               AND EXISTS (SELECT 1 FROM pg_locks l WHERE l.pid = a.pid AND l.granted AND l.locktype = 'relation'
+                           AND l.mode IN ('AccessExclusiveLock', 'ExclusiveLock'))))
+    ORDER BY a.xact_start LIMIT 2
+"""
+LOCK_HOLD_RED_S = 20
+_APP_NAME = re.compile(r"^[A-Za-z0-9_.-]{1,32}$")
+
+
+def _app(name) -> str:
+    """application_name is chosen by the client, so it is untrusted: only plain identifiers pass."""
+    if not name:
+        return "(none)"
+    return name if _APP_NAME.match(name) else "(unprintable)"
+
+
+def appdb_verdict(row, by_app, holders) -> ProbeResult:
+    """Decide appdb health from the three query results (pure, unit-tested)."""
+    conn, max_conn, longest, blocked, reserved = row
+    metrics = {"conn_count": float(conn), "max_connections": float(max_conn),
+               "longest_txn_s": round(float(longest), 1), "blocked_queries": float(blocked)}
+    usable = max(1, int(max_conn) - int(reserved))
+    if conn >= usable:
+        apps = ", ".join(f"{_app(n)}={k}" for n, k in by_app)
+        return ProbeResult("appdb", False, f"connection slots exhausted: {conn}/{usable} normal slots used; "
+                                           f"connections by application_name: {apps}", metrics)
+    if holders:
+        parts = [f"pid {pid} (application_name={_app(name)}, transaction open {age}s, blocking {n})"
+                 for pid, name, age, n in holders]
+        return ProbeResult("appdb", False, "lock contention: held by " + "; ".join(parts), metrics)
+    return ProbeResult("appdb", True, "ok", metrics)
 
 
 class Probes(Protocol):
@@ -162,19 +223,13 @@ class ShopProbes:
         if dns:
             return ProbeResult("appdb", False, f"OperationalError: {dns}")
         try:
-            with psycopg.connect(self.db_dsn, connect_timeout=3) as c:
-                row = c.execute("""
-                    SELECT (SELECT count(*) FROM pg_stat_activity),
-                           current_setting('max_connections')::int,
-                           COALESCE((SELECT max(extract(epoch FROM now() - xact_start)) FROM pg_stat_activity
-                                     WHERE xact_start IS NOT NULL AND pid <> pg_backend_pid()), 0),
-                           (SELECT count(*) FROM pg_stat_activity WHERE cardinality(pg_blocking_pids(pid)) > 0)
-                """).fetchone()
-            return ProbeResult("appdb", True, "ok", {"conn_count": float(row[0]), "max_connections": float(row[1]),
-                                                     "longest_txn_s": round(float(row[2]), 1),
-                                                     "blocked_queries": float(row[3])})
+            with psycopg.connect(self.db_dsn, connect_timeout=3, autocommit=True) as c:
+                row = c.execute(APPDB_SUMMARY_SQL).fetchone()
+                by_app = c.execute(APPDB_BY_APP_SQL).fetchall()
+                holders = c.execute(APPDB_LOCK_HOLDERS_SQL, (LOCK_HOLD_RED_S,)).fetchall()
         except Exception as e:
             return ProbeResult("appdb", False, f"{type(e).__name__}: {str(e).splitlines()[0][:150]}")
+        return appdb_verdict(row, by_app, holders)
 
     def run(self, container_states: dict[str, str]) -> list[ProbeResult]:
         """All four probes in parallel: one slow dependency must not delay the others."""

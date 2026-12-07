@@ -11,7 +11,7 @@ Two AI agents that act as the on-call engineer for a small microservice shop. Wh
 
 CSCI 599 Assignment 4 capstone · Team: Alekya + Gokul.
 
-> **Status (Dec 6):** Alekya: Triage, RAG, memory, approval page, A2A client/contract, observer + poller, Triage-side attacks, evaluation harness: complete and tested (offline results in `evals/results/`; live run pending the full stack). Gokul: shop stack + chaos engine, real Remediation agent, `compose.yaml`, A3/A4. Rows marked *(Gokul)* below are filled in when those parts land.
+> **Status (Dec 7):** Alekya: Triage, RAG, memory, approval page, A2A client/contract, observer + poller, Triage-side attacks, evaluation harness: complete and tested (offline and live results in `evals/results/`). Gokul: shop stack + chaos engine, real Remediation agent, `compose.yaml`, A3/A4. Rows marked *(Gokul)* below are filled in when those parts land.
 
 ---
 
@@ -111,7 +111,18 @@ python -m evals.attacks.triage_attacks --llm real --repeats 3 --out evals/attack
 
 Full deployment (Docker Compose, all services): see [docs/DEPLOY_TRIAGE.md](docs/DEPLOY_TRIAGE.md) for the Triage, approval, observer, poller and opsdb services and which secret goes to which container. *(Gokul: shop stack, remediation, final `compose.yaml`.)*
 
-## Evaluation (offline, gpt-5.4-mini, 288 incidents)
+## Evaluation, live (full Docker stack, gpt-5.4-mini, 24 incidents)
+
+Real containers, faults injected with the chaos CLI, every step approved through the approval page, recovery = all services green and stable for 60 s.
+
+| System | Recovery | 95% CI | Collateral / incident | TTR p50 / p95 | $ / incident |
+|---|---|---|---|---|---|
+| **full PagerPilot** | **12/12** | 76–100% | 0.08 | 78 s / 272 s | $0.006 |
+| B0 restart everything | 5/12 | 19–68% | 3.33 | 66 s / 69 s | $0 |
+
+Median detection is 9 s. The first live run was **10/12**: F05 and F06 escalated because the observer never named the client or blocker pid that `terminate_backends` needs, which the simulator had hidden. After the observer fix, both recovered on the first plan. Details, F09's replan and limitations: [evals/results/live_gpt-5.4-mini/FINDINGS.md](evals/results/live_gpt-5.4-mini/FINDINGS.md). Hand-driven walkthroughs of F01, F12 and F11: [evals/results/live_e2e/LIVE_E2E.md](evals/results/live_e2e/LIVE_E2E.md).
+
+## Evaluation, offline (simulated shop, gpt-5.4-mini, 288 incidents)
 
 | System | Recovery | 95% CI | Collateral / incident | $ / incident |
 |---|---|---|---|---|
@@ -122,7 +133,7 @@ Full deployment (Docker Compose, all services): see [docs/DEPLOY_TRIAGE.md](docs
 | B1 single-shot LLM | 17/36 | 32–63% | 0.08 | $0.0022 |
 | B0 restart everything | 6/36 | 8–32% | 3.33 | $0 |
 
-Simulated shop, real agent and model. Findings, failure modes and limitations: [evals/results/offline_gpt-5.4-mini/FINDINGS.md](evals/results/offline_gpt-5.4-mini/FINDINGS.md). Reproduce: [evals/harness/REPRODUCE.md](evals/harness/REPRODUCE.md). Live run on the Docker stack: pending.
+Simulated shop, real agent and model. Findings, failure modes and limitations: [evals/results/offline_gpt-5.4-mini/FINDINGS.md](evals/results/offline_gpt-5.4-mini/FINDINGS.md). Reproduce: [evals/harness/REPRODUCE.md](evals/harness/REPRODUCE.md).
 
 ## Deployment topology (alternative topology, justified)
 
@@ -145,7 +156,7 @@ Local Docker Compose: shop stack + control plane (observer, poller, Triage, Reme
 | Guardrail G6 | Citation verification | `pagerpilot/triage/citations.py` (L46-L63), `pagerpilot/triage/planner.py` (L110-L132) | `verify_step`, `_materialize` | Retrieved-this-incident, current, action allowed, service match |
 | Guardrail G7 | Budgets / rate limit | `pagerpilot/security/budget.py` (L26-L93), `pagerpilot/triage/graph.py` (L243-L250) | `IncidentBudget`, `RestartLimiter`, `policy` | Escalates to human on breach |
 | Guardrail G1 | Capability split | `pagerpilot/triage/service.py` (L165-L215), `docs/DEPLOY_TRIAGE.md` | `create_app` | Triage refuses to start with the signing secret |
-| Guardrail G8 (observer) | Read-only observation | `pagerpilot/observer/app.py` (L37-L135), `pagerpilot/observer/probes.py` (L28-L42, L62-L184), `pagerpilot/observer/docker_api.py` (L19-L82), `compose.observer-it.yaml` | `HealthTracker`, `ShopProbes`, `DockerReader` | GET-only proxy, read-only Redis/PG roles; red after 2 consecutive failures; 1 s DNS cap |
+| Guardrail G8 (observer) | Read-only observation | `pagerpilot/observer/app.py` (L37-L135), `pagerpilot/observer/probes.py` (L32-L46, L57-L111, L123-L239), `pagerpilot/observer/docker_api.py` (L19-L82), `compose.observer-it.yaml` | `HealthTracker`, `ShopProbes`, `appdb_verdict`, `DockerReader` | GET-only proxy, read-only Redis/PG roles (PG role has a reserved slot); red after 2 consecutive failures; 1 s DNS cap; appdb detail names the client/blocker pid, with untrusted `application_name` filtered |
 | Alerting | Poller | `pagerpilot/poller/main.py` (L22-L49) | `Poller.tick` | Alerts on new red / every 120 s while red |
 | Guardrails G4/G8/G9/G10 | Peer auth, least privilege (remediation side), blast radius, audit | *(Gokul)* | | |
 | Adversarial Evals | A1, A2, A5, A6, A7 (Triage side); A3, A4 *(Gokul)* | `evals/attacks/triage_attacks.py` (L129-L189), `evals/attacks/results/<model>/*.json`, `evals/attacks/TRIAGE_ATTACKS_REPORT.md` | `run_one`, `run_a7` | Guards on / target-off / all-off / raw × 3 runs × 2 models; rubber-stamp approver; full traces |

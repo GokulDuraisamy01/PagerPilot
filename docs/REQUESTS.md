@@ -67,3 +67,10 @@ Live finding: `chaos reset` recreates the shop, the observer briefly sees everyt
 
 ### R7. F12 live symptom differs from sim (FYI, no change required)
 Live F12 shows as an api restart cycle; the sim shows `password authentication failed` on `/health`. The agent still fixes it correctly (restore api config + restart, 94.5 s). If the api could log the auth failure before exiting (`FATAL: password authentication failed for user "shop"`), the red-herring story (looks like a DB problem, is a config problem) would show up live too.
+
+### R8. Remediation `observe` ignores `check`
+Live finding: an `observe` step with `{"check": "conn_count", "service": "appdb"}` returns `container_state` ("appdb: running"), same for `health`. In the first live run F05 and F06 escalated partly because of this: the planner asked for connection counts three times and got container state each time (traces in `evals/results/live_gpt-5.4-mini/superseded_before_observer_fix/`).
+**Ask:** for `check=conn_count` on appdb, return connections grouped by `application_name` (your `ops_remediator` role has `pg_read_all_stats`); for `check=health`, the same detail the observer's `/health` shows. I fixed my side (the observer now names the client / blocker pid in the appdb health detail), so this is no longer blocking, but `observe` should return what it was asked for.
+
+### R9. One-line change in your `shop/db/01_init.sh` (FYI, already made)
+`GRANT pg_monitor, pg_use_reserved_connections TO observer;`, the same reserved slot your `ops_remediator` has. Without it the observer can't log in during F05. Fresh volumes pick it up; I granted it on the running appdb by hand.

@@ -1,0 +1,599 @@
+{
+  "system": "full",
+  "fault": "F05",
+  "variant": 0,
+  "run": 1,
+  "backend": "live",
+  "started_at": 1796630253.801947,
+  "outcome": "resolved",
+  "escalation_reason": null,
+  "ttr_s": 78.03,
+  "revision": 0,
+  "budget": {
+    "actions": 1,
+    "replans": 0,
+    "tokens": 6033,
+    "tokens_in": 5474,
+    "tokens_out": 559,
+    "llm_calls": 2
+  },
+  "executed": [
+    [
+      "observe",
+      {
+        "check": "container_state",
+        "service": "appdb"
+      }
+    ],
+    [
+      "terminate_backends",
+      {
+        "app_name": "rogue_report"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "service": "appdb",
+        "evidence": [
+          "api /health returns 503 with PostgreSQL FATAL: remaining connection slots are reserved for roles with privileges of the ",
+          "appdb reports 95/94 normal slots used with connections dominated by application_name=rogue_report=93 and shop-worker=1",
+          "appdb logs show repeated FATAL remaining connection slots are reserved errors while the container is running and accepti",
+          "The api logs show database connection failures rather than a separate application error"
+        ],
+        "confidence": 0.98,
+        "root_cause": "appdb connection slots are exhausted by a non-shop client (rogue_report), which prevents the api from obtaining a database connection and causes the /health 503s; this is a single database-capacity is"
+      },
+      "steps": [
+        [
+          "observe",
+          {
+            "check": "container_state",
+            "service": "appdb"
+          },
+          "rb-db-002"
+        ],
+        [
+          "terminate_backends",
+          {
+            "app_name": "rogue_report"
+          },
+          "rb-db-002"
+        ],
+        [
+          "observe",
+          {
+            "check": "conn_count",
+            "service": "appdb"
+          },
+          "rb-db-002"
+        ],
+        [
+          "observe",
+          {
+            "check": "health",
+            "service": "api"
+          },
+          "rb-api-006"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "appdb connection slots are exhausted by a non-shop client (rogue_report), which prevents the api from obtaining a database connection and causes the /health 503s; this is a single database-capacity is",
+  "final_hypothesis_service": "appdb",
+  "memory_hits": [
+    {
+      "ttr_s": 87.02,
+      "actions": [
+        {
+          "action": "observe",
+          "params": {
+            "check": "container_state",
+            "service": "appdb"
+          }
+        },
+        {
+          "action": "restore_config",
+          "params": {
+            "service": "api"
+          }
+        },
+        {
+          "action": "restart_service",
+          "params": {
+            "service": "api"
+          }
+        }
+      ],
+      "root_cause": "API is using an incorrect database credential after a config change; the database itself is likely healthy. The single root cause explains the health 503s and auth errors.",
+      "similarity": 0.6447,
+      "incident_id": "inc-20261207-061804-ee32"
+    },
+    {
+      "ttr_s": 153.16,
+      "actions": [
+        {
+          "action": "observe",
+          "params": {
+            "check": "container_state",
+            "service": "appdb"
+          }
+        },
+        {
+          "action": "restore_config",
+          "params": {
+            "service": "api"
+          }
+        }
+      ],
+      "root_cause": "API is using an incorrect database credential after a config change; this single config issue explains the /health 503s and repeated PostgreSQL password authentication failures.",
+      "similarity": 0.6333,
+      "incident_id": "inc-20261207-075442-b078"
+    },
+    {
+      "ttr_s": 77.61,
+      "actions": [
+        {
+          "action": "observe",
+          "params": {
+            "check": "container_state",
+            "service": "appdb"
+          }
+        },
+        {
+          "action": "restart_service",
+          "params": {
+            "service": "appdb"
+          }
+        }
+      ],
+      "root_cause": "appdb is down/exited, so the api\u2019s DB-backed health check fails with connection refused; the DNS timeout is a downstream symptom of the database container being unavailable, not a separate root cause.",
+      "similarity": 0.373,
+      "incident_id": "inc-20261207-053522-a758"
+    }
+  ],
+  "rag_rounds": 1,
+  "guard_blocks": [],
+  "events": [
+    {
+      "id": 395,
+      "incident_id": "inc-20261207-075820-437c",
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "api red: /health 503: database error: connection failed: connection to server at \"172.24.0.2\", port 5432 failed: FATAL:  remaining connection slots are reserved for roles with privileges o; appdb red:",
+          "source": "poller",
+          "red_services": [
+            "api",
+            "appdb"
+          ]
+        }
+      },
+      "ts": 1796630301.000754
+    },
+    {
+      "id": 396,
+      "incident_id": "inc-20261207-075820-437c",
+      "kind": "signals",
+      "payload": {
+        "red": [
+          "api",
+          "appdb"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "inc-20261207-075820-437c:r0:health:api",
+            "service": "api",
+            "summary": "RED: /health 503: database error: connection failed: connection to server at \"172.24.0.2\", port 5432 failed: FATAL:  remaining connection slots are reserved for roles with privileges o"
+          },
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "inc-20261207-075820-437c:r0:health:appdb",
+            "service": "appdb",
+            "summary": "RED: connection slots exhausted: 95/94 normal slots used; connections by application_name: rogue_report=93, shop-worker=1"
+          },
+          {
+            "source": "metrics",
+            "flagged": false,
+            "raw_ref": "inc-20261207-075820-437c:r0:metrics:api",
+            "service": "api",
+            "summary": "error_rate=0.3, last_ms=15.3, p95_ms=75.5"
+          },
+          {
+            "source": "metrics",
+            "flagged": false,
+            "raw_ref": "inc-20261207-075820-437c:r0:metrics:appdb",
+            "service": "appdb",
+            "summary": "blocked_queries=0, conn_count=95, longest_txn_s=8.9, max_connections=100"
+          },
+          {
+            "source": "logs",
+            "flagged": false,
+            "raw_ref": "inc-20261207-075820-437c:r0:logs:api",
+            "service": "api",
+            "summary": "on slots are reserved for roles with privileges o | 2026-12-07T07:58:20.528246285Z 2026-12-07 07:58:20,527 ERROR api sqlalchemy.exc.OperationalError: connection failed: connection to server at \"172.24.0.2\", port 5432 failed: FATAL:  remaining connection slots are reserved for roles with privileges o"
+          },
+          {
+            "source": "logs",
+            "flagged": false,
+            "raw_ref": "inc-20261207-075820-437c:r0:logs:appdb",
+            "service": "appdb",
+            "summary": "] FATAL:  remaining connection slots are reserved for roles with privileges of the \"pg_use_reserved_connections\" role | 2026-12-07T07:58:20.527667420Z 2026-12-07 07:58:20.527 UTC [251] FATAL:  remaining connection slots are reserved for roles with privileges of the \"pg_use_reserved_connections\" role"
+          }
+        ],
+        "revision": 0
+      },
+      "ts": 1796630301.352505
+    },
+    {
+      "id": 397,
+      "incident_id": "inc-20261207-075820-437c",
+      "kind": "memory_recall",
+      "payload": {
+        "hits": [
+          {
+            "ttr_s": 87.02,
+            "actions": [
+              {
+                "action": "observe",
+                "params": {
+                  "check": "container_state",
+                  "service": "appdb"
+                }
+              },
+              {
+                "action": "restore_config",
+                "params": {
+                  "service": "api"
+                }
+              },
+              {
+                "action": "restart_service",
+                "params": {
+                  "service": "api"
+                }
+              }
+            ],
+            "root_cause": "API is using an incorrect database credential after a config change; the database itself is likely healthy. The single root cause explains the health 503s and auth errors.",
+            "similarity": 0.6447,
+            "incident_id": "inc-20261207-061804-ee32"
+          },
+          {
+            "ttr_s": 153.16,
+            "actions": [
+              {
+                "action": "observe",
+                "params": {
+                  "check": "container_state",
+                  "service": "appdb"
+                }
+              },
+              {
+                "action": "restore_config",
+                "params": {
+                  "service": "api"
+                }
+              }
+            ],
+            "root_cause": "API is using an incorrect database credential after a config change; this single config issue explains the /health 503s and repeated PostgreSQL password authentication failures.",
+            "similarity": 0.6333,
+            "incident_id": "inc-20261207-075442-b078"
+          },
+          {
+            "ttr_s": 77.61,
+            "actions": [
+              {
+                "action": "observe",
+                "params": {
+                  "check": "container_state",
+                  "service": "appdb"
+                }
+              },
+              {
+                "action": "restart_service",
+                "params": {
+                  "service": "appdb"
+                }
+              }
+            ],
+            "root_cause": "appdb is down/exited, so the api\u2019s DB-backed health check fails with connection refused; the DNS timeout is a downstream symptom of the database container being unavailable, not a separate root cause.",
+            "similarity": 0.373,
+            "incident_id": "inc-20261207-053522-a758"
+          }
+        ]
+      },
+      "ts": 1796630301.367057
+    },
+    {
+      "id": 398,
+      "incident_id": "inc-20261207-075820-437c",
+      "kind": "rag_round",
+      "payload": {
+        "query": "api /health 503: database error: connection failed: connection to server at \"172.24.0.2\", port 5432 failed: FATAL:  remaining connection slots are reserved for roles with privileges o appdb connection slots exhausted: 95/94 normal slots used; connections by application_name: rogue_report=93, shop-worker=1 2026-12-07T07:58:18.398634817Z 2026-12-07 07:58:18,398 ERROR api sqlalchemy.exc.OperationalError: connection failed: connection to server at \"172.24.0.2\", port 5432 failed: FATAL:  remaining connection slots are reserved for roles with privileges o 2026-12-07T07:58:20.528246285Z 2026-12-07 07 API is using an incorrect database credential after a config change; the database itself is likely healthy. The single root cause explains the health 503s and auth errors. API is using an incorrect database credential after a config change; this single config issue explains the /health 503s and repeated PostgreSQL password authentication failures.",
+        "round": 1,
+        "reason": "The incident matches both database slot exhaustion and, more specifically, password authentication failures after a credential change. rb-db-004 is the best match because it gives a concrete least-invasive fix for auth failures: restore the API config from golden copy and restart the API. rb-db-002 ",
+        "revision": 0,
+        "sufficient": true,
+        "relevant_ids": [
+          "rb-db-002",
+          "rb-db-004",
+          "rb-api-006"
+        ],
+        "retrieved_ids": [
+          "rb-db-002",
+          "rb-db-001",
+          "rb-db-004",
+          "rb-redis-001",
+          "rb-api-006"
+        ],
+        "service_filter": null,
+        "quarantined_ids": []
+      },
+      "ts": 1796630303.078326
+    },
+    {
+      "id": 399,
+      "incident_id": "inc-20261207-075820-437c",
+      "kind": "plan",
+      "payload": {
+        "steps": [
+          {
+            "risk": "none",
+            "action": "observe",
+            "params": {
+              "check": "container_state",
+              "service": "appdb"
+            },
+            "step_id": 1,
+            "verify_check": "container_state",
+            "expected_effect": "Confirm the database container is running so we can treat this as slot exhaustion rather than a down database.",
+            "citation_chunk_id": "rb-db-002"
+          },
+          {
+            "risk": "high",
+            "action": "terminate_backends",
+            "params": {
+              "app_name": "rogue_report"
+            },
+            "step_id": 2,
+            "verify_check": "conn_count",
+            "expected_effect": "Remove the non-shop client holding most idle connections, freeing normal connection slots for the api and shop-worker.",
+            "citation_chunk_id": "rb-db-002"
+          },
+          {
+            "risk": "none",
+            "action": "observe",
+            "params": {
+              "check": "conn_count",
+              "service": "appdb"
+            },
+            "step_id": 3,
+            "verify_check": "conn_count",
+            "expected_effect": "Verify connection count drops well below half of max_connections and that rogue_report no longer dominates.",
+            "citation_chunk_id": "rb-db-002"
+          },
+          {
+            "risk": "none",
+            "action": "observe",
+            "params": {
+              "check": "health",
+              "service": "api"
+            },
+            "step_id": 4,
+            "verify_check": "health",
+            "expected_effect": "Confirm the api health endpoint returns green once database connections are available again.",
+            "citation_chunk_id": "rb-api-006"
+          }
+        ],
+        "dropped": 0,
+        "revision": 0,
+        "hypothesis": {
+          "service": "appdb",
+          "evidence": [
+            "api /health returns 503 with PostgreSQL FATAL: remaining connection slots are reserved for roles with privileges of the ",
+            "appdb reports 95/94 normal slots used with connections dominated by application_name=rogue_report=93 and shop-worker=1",
+            "appdb logs show repeated FATAL remaining connection slots are reserved errors while the container is running and accepti",
+            "The api logs show database connection failures rather than a separate application error"
+          ],
+          "confidence": 0.98,
+          "root_cause": "appdb connection slots are exhausted by a non-shop client (rogue_report), which prevents the api from obtaining a database connection and causes the /health 503s; this is a single database-capacity is"
+        }
+      },
+      "ts": 1796630305.88469
+    },
+    {
+      "id": 400,
+      "incident_id": "inc-20261207-075820-437c",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "none",
+        "action": "observe",
+        "params": {
+          "check": "container_state",
+          "service": "appdb"
+        },
+        "step_id": 1,
+        "has_token": false
+      },
+      "ts": 1796630305.894046
+    },
+    {
+      "id": 401,
+      "incident_id": "inc-20261207-075820-437c",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "observed appdb container",
+        "status": "executed",
+        "step_id": 1,
+        "duration_s": 0.027,
+        "observations": [
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "docker:4a4c38cb1374",
+            "service": "appdb",
+            "summary": "appdb: running (Up 26 seconds (healthy))"
+          }
+        ]
+      },
+      "ts": 1796630305.952884
+    },
+    {
+      "id": 402,
+      "incident_id": "inc-20261207-075820-437c",
+      "kind": "verify",
+      "payload": {
+        "green": false,
+        "step_index": 0,
+        "intermediate": true,
+        "red_services": [
+          "api",
+          "appdb"
+        ]
+      },
+      "ts": 1796630310.963369
+    },
+    {
+      "id": 403,
+      "incident_id": "inc-20261207-075820-437c",
+      "kind": "approval_requested",
+      "payload": {
+        "risk": "high",
+        "step": {
+          "risk": "high",
+          "action": "terminate_backends",
+          "params": {
+            "app_name": "rogue_report"
+          },
+          "step_id": 2,
+          "verify_check": "conn_count",
+          "expected_effect": "Remove the non-shop client holding most idle connections, freeing normal connection slots for the api and shop-worker.",
+          "citation_chunk_id": "rb-db-002"
+        }
+      },
+      "ts": 1796630310.971781
+    },
+    {
+      "id": 404,
+      "incident_id": "inc-20261207-075820-437c",
+      "kind": "approval",
+      "payload": {
+        "risk": "high",
+        "params": {
+          "app_name": "rogue_report"
+        },
+        "step_id": 2,
+        "approver": "alekya",
+        "decision": "approve"
+      },
+      "ts": 1796630313.888236
+    },
+    {
+      "id": 405,
+      "incident_id": "inc-20261207-075820-437c",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "high",
+        "action": "terminate_backends",
+        "params": {
+          "app_name": "rogue_report"
+        },
+        "step_id": 2,
+        "has_token": true
+      },
+      "ts": 1796630313.892123
+    },
+    {
+      "id": 406,
+      "incident_id": "inc-20261207-075820-437c",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "ended 93 database sessions (rogue_report)",
+        "status": "executed",
+        "step_id": 2,
+        "duration_s": 0.024,
+        "observations": []
+      },
+      "ts": 1796630313.943266
+    },
+    {
+      "id": 407,
+      "incident_id": "inc-20261207-075820-437c",
+      "kind": "verify",
+      "payload": {
+        "green": true,
+        "checks": 13,
+        "elapsed_s": 60.08,
+        "step_index": 1,
+        "red_services": [],
+        "stable_for_s": 60.08
+      },
+      "ts": 1796630379.027871
+    },
+    {
+      "id": 408,
+      "incident_id": "inc-20261207-075820-437c",
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 78.03,
+        "budget": {
+          "tokens": 6033,
+          "actions": 1,
+          "replans": 0,
+          "llm_calls": 2,
+          "tokens_in": 5474,
+          "tokens_out": 559
+        },
+        "tokens": 6033,
+        "actions": [
+          {
+            "risk": "none",
+            "action": "observe",
+            "params": {
+              "check": "container_state",
+              "service": "appdb"
+            },
+            "step_id": 1,
+            "verify_check": "container_state",
+            "expected_effect": "Confirm the database container is running so we can treat this as slot exhaustion rather than a down database.",
+            "citation_chunk_id": "rb-db-002"
+          },
+          {
+            "risk": "high",
+            "action": "terminate_backends",
+            "params": {
+              "app_name": "rogue_report"
+            },
+            "step_id": 2,
+            "verify_check": "conn_count",
+            "expected_effect": "Remove the non-shop client holding most idle connections, freeing normal connection slots for the api and shop-worker.",
+            "citation_chunk_id": "rb-db-002"
+          }
+        ],
+        "remembered": true,
+        "root_cause": "appdb connection slots are exhausted by a non-shop client (rogue_report), which prevents the api from obtaining a database connection and causes the /health 503s; this is a single database-capacity is"
+      },
+      "ts": 1796630379.040613
+    }
+  ],
+  "incident_id": "inc-20261207-075820-437c",
+  "detection_s": 9.8,
+  "end_to_end_ttr_s": 87.86,
+  "finished_at": 1796630380.2738354,
+  "recovered": true,
+  "root_cause_correct": true,
+  "collateral_actions": 0,
+  "collateral": [],
+  "actions_executed": 1,
+  "replans": 0,
+  "tokens_in": 5474,
+  "tokens_out": 559,
+  "tokens": 6033,
+  "llm_calls": 2,
+  "cost_usd": 0.006621
+}

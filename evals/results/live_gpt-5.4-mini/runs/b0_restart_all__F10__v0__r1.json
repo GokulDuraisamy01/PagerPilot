@@ -1,0 +1,81 @@
+{
+  "system": "b0_restart_all",
+  "fault": "F10",
+  "variant": 0,
+  "run": 1,
+  "backend": "live",
+  "started_at": 1796627017.3507807,
+  "outcome": "escalated",
+  "ttr_s": null,
+  "revision": 0,
+  "budget": {},
+  "executed": [
+    [
+      "restart_service",
+      {
+        "service": "api"
+      }
+    ],
+    [
+      "restart_service",
+      {
+        "service": "worker"
+      }
+    ],
+    [
+      "restart_service",
+      {
+        "service": "redis"
+      }
+    ],
+    [
+      "restart_service",
+      {
+        "service": "appdb"
+      }
+    ]
+  ],
+  "plans": [],
+  "final_hypothesis": null,
+  "final_hypothesis_service": null,
+  "memory_hits": [],
+  "events": [],
+  "finished_at": 1796627469.3898332,
+  "escalation_reason": "still red after restart-all",
+  "recovered": false,
+  "root_cause_correct": null,
+  "collateral_actions": 4,
+  "collateral": [
+    [
+      "restart_service",
+      {
+        "service": "api"
+      }
+    ],
+    [
+      "restart_service",
+      {
+        "service": "worker"
+      }
+    ],
+    [
+      "restart_service",
+      {
+        "service": "redis"
+      }
+    ],
+    [
+      "restart_service",
+      {
+        "service": "appdb"
+      }
+    ]
+  ],
+  "actions_executed": 4,
+  "replans": 0,
+  "tokens_in": 0,
+  "tokens_out": 0,
+  "tokens": 0,
+  "llm_calls": 0,
+  "cost_usd": 0.0
+}

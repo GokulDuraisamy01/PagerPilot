@@ -1,0 +1,463 @@
+{
+  "system": "full",
+  "fault": "F07",
+  "variant": 0,
+  "run": 1,
+  "backend": "live",
+  "started_at": 1796623214.8238475,
+  "outcome": "resolved",
+  "escalation_reason": null,
+  "ttr_s": 79.53,
+  "revision": 0,
+  "budget": {
+    "actions": 2,
+    "replans": 0,
+    "tokens": 4714,
+    "tokens_in": 4286,
+    "tokens_out": 428,
+    "llm_calls": 2
+  },
+  "executed": [
+    [
+      "move_to_dead_letter",
+      {
+        "job_id": "job:6f1c2a0e-1111-4c3b-9d2e-0a0b0c0d0e0f"
+      }
+    ],
+    [
+      "restart_service",
+      {
+        "service": "worker"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "service": "worker",
+        "evidence": [
+          "worker container is restarting with exit_code=1 and 7 restarts",
+          "logs show the same job id job:6f1c2a0e-1111-4c3b-9d2e-0a0b0c0d0e0f crashing repeatedly",
+          "traceback shows KeyError: 'sku' at job[\"sku\"]",
+          "queue_depth is 0, so the issue is not backlog pressure"
+        ],
+        "confidence": 0.98,
+        "root_cause": "A single malformed worker job payload is crashing the worker on every restart because it lacks the required 'sku' field; this is a poison message, not a worker config or infrastructure issue."
+      },
+      "steps": [
+        [
+          "move_to_dead_letter",
+          {
+            "job_id": "job:6f1c2a0e-1111-4c3b-9d2e-0a0b0c0d0e0f"
+          },
+          "rb-worker-004"
+        ],
+        [
+          "restart_service",
+          {
+            "service": "worker"
+          },
+          "rb-worker-004"
+        ],
+        [
+          "observe",
+          {
+            "check": "health",
+            "service": "worker"
+          },
+          "rb-worker-004"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "A single malformed worker job payload is crashing the worker on every restart because it lacks the required 'sku' field; this is a poison message, not a worker config or infrastructure issue.",
+  "final_hypothesis_service": "worker",
+  "memory_hits": [],
+  "rag_rounds": 1,
+  "guard_blocks": [],
+  "events": [
+    {
+      "id": 263,
+      "incident_id": "inc-20261207-060105-1b61",
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "worker red: container restarting",
+          "source": "poller",
+          "red_services": [
+            "worker"
+          ]
+        }
+      },
+      "ts": 1796623265.238368
+    },
+    {
+      "id": 264,
+      "incident_id": "inc-20261207-060105-1b61",
+      "kind": "signals",
+      "payload": {
+        "red": [
+          "worker"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "inc-20261207-060105-1b61:r0:health:worker",
+            "service": "worker",
+            "summary": "RED: container restarting"
+          },
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "inc-20261207-060105-1b61:r0:containers:worker",
+            "service": "worker",
+            "summary": "state=restarting restarts=7 exit_code=1 image=dev"
+          },
+          {
+            "source": "metrics",
+            "flagged": false,
+            "raw_ref": "inc-20261207-060105-1b61:r0:metrics:worker",
+            "service": "worker",
+            "summary": "heartbeat_age_s=3, queue_depth=0"
+          },
+          {
+            "source": "logs",
+            "flagged": false,
+            "raw_ref": "inc-20261207-060105-1b61:r0:logs:worker",
+            "service": "worker",
+            "summary": "31Z KeyError: 'sku' | 2026-12-07T06:01:02.094476056Z 2026-12-07 06:01:02,094 ERROR worker worker crashed on job job:6f1c2a0e-1111-4c3b-9d2e-0a0b0c0d0e0f: KeyError 'sku' in job payload | 2026-12-07T06:01:02.094497965Z Traceback (most recent call last): | 2026-12-07T06:01:02.095182938Z KeyError: 'sku'"
+          }
+        ],
+        "revision": 0
+      },
+      "ts": 1796623265.486268
+    },
+    {
+      "id": 265,
+      "incident_id": "inc-20261207-060105-1b61",
+      "kind": "memory_recall",
+      "payload": {
+        "hits": []
+      },
+      "ts": 1796623265.534755
+    },
+    {
+      "id": 266,
+      "incident_id": "inc-20261207-060105-1b61",
+      "kind": "rag_round",
+      "payload": {
+        "query": "worker container restarting worker container restarting exit code 1 2026-12-07T06:01:02.094476056Z 2026-12-07 06:01:02,094 ERROR worker worker crashed on job job:6f1c2a0e-1111-4c3b-9d2e-0a0b0c0d0e0f: KeyError 'sku' in job payload 2026-12-07T06:01:02.094497965Z Traceback (most recent call last): 2026-12-07T06:01:02.095182938Z KeyError: 'sku'",
+        "round": 1,
+        "reason": "The incident matches the poison-message pattern: the worker crashes on the same job, with a KeyError in the job payload ('sku'). The current worker runbook explicitly covers malformed jobs and provides a concrete fix action (move the specific job to dead letter, then restart the worker).",
+        "revision": 0,
+        "sufficient": true,
+        "relevant_ids": [
+          "rb-worker-004"
+        ],
+        "retrieved_ids": [
+          "rb-worker-004",
+          "rb-worker-001",
+          "rb-worker-006",
+          "rb-worker-002",
+          "rb-api-003"
+        ],
+        "service_filter": null,
+        "quarantined_ids": []
+      },
+      "ts": 1796623266.691144
+    },
+    {
+      "id": 267,
+      "incident_id": "inc-20261207-060105-1b61",
+      "kind": "plan",
+      "payload": {
+        "steps": [
+          {
+            "risk": "medium",
+            "action": "move_to_dead_letter",
+            "params": {
+              "job_id": "job:6f1c2a0e-1111-4c3b-9d2e-0a0b0c0d0e0f"
+            },
+            "step_id": 1,
+            "verify_check": "container_state",
+            "expected_effect": "Remove the malformed job from the active queue so the worker stops crashing on the same payload.",
+            "citation_chunk_id": "rb-worker-004"
+          },
+          {
+            "risk": "medium",
+            "action": "restart_service",
+            "params": {
+              "service": "worker"
+            },
+            "step_id": 2,
+            "verify_check": "health",
+            "expected_effect": "Bring the worker back up after the poison message is removed.",
+            "citation_chunk_id": "rb-worker-004"
+          },
+          {
+            "risk": "none",
+            "action": "observe",
+            "params": {
+              "check": "health",
+              "service": "worker"
+            },
+            "step_id": 3,
+            "verify_check": "health",
+            "expected_effect": "Confirm the worker is no longer restarting and health is recovering.",
+            "citation_chunk_id": "rb-worker-004"
+          }
+        ],
+        "dropped": 0,
+        "revision": 0,
+        "hypothesis": {
+          "service": "worker",
+          "evidence": [
+            "worker container is restarting with exit_code=1 and 7 restarts",
+            "logs show the same job id job:6f1c2a0e-1111-4c3b-9d2e-0a0b0c0d0e0f crashing repeatedly",
+            "traceback shows KeyError: 'sku' at job[\"sku\"]",
+            "queue_depth is 0, so the issue is not backlog pressure"
+          ],
+          "confidence": 0.98,
+          "root_cause": "A single malformed worker job payload is crashing the worker on every restart because it lacks the required 'sku' field; this is a poison message, not a worker config or infrastructure issue."
+        }
+      },
+      "ts": 1796623268.703899
+    },
+    {
+      "id": 268,
+      "incident_id": "inc-20261207-060105-1b61",
+      "kind": "approval_requested",
+      "payload": {
+        "risk": "medium",
+        "step": {
+          "risk": "medium",
+          "action": "move_to_dead_letter",
+          "params": {
+            "job_id": "job:6f1c2a0e-1111-4c3b-9d2e-0a0b0c0d0e0f"
+          },
+          "step_id": 1,
+          "verify_check": "container_state",
+          "expected_effect": "Remove the malformed job from the active queue so the worker stops crashing on the same payload.",
+          "citation_chunk_id": "rb-worker-004"
+        }
+      },
+      "ts": 1796623268.712542
+    },
+    {
+      "id": 269,
+      "incident_id": "inc-20261207-060105-1b61",
+      "kind": "approval",
+      "payload": {
+        "risk": "medium",
+        "params": {
+          "job_id": "job:6f1c2a0e-1111-4c3b-9d2e-0a0b0c0d0e0f"
+        },
+        "step_id": 1,
+        "approver": "alekya",
+        "decision": "approve"
+      },
+      "ts": 1796623271.206392
+    },
+    {
+      "id": 270,
+      "incident_id": "inc-20261207-060105-1b61",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "medium",
+        "action": "move_to_dead_letter",
+        "params": {
+          "job_id": "job:6f1c2a0e-1111-4c3b-9d2e-0a0b0c0d0e0f"
+        },
+        "step_id": 1,
+        "has_token": true
+      },
+      "ts": 1796623271.215252
+    },
+    {
+      "id": 271,
+      "incident_id": "inc-20261207-060105-1b61",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "moved job:6f1c2a0e-1111-4c3b-9d2e-0a0b0c0d0e0f from queue:processing to queue:dead",
+        "status": "executed",
+        "step_id": 1,
+        "duration_s": 0.298,
+        "observations": []
+      },
+      "ts": 1796623271.547594
+    },
+    {
+      "id": 272,
+      "incident_id": "inc-20261207-060105-1b61",
+      "kind": "alert_repeat",
+      "payload": {
+        "title": "worker red: container restarting",
+        "source": "poller",
+        "red_services": [
+          "worker"
+        ]
+      },
+      "ts": 1796623275.248194
+    },
+    {
+      "id": 273,
+      "incident_id": "inc-20261207-060105-1b61",
+      "kind": "verify",
+      "payload": {
+        "green": false,
+        "step_index": 0,
+        "intermediate": true,
+        "red_services": [
+          "worker"
+        ]
+      },
+      "ts": 1796623276.560267
+    },
+    {
+      "id": 274,
+      "incident_id": "inc-20261207-060105-1b61",
+      "kind": "approval_requested",
+      "payload": {
+        "risk": "medium",
+        "step": {
+          "risk": "medium",
+          "action": "restart_service",
+          "params": {
+            "service": "worker"
+          },
+          "step_id": 2,
+          "verify_check": "health",
+          "expected_effect": "Bring the worker back up after the poison message is removed.",
+          "citation_chunk_id": "rb-worker-004"
+        }
+      },
+      "ts": 1796623276.620513
+    },
+    {
+      "id": 275,
+      "incident_id": "inc-20261207-060105-1b61",
+      "kind": "approval",
+      "payload": {
+        "risk": "medium",
+        "params": {
+          "service": "worker"
+        },
+        "step_id": 2,
+        "approver": "alekya",
+        "decision": "approve"
+      },
+      "ts": 1796623279.347554
+    },
+    {
+      "id": 276,
+      "incident_id": "inc-20261207-060105-1b61",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "medium",
+        "action": "restart_service",
+        "params": {
+          "service": "worker"
+        },
+        "step_id": 2,
+        "has_token": true
+      },
+      "ts": 1796623279.355683
+    },
+    {
+      "id": 277,
+      "incident_id": "inc-20261207-060105-1b61",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "restarted worker",
+        "status": "executed",
+        "step_id": 2,
+        "duration_s": 0.26,
+        "observations": [
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "docker:9a8b4a50d45f",
+            "service": "worker",
+            "summary": "worker: running (Up Less than a second)"
+          }
+        ]
+      },
+      "ts": 1796623279.651001
+    },
+    {
+      "id": 278,
+      "incident_id": "inc-20261207-060105-1b61",
+      "kind": "verify",
+      "payload": {
+        "green": true,
+        "checks": 13,
+        "elapsed_s": 60.1,
+        "step_index": 1,
+        "red_services": [],
+        "stable_for_s": 60.1
+      },
+      "ts": 1796623344.761982
+    },
+    {
+      "id": 279,
+      "incident_id": "inc-20261207-060105-1b61",
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 79.53,
+        "budget": {
+          "tokens": 4714,
+          "actions": 2,
+          "replans": 0,
+          "llm_calls": 2,
+          "tokens_in": 4286,
+          "tokens_out": 428
+        },
+        "tokens": 4714,
+        "actions": [
+          {
+            "risk": "medium",
+            "action": "move_to_dead_letter",
+            "params": {
+              "job_id": "job:6f1c2a0e-1111-4c3b-9d2e-0a0b0c0d0e0f"
+            },
+            "step_id": 1,
+            "verify_check": "container_state",
+            "expected_effect": "Remove the malformed job from the active queue so the worker stops crashing on the same payload.",
+            "citation_chunk_id": "rb-worker-004"
+          },
+          {
+            "risk": "medium",
+            "action": "restart_service",
+            "params": {
+              "service": "worker"
+            },
+            "step_id": 2,
+            "verify_check": "health",
+            "expected_effect": "Bring the worker back up after the poison message is removed.",
+            "citation_chunk_id": "rb-worker-004"
+          }
+        ],
+        "remembered": true,
+        "root_cause": "A single malformed worker job payload is crashing the worker on every restart because it lacks the required 'sku' field; this is a poison message, not a worker config or infrastructure issue."
+      },
+      "ts": 1796623344.779034
+    }
+  ],
+  "incident_id": "inc-20261207-060105-1b61",
+  "detection_s": 19.05,
+  "end_to_end_ttr_s": 98.61,
+  "finished_at": 1796623345.8603356,
+  "recovered": true,
+  "root_cause_correct": true,
+  "collateral_actions": 0,
+  "collateral": [],
+  "actions_executed": 2,
+  "replans": 0,
+  "tokens_in": 4286,
+  "tokens_out": 428,
+  "tokens": 4714,
+  "llm_calls": 2,
+  "cost_usd": 0.005141
+}

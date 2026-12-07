@@ -12,9 +12,10 @@ CREATE TABLE orders (
 GRANT SELECT, INSERT, UPDATE ON orders TO shop;
 GRANT USAGE ON SEQUENCE orders_id_seq TO shop;
 
--- observer: read pg_stat_activity, nothing else
+-- observer: read pg_stat_activity / pg_locks, nothing else. The reserved slot lets it still log in and
+-- report WHICH client filled the server during F05 (otherwise it is locked out like everyone else).
 CREATE ROLE observer LOGIN PASSWORD '${PG_OBSERVER_PW}';
-GRANT pg_monitor TO observer;
+GRANT pg_monitor, pg_use_reserved_connections TO observer;
 
 -- remediation: may end other sessions (never a superuser's: Postgres forbids it for pg_signal_backend),
 -- may see who is connected, and keeps a reserved slot so it can still log in when F05 fills the server.

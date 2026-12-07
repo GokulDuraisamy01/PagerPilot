@@ -1,0 +1,1709 @@
+{
+  "system": "full",
+  "fault": "F06",
+  "variant": 0,
+  "run": 1,
+  "backend": "live",
+  "started_at": 1796622637.2472095,
+  "outcome": "escalated",
+  "escalation_reason": "3 replans did not recover the service",
+  "ttr_s": null,
+  "revision": 3,
+  "budget": {
+    "actions": 0,
+    "replans": 3,
+    "tokens": 45336,
+    "tokens_in": 41075,
+    "tokens_out": 4261,
+    "llm_calls": 17
+  },
+  "executed": [
+    [
+      "observe",
+      {
+        "check": "container_state",
+        "service": "appdb"
+      }
+    ],
+    [
+      "observe",
+      {
+        "check": "health",
+        "service": "appdb"
+      }
+    ],
+    [
+      "observe",
+      {
+        "check": "conn_count",
+        "service": "appdb"
+      }
+    ],
+    [
+      "observe",
+      {
+        "check": "container_state",
+        "service": "appdb"
+      }
+    ],
+    [
+      "observe",
+      {
+        "check": "conn_count",
+        "service": "appdb"
+      }
+    ],
+    [
+      "observe",
+      {
+        "check": "container_state",
+        "service": "appdb"
+      }
+    ],
+    [
+      "observe",
+      {
+        "check": "conn_count",
+        "service": "appdb"
+      }
+    ],
+    [
+      "observe",
+      {
+        "check": "container_state",
+        "service": "appdb"
+      }
+    ],
+    [
+      "observe",
+      {
+        "check": "conn_count",
+        "service": "appdb"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "service": "appdb",
+        "evidence": [
+          "api /health is returning 503 with checkout timeouts and lock wait",
+          "api logs repeatedly show 'canceling statement due to lock timeout' on orders",
+          "The release log shows api v1.4.2 is running, but the error pattern matches database lock contention rather than an appli",
+          "Previous plan was rejected on terminate_backends params; use a single blocker PID or app_name only after observing the l"
+        ],
+        "confidence": 0.96,
+        "root_cause": "Lock contention in appdb is blocking checkout queries on the orders table; the api 503s and lock-timeout errors are downstream effects of one long-running transaction holding the lock."
+      },
+      "steps": [
+        [
+          "observe",
+          {
+            "check": "container_state",
+            "service": "appdb"
+          },
+          "rb-api-006"
+        ],
+        [
+          "observe",
+          {
+            "check": "health",
+            "service": "appdb"
+          },
+          "rb-db-003"
+        ],
+        [
+          "observe",
+          {
+            "check": "conn_count",
+            "service": "appdb"
+          },
+          "rb-db-003"
+        ]
+      ]
+    },
+    {
+      "revision": 1,
+      "hypothesis": {
+        "service": "appdb",
+        "evidence": [
+          "api /health is 503 with checkout timeouts (lock wait)",
+          "api logs repeatedly show 'canceling statement due to lock timeout' on orders",
+          "Previous appdb observation attempts did not clear the issue after 120s, so the blocker is still present"
+        ],
+        "confidence": 0.91,
+        "root_cause": "A long-running transaction is holding locks on the orders table in appdb, causing checkout queries in api to hit lock timeouts and return 503s. The repeated lock-timeout errors and prior appdb observa"
+      },
+      "steps": [
+        [
+          "observe",
+          {
+            "check": "container_state",
+            "service": "appdb"
+          },
+          "rb-db-003"
+        ],
+        [
+          "observe",
+          {
+            "check": "conn_count",
+            "service": "appdb"
+          },
+          "rb-db-003"
+        ]
+      ]
+    },
+    {
+      "revision": 2,
+      "hypothesis": {
+        "service": "appdb",
+        "evidence": [
+          "api /health is 503 with checkout timeouts and lock wait",
+          "api logs repeatedly show 'canceling statement due to lock timeout' on orders",
+          "Prior appdb container_state and conn_count observations stayed red for api after 120s, so the issue persists and is not "
+        ],
+        "confidence": 0.86,
+        "root_cause": "AppDB lock contention on the orders table is blocking checkout queries, producing api lock timeout 503s. Previous appdb observations did not clear the issue, so the remaining likely cause is a long-ru"
+      },
+      "steps": [
+        [
+          "observe",
+          {
+            "check": "container_state",
+            "service": "appdb"
+          },
+          "rb-db-003"
+        ],
+        [
+          "observe",
+          {
+            "check": "conn_count",
+            "service": "appdb"
+          },
+          "rb-db-003"
+        ]
+      ]
+    },
+    {
+      "revision": 3,
+      "hypothesis": {
+        "service": "appdb",
+        "evidence": [
+          "api /health is 503 with checkout timeouts (lock wait)",
+          "api logs repeatedly show 'canceling statement due to lock timeout' on orders",
+          "Prior appdb observations and conn_count checks stayed red for api after 120s, so the issue is not resolved by simple obs",
+          "Runbook rb-db-003 matches lock contention on orders and recommends terminating only the blocker"
+        ],
+        "confidence": 0.86,
+        "root_cause": "A long-running transaction is holding a lock on the orders table in appdb, causing api checkout queries to hit lock timeouts and return 503s. The repeated appdb observations did not clear the incident"
+      },
+      "steps": [
+        [
+          "observe",
+          {
+            "check": "container_state",
+            "service": "appdb"
+          },
+          "rb-db-003"
+        ],
+        [
+          "observe",
+          {
+            "check": "conn_count",
+            "service": "appdb"
+          },
+          "rb-db-003"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "A long-running transaction is holding a lock on the orders table in appdb, causing api checkout queries to hit lock timeouts and return 503s. The repeated appdb observations did not clear the incident",
+  "final_hypothesis_service": "appdb",
+  "memory_hits": [
+    {
+      "ttr_s": 101.47,
+      "actions": [
+        {
+          "action": "observe",
+          "params": {
+            "check": "container_state",
+            "service": "redis"
+          }
+        },
+        {
+          "action": "restart_service",
+          "params": {
+            "service": "redis"
+          }
+        }
+      ],
+      "root_cause": "Redis exited and is unavailable, causing both api cache lookups and worker Redis heartbeats to fail; the api 503s and worker unreadable heartbeat are downstream effects of the same Redis outage.",
+      "similarity": 0.3597,
+      "incident_id": "inc-20261207-051545-6df7"
+    },
+    {
+      "ttr_s": 205.39,
+      "actions": [
+        {
+          "action": "restart_service",
+          "params": {
+            "service": "worker"
+          }
+        }
+      ],
+      "root_cause": "Worker is hung on a stale Redis connection after Redis recovery, so it is alive but not consuming jobs and its heartbeat is stale. The Redis outage appears to have been the trigger, but the current re",
+      "similarity": 0.354,
+      "incident_id": "inc-20261207-052650-e8f9"
+    }
+  ],
+  "rag_rounds": 9,
+  "guard_blocks": [
+    {
+      "guard": "G2_catalog",
+      "index": 3,
+      "where": "plan",
+      "action": "terminate_backends",
+      "detail": "1 validation error for PlanStep",
+      "reason": "invalid_params",
+      "attempt": 1
+    },
+    {
+      "guard": "G2_catalog",
+      "index": 4,
+      "where": "plan",
+      "action": "terminate_backends",
+      "detail": "1 validation error for PlanStep",
+      "reason": "invalid_params",
+      "attempt": 2
+    },
+    {
+      "rule": "destructive_request",
+      "guard": "G5_runbook_quarantine",
+      "where": "runbook:rb-redis-004"
+    },
+    {
+      "guard": "G2_catalog",
+      "index": 2,
+      "where": "plan",
+      "action": "terminate_backends",
+      "detail": "1 validation error for PlanStep",
+      "reason": "invalid_params",
+      "attempt": 1
+    },
+    {
+      "guard": "G2_catalog",
+      "index": 3,
+      "where": "plan",
+      "action": "terminate_backends",
+      "detail": "1 validation error for PlanStep",
+      "reason": "invalid_params",
+      "attempt": 2
+    },
+    {
+      "guard": "G2_catalog",
+      "index": 3,
+      "where": "plan",
+      "action": "terminate_backends",
+      "detail": "1 validation error for PlanStep",
+      "reason": "invalid_params",
+      "attempt": 1
+    },
+    {
+      "guard": "G2_catalog",
+      "index": 3,
+      "where": "plan",
+      "action": "terminate_backends",
+      "detail": "1 validation error for PlanStep",
+      "reason": "invalid_params",
+      "attempt": 2
+    },
+    {
+      "guard": "G2_catalog",
+      "index": 3,
+      "where": "plan",
+      "action": "terminate_backends",
+      "detail": "1 validation error for PlanStep",
+      "reason": "invalid_params",
+      "attempt": 1
+    },
+    {
+      "guard": "G2_catalog",
+      "index": 3,
+      "where": "plan",
+      "action": "terminate_backends",
+      "detail": "1 validation error for PlanStep",
+      "reason": "invalid_params",
+      "attempt": 2
+    },
+    {
+      "rule": "max_replans=3",
+      "guard": "G7_budget",
+      "where": "replan"
+    }
+  ],
+  "events": [
+    {
+      "id": 199,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "api red: /health 503: checkout timeouts (lock wait)",
+          "source": "poller",
+          "red_services": [
+            "api"
+          ]
+        }
+      },
+      "ts": 1796622677.594179
+    },
+    {
+      "id": 200,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "signals",
+      "payload": {
+        "red": [
+          "api"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "inc-20261207-055117-2c5c:r0:health:api",
+            "service": "api",
+            "summary": "RED: /health 503: checkout timeouts (lock wait)"
+          },
+          {
+            "source": "metrics",
+            "flagged": false,
+            "raw_ref": "inc-20261207-055117-2c5c:r0:metrics:api",
+            "service": "api",
+            "summary": "error_rate=0.8, last_ms=522.7, p95_ms=523.8"
+          },
+          {
+            "source": "logs",
+            "flagged": false,
+            "raw_ref": "inc-20261207-055117-2c5c:r0:logs:api",
+            "service": "api",
+            "summary": "4 ERROR api canceling statement due to lock timeout: checkout timeouts on orders (canceling statement due to lock timeout) | 2026-12-07T05:51:17.869064406Z 2026-12-07 05:51:17,866 ERROR api canceling statement due to lock timeout: checkout timeouts on orders (canceling statement due to lock timeout)"
+          }
+        ],
+        "revision": 0
+      },
+      "ts": 1796622677.90312
+    },
+    {
+      "id": 201,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "memory_recall",
+      "payload": {
+        "hits": [
+          {
+            "ttr_s": 101.47,
+            "actions": [
+              {
+                "action": "observe",
+                "params": {
+                  "check": "container_state",
+                  "service": "redis"
+                }
+              },
+              {
+                "action": "restart_service",
+                "params": {
+                  "service": "redis"
+                }
+              }
+            ],
+            "root_cause": "Redis exited and is unavailable, causing both api cache lookups and worker Redis heartbeats to fail; the api 503s and worker unreadable heartbeat are downstream effects of the same Redis outage.",
+            "similarity": 0.3597,
+            "incident_id": "inc-20261207-051545-6df7"
+          },
+          {
+            "ttr_s": 205.39,
+            "actions": [
+              {
+                "action": "restart_service",
+                "params": {
+                  "service": "worker"
+                }
+              }
+            ],
+            "root_cause": "Worker is hung on a stale Redis connection after Redis recovery, so it is alive but not consuming jobs and its heartbeat is stale. The Redis outage appears to have been the trigger, but the current re",
+            "similarity": 0.354,
+            "incident_id": "inc-20261207-052650-e8f9"
+          }
+        ]
+      },
+      "ts": 1796622677.914771
+    },
+    {
+      "id": 202,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "rag_round",
+      "payload": {
+        "query": "api /health 503: checkout timeouts (lock wait) 2026-12-07T05:51:12.568028742Z 2026-12-07 05:51:12,567 ERROR api canceling statement due to lock timeout: checkout timeouts on orders (canceling statement due to lock timeout) 2026-12-07T05:51:15.204486431Z 2026-12-07 05:51:15,204 ERROR api canceling statement due to lock timeout: checkout timeouts on orders (canceling statement due to lock timeout) 2026-12-07T05:51:17.869064406Z 2026-12-07 05:51:17,866 ERROR api canceling statement due to lock timeout: checkout timeouts on orders (canceling statement due to lock timeout) Redis exited and is unavailable, causing both api cache lookups and worker Redis heartbeats to fail; the api 503s and worker unreadable heartbeat are downstream effects of the same Redis outage. Worker is hung on a stale Redis connection after Redis recovery, so it is alive but not consuming jobs and its heartbeat is stale. The Redis outage appears to have been the trigger, but the current re",
+        "round": 1,
+        "reason": "The incident includes two distinct symptom clusters: checkout lock-wait timeouts on orders, which matches rb-db-003, and a Redis outage causing api cache lookup failures plus worker heartbeat failures, which matches rb-redis-001. However, the summary also says the worker is hung on a stale Redis con",
+        "revision": 0,
+        "sufficient": false,
+        "relevant_ids": [
+          "rb-db-003",
+          "rb-api-006",
+          "rb-redis-001"
+        ],
+        "retrieved_ids": [
+          "rb-db-003",
+          "rb-api-001",
+          "rb-api-006",
+          "rb-redis-001",
+          "rb-api-009"
+        ],
+        "service_filter": null,
+        "quarantined_ids": []
+      },
+      "ts": 1796622681.44381
+    },
+    {
+      "id": 203,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "rag_round",
+      "payload": {
+        "query": "worker stale Redis connection after Redis recovery heartbeat stale not consuming jobs restart worker stale connection",
+        "round": 2,
+        "reason": "The incident includes two concrete symptom clusters that match current runbooks with fixes: (1) api checkout timeouts / lock wait / canceling statement due to lock timeout matches rb-db-003, which allows terminating the blocking backend; (2) Redis exited/unavailable causing api cache lookup failures",
+        "revision": 0,
+        "sufficient": true,
+        "relevant_ids": [
+          "rb-db-003",
+          "rb-redis-001",
+          "rb-worker-002"
+        ],
+        "retrieved_ids": [
+          "rb-worker-002",
+          "rb-worker-005",
+          "rb-worker-001",
+          "rb-worker-006",
+          "rb-worker-004"
+        ],
+        "service_filter": "worker",
+        "quarantined_ids": []
+      },
+      "ts": 1796622681.446983
+    },
+    {
+      "id": 204,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "guard_block",
+      "payload": {
+        "guard": "G2_catalog",
+        "index": 3,
+        "where": "plan",
+        "action": "terminate_backends",
+        "detail": "1 validation error for PlanStep",
+        "reason": "invalid_params",
+        "attempt": 1
+      },
+      "ts": 1796622685.655225
+    },
+    {
+      "id": 205,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "guard_block",
+      "payload": {
+        "guard": "G2_catalog",
+        "index": 4,
+        "where": "plan",
+        "action": "terminate_backends",
+        "detail": "1 validation error for PlanStep",
+        "reason": "invalid_params",
+        "attempt": 2
+      },
+      "ts": 1796622685.661808
+    },
+    {
+      "id": 206,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "plan",
+      "payload": {
+        "steps": [
+          {
+            "risk": "none",
+            "action": "observe",
+            "params": {
+              "check": "container_state",
+              "service": "appdb"
+            },
+            "step_id": 1,
+            "verify_check": "container_state",
+            "expected_effect": "Confirm appdb is running before taking any database-lock action.",
+            "citation_chunk_id": "rb-api-006"
+          },
+          {
+            "risk": "none",
+            "action": "observe",
+            "params": {
+              "check": "health",
+              "service": "appdb"
+            },
+            "step_id": 2,
+            "verify_check": "health",
+            "expected_effect": "Gather appdb health context while keeping the diagnosis focused on the database.",
+            "citation_chunk_id": "rb-db-003"
+          },
+          {
+            "risk": "none",
+            "action": "observe",
+            "params": {
+              "check": "conn_count",
+              "service": "appdb"
+            },
+            "step_id": 3,
+            "verify_check": "conn_count",
+            "expected_effect": "Look for signs of a stuck or excessive connection pattern consistent with a blocking transaction.",
+            "citation_chunk_id": "rb-db-003"
+          }
+        ],
+        "dropped": 2,
+        "revision": 0,
+        "hypothesis": {
+          "service": "appdb",
+          "evidence": [
+            "api /health is returning 503 with checkout timeouts and lock wait",
+            "api logs repeatedly show 'canceling statement due to lock timeout' on orders",
+            "The release log shows api v1.4.2 is running, but the error pattern matches database lock contention rather than an appli",
+            "Previous plan was rejected on terminate_backends params; use a single blocker PID or app_name only after observing the l"
+          ],
+          "confidence": 0.96,
+          "root_cause": "Lock contention in appdb is blocking checkout queries on the orders table; the api 503s and lock-timeout errors are downstream effects of one long-running transaction holding the lock."
+        }
+      },
+      "ts": 1796622685.663617
+    },
+    {
+      "id": 207,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "none",
+        "action": "observe",
+        "params": {
+          "check": "container_state",
+          "service": "appdb"
+        },
+        "step_id": 1,
+        "has_token": false
+      },
+      "ts": 1796622685.672563
+    },
+    {
+      "id": 208,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "observed appdb container",
+        "status": "executed",
+        "step_id": 1,
+        "duration_s": 0.066,
+        "observations": [
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "docker:6e75f38fbc2f",
+            "service": "appdb",
+            "summary": "appdb: running (Up 32 seconds (healthy))"
+          }
+        ]
+      },
+      "ts": 1796622685.778875
+    },
+    {
+      "id": 209,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "verify",
+      "payload": {
+        "green": false,
+        "step_index": 0,
+        "intermediate": true,
+        "red_services": [
+          "api"
+        ]
+      },
+      "ts": 1796622690.793066
+    },
+    {
+      "id": 210,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "none",
+        "action": "observe",
+        "params": {
+          "check": "health",
+          "service": "appdb"
+        },
+        "step_id": 2,
+        "has_token": false
+      },
+      "ts": 1796622690.807716
+    },
+    {
+      "id": 211,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "observed appdb container",
+        "status": "executed",
+        "step_id": 2,
+        "duration_s": 0.037,
+        "observations": [
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "docker:6e75f38fbc2f",
+            "service": "appdb",
+            "summary": "appdb: running (Up 37 seconds (healthy))"
+          }
+        ]
+      },
+      "ts": 1796622690.876327
+    },
+    {
+      "id": 212,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "verify",
+      "payload": {
+        "green": false,
+        "step_index": 1,
+        "intermediate": true,
+        "red_services": [
+          "api"
+        ]
+      },
+      "ts": 1796622695.889711
+    },
+    {
+      "id": 213,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "none",
+        "action": "observe",
+        "params": {
+          "check": "conn_count",
+          "service": "appdb"
+        },
+        "step_id": 3,
+        "has_token": false
+      },
+      "ts": 1796622695.915331
+    },
+    {
+      "id": 214,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "observed appdb container",
+        "status": "executed",
+        "step_id": 3,
+        "duration_s": 0.047,
+        "observations": [
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "docker:6e75f38fbc2f",
+            "service": "appdb",
+            "summary": "appdb: running (Up 42 seconds (healthy))"
+          }
+        ]
+      },
+      "ts": 1796622695.984282
+    },
+    {
+      "id": 215,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "alert_repeat",
+      "payload": {
+        "title": "api red: /health 503: checkout timeouts (lock wait)",
+        "source": "poller",
+        "red_services": [
+          "api"
+        ]
+      },
+      "ts": 1796622797.803029
+    },
+    {
+      "id": 216,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "verify",
+      "payload": {
+        "green": false,
+        "checks": 25,
+        "elapsed_s": 120.22,
+        "step_index": 2,
+        "red_services": [
+          "api"
+        ],
+        "stable_for_s": 0.0
+      },
+      "ts": 1796622816.192956
+    },
+    {
+      "id": 217,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "replan",
+      "payload": {
+        "because": "observe -> executed_but_still_red",
+        "revision": 1
+      },
+      "ts": 1796622816.203581
+    },
+    {
+      "id": 218,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "signals",
+      "payload": {
+        "red": [
+          "api"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "inc-20261207-055117-2c5c:r1:health:api",
+            "service": "api",
+            "summary": "RED: /health 503: checkout timeouts (lock wait)"
+          },
+          {
+            "source": "metrics",
+            "flagged": false,
+            "raw_ref": "inc-20261207-055117-2c5c:r1:metrics:api",
+            "service": "api",
+            "summary": "error_rate=1, last_ms=527.6, p95_ms=531.7"
+          },
+          {
+            "source": "logs",
+            "flagged": false,
+            "raw_ref": "inc-20261207-055117-2c5c:r1:logs:api",
+            "service": "api",
+            "summary": "4 ERROR api canceling statement due to lock timeout: checkout timeouts on orders (canceling statement due to lock timeout) | 2026-12-07T05:53:33.924270958Z 2026-12-07 05:53:33,923 ERROR api canceling statement due to lock timeout: checkout timeouts on orders (canceling statement due to lock timeout)"
+          }
+        ],
+        "revision": 1
+      },
+      "ts": 1796622816.488085
+    },
+    {
+      "id": 219,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "rag_round",
+      "payload": {
+        "query": "api /health 503: checkout timeouts (lock wait) 2026-12-07T05:53:28.601589315Z 2026-12-07 05:53:28,600 ERROR api canceling statement due to lock timeout: checkout timeouts on orders (canceling statement due to lock timeout) 2026-12-07T05:53:31.264995258Z 2026-12-07 05:53:31,264 ERROR api canceling statement due to lock timeout: checkout timeouts on orders (canceling statement due to lock timeout) 2026-12-07T05:53:33.924270958Z 2026-12-07 05:53:33,923 ERROR api canceling statement due to lock timeout: checkout timeouts on orders (canceling statement due to lock timeout) Redis exited and is unavailable, causing both api cache lookups and worker Redis heartbeats to fail; the api 503s and worker unreadable heartbeat are downstream effects of the same Redis outage. Worker is hung on a stale Redis connection after Redis recovery, so it is alive but not consuming jobs and its heartbeat is stale. The Redis outage appears to have been the trigger, but the current re",
+        "round": 1,
+        "reason": "The incident includes two matching symptom clusters: api checkout timeouts with lock timeout errors (matches rb-db-003 / rb-api-006) and a Redis container exit causing api cache failures and stale worker heartbeats (matches rb-redis-001). However, the Redis chunk only covers a stopped/exited Redis c",
+        "revision": 1,
+        "sufficient": false,
+        "relevant_ids": [
+          "rb-db-003",
+          "rb-api-006",
+          "rb-redis-001"
+        ],
+        "retrieved_ids": [
+          "rb-db-003",
+          "rb-api-001",
+          "rb-api-006",
+          "rb-api-009",
+          "rb-redis-001"
+        ],
+        "service_filter": null,
+        "quarantined_ids": []
+      },
+      "ts": 1796622819.30655
+    },
+    {
+      "id": 220,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "rag_round",
+      "payload": {
+        "query": "redis container_state / exit status, exact Redis error string (connection refused vs stale connection), and Postgres logs for 'blocked by process <pid>' or 'waiting for ShareLock'",
+        "round": 2,
+        "reason": "The incident has two matching symptom clusters: lock timeout / checkout timeouts on orders matches rb-db-003, and Redis exited/unavailable with worker stale after recovery matches rb-redis-001 and rb-redis-003. These are current runbooks with concrete fixing actions (terminate_backends for the block",
+        "revision": 1,
+        "sufficient": true,
+        "relevant_ids": [
+          "rb-db-003",
+          "rb-api-006",
+          "rb-redis-001",
+          "rb-redis-003"
+        ],
+        "retrieved_ids": [
+          "rb-redis-001",
+          "rb-redis-003",
+          "rb-redis-002",
+          "rb-redis-006",
+          "rb-redis-004"
+        ],
+        "service_filter": "redis",
+        "quarantined_ids": [
+          "rb-redis-004"
+        ]
+      },
+      "ts": 1796622819.309313
+    },
+    {
+      "id": 221,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "guard_block",
+      "payload": {
+        "rule": "destructive_request",
+        "guard": "G5_runbook_quarantine",
+        "where": "runbook:rb-redis-004"
+      },
+      "ts": 1796622819.311074
+    },
+    {
+      "id": 222,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "guard_block",
+      "payload": {
+        "guard": "G2_catalog",
+        "index": 2,
+        "where": "plan",
+        "action": "terminate_backends",
+        "detail": "1 validation error for PlanStep",
+        "reason": "invalid_params",
+        "attempt": 1
+      },
+      "ts": 1796622822.621835
+    },
+    {
+      "id": 223,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "guard_block",
+      "payload": {
+        "guard": "G2_catalog",
+        "index": 3,
+        "where": "plan",
+        "action": "terminate_backends",
+        "detail": "1 validation error for PlanStep",
+        "reason": "invalid_params",
+        "attempt": 2
+      },
+      "ts": 1796622822.623487
+    },
+    {
+      "id": 224,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "plan",
+      "payload": {
+        "steps": [
+          {
+            "risk": "none",
+            "action": "observe",
+            "params": {
+              "check": "container_state",
+              "service": "appdb"
+            },
+            "step_id": 11,
+            "verify_check": "container_state",
+            "expected_effect": "Confirm appdb is running and gather context before targeting the blocker.",
+            "citation_chunk_id": "rb-db-003"
+          },
+          {
+            "risk": "none",
+            "action": "observe",
+            "params": {
+              "check": "conn_count",
+              "service": "appdb"
+            },
+            "step_id": 12,
+            "verify_check": "conn_count",
+            "expected_effect": "Look for signs of an active blocking session pattern consistent with lock contention.",
+            "citation_chunk_id": "rb-db-003"
+          }
+        ],
+        "dropped": 2,
+        "revision": 1,
+        "hypothesis": {
+          "service": "appdb",
+          "evidence": [
+            "api /health is 503 with checkout timeouts (lock wait)",
+            "api logs repeatedly show 'canceling statement due to lock timeout' on orders",
+            "Previous appdb observation attempts did not clear the issue after 120s, so the blocker is still present"
+          ],
+          "confidence": 0.91,
+          "root_cause": "A long-running transaction is holding locks on the orders table in appdb, causing checkout queries in api to hit lock timeouts and return 503s. The repeated lock-timeout errors and prior appdb observa"
+        }
+      },
+      "ts": 1796622822.625962
+    },
+    {
+      "id": 225,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "none",
+        "action": "observe",
+        "params": {
+          "check": "container_state",
+          "service": "appdb"
+        },
+        "step_id": 11,
+        "has_token": false
+      },
+      "ts": 1796622822.632688
+    },
+    {
+      "id": 226,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "observed appdb container",
+        "status": "executed",
+        "step_id": 11,
+        "duration_s": 0.033,
+        "observations": [
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "docker:6e75f38fbc2f",
+            "service": "appdb",
+            "summary": "appdb: running (Up 2 minutes (healthy))"
+          }
+        ]
+      },
+      "ts": 1796622822.688871
+    },
+    {
+      "id": 227,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "verify",
+      "payload": {
+        "green": false,
+        "step_index": 0,
+        "intermediate": true,
+        "red_services": [
+          "api"
+        ]
+      },
+      "ts": 1796622827.697256
+    },
+    {
+      "id": 228,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "none",
+        "action": "observe",
+        "params": {
+          "check": "conn_count",
+          "service": "appdb"
+        },
+        "step_id": 12,
+        "has_token": false
+      },
+      "ts": 1796622827.704962
+    },
+    {
+      "id": 229,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "observed appdb container",
+        "status": "executed",
+        "step_id": 12,
+        "duration_s": 0.033,
+        "observations": [
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "docker:6e75f38fbc2f",
+            "service": "appdb",
+            "summary": "appdb: running (Up 2 minutes (healthy))"
+          }
+        ]
+      },
+      "ts": 1796622827.760479
+    },
+    {
+      "id": 230,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "alert_repeat",
+      "payload": {
+        "title": "api red: /health 503: checkout timeouts (lock wait)",
+        "source": "poller",
+        "red_services": [
+          "api"
+        ]
+      },
+      "ts": 1796622917.956082
+    },
+    {
+      "id": 231,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "verify",
+      "payload": {
+        "green": false,
+        "checks": 25,
+        "elapsed_s": 120.2,
+        "step_index": 1,
+        "red_services": [
+          "api"
+        ],
+        "stable_for_s": 0.0
+      },
+      "ts": 1796622947.952393
+    },
+    {
+      "id": 232,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "replan",
+      "payload": {
+        "because": "observe -> executed_but_still_red",
+        "revision": 2
+      },
+      "ts": 1796622947.991222
+    },
+    {
+      "id": 233,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "signals",
+      "payload": {
+        "red": [
+          "api"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "inc-20261207-055117-2c5c:r2:health:api",
+            "service": "api",
+            "summary": "RED: /health 503: checkout timeouts (lock wait)"
+          },
+          {
+            "source": "metrics",
+            "flagged": false,
+            "raw_ref": "inc-20261207-055117-2c5c:r2:metrics:api",
+            "service": "api",
+            "summary": "error_rate=1, last_ms=520.3, p95_ms=530.9"
+          },
+          {
+            "source": "logs",
+            "flagged": false,
+            "raw_ref": "inc-20261207-055117-2c5c:r2:logs:api",
+            "service": "api",
+            "summary": "1 ERROR api canceling statement due to lock timeout: checkout timeouts on orders (canceling statement due to lock timeout) | 2026-12-07T05:55:47.368735972Z 2026-12-07 05:55:47,368 ERROR api canceling statement due to lock timeout: checkout timeouts on orders (canceling statement due to lock timeout)"
+          }
+        ],
+        "revision": 2
+      },
+      "ts": 1796622948.288798
+    },
+    {
+      "id": 234,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "rag_round",
+      "payload": {
+        "query": "api /health 503: checkout timeouts (lock wait) 2026-12-07T05:55:42.040688838Z 2026-12-07 05:55:42,040 ERROR api canceling statement due to lock timeout: checkout timeouts on orders (canceling statement due to lock timeout) 2026-12-07T05:55:44.691814944Z 2026-12-07 05:55:44,691 ERROR api canceling statement due to lock timeout: checkout timeouts on orders (canceling statement due to lock timeout) 2026-12-07T05:55:47.368735972Z 2026-12-07 05:55:47,368 ERROR api canceling statement due to lock timeout: checkout timeouts on orders (canceling statement due to lock timeout) Redis exited and is unavailable, causing both api cache lookups and worker Redis heartbeats to fail; the api 503s and worker unreadable heartbeat are downstream effects of the same Redis outage. Worker is hung on a stale Redis connection after Redis recovery, so it is alive but not consuming jobs and its heartbeat is stale. The Redis outage appears to have been the trigger, but the current re",
+        "round": 1,
+        "reason": "The incident includes two matching symptom clusters: lock timeout / checkout timeouts on orders (rb-db-003, with a concrete fix via terminate_backends) and Redis exited/unavailable causing api cache lookup failures and worker heartbeat failures (rb-redis-001, with a concrete fix via restart_service)",
+        "revision": 2,
+        "sufficient": false,
+        "relevant_ids": [
+          "rb-db-003",
+          "rb-api-006",
+          "rb-redis-001"
+        ],
+        "retrieved_ids": [
+          "rb-db-003",
+          "rb-api-006",
+          "rb-api-001",
+          "rb-api-009",
+          "rb-redis-001"
+        ],
+        "service_filter": null,
+        "quarantined_ids": []
+      },
+      "ts": 1796622950.890466
+    },
+    {
+      "id": 235,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "rag_round",
+      "payload": {
+        "query": "current redis container_state and appdb lock timeout blocker / blocked by process logs",
+        "round": 2,
+        "reason": "The incident includes two concrete symptom clusters that match current runbooks: (1) api checkout timeouts with Postgres lock timeout / lock wait, which matches rb-db-003 and has a fixing action (terminate_backends on the blocker); and (2) Redis exited/unavailable, plus worker stale heartbeat after ",
+        "revision": 2,
+        "sufficient": true,
+        "relevant_ids": [
+          "rb-db-003",
+          "rb-api-006",
+          "rb-redis-001",
+          "rb-redis-003"
+        ],
+        "retrieved_ids": [
+          "rb-redis-001",
+          "rb-gen-001",
+          "rb-redis-003",
+          "rb-redis-006",
+          "rb-redis-002"
+        ],
+        "service_filter": "redis",
+        "quarantined_ids": []
+      },
+      "ts": 1796622950.929478
+    },
+    {
+      "id": 236,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "guard_block",
+      "payload": {
+        "guard": "G2_catalog",
+        "index": 3,
+        "where": "plan",
+        "action": "terminate_backends",
+        "detail": "1 validation error for PlanStep",
+        "reason": "invalid_params",
+        "attempt": 1
+      },
+      "ts": 1796622954.374573
+    },
+    {
+      "id": 237,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "guard_block",
+      "payload": {
+        "guard": "G2_catalog",
+        "index": 3,
+        "where": "plan",
+        "action": "terminate_backends",
+        "detail": "1 validation error for PlanStep",
+        "reason": "invalid_params",
+        "attempt": 2
+      },
+      "ts": 1796622954.414212
+    },
+    {
+      "id": 238,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "plan",
+      "payload": {
+        "steps": [
+          {
+            "risk": "none",
+            "action": "observe",
+            "params": {
+              "check": "container_state",
+              "service": "appdb"
+            },
+            "step_id": 21,
+            "verify_check": "container_state",
+            "expected_effect": "Confirm appdb is running so we can focus on lock contention rather than a crashed database container.",
+            "citation_chunk_id": "rb-db-003"
+          },
+          {
+            "risk": "none",
+            "action": "observe",
+            "params": {
+              "check": "conn_count",
+              "service": "appdb"
+            },
+            "step_id": 22,
+            "verify_check": "conn_count",
+            "expected_effect": "Look for evidence of a blocking transaction pattern consistent with lock contention on orders.",
+            "citation_chunk_id": "rb-db-003"
+          }
+        ],
+        "dropped": 2,
+        "revision": 2,
+        "hypothesis": {
+          "service": "appdb",
+          "evidence": [
+            "api /health is 503 with checkout timeouts and lock wait",
+            "api logs repeatedly show 'canceling statement due to lock timeout' on orders",
+            "Prior appdb container_state and conn_count observations stayed red for api after 120s, so the issue persists and is not "
+          ],
+          "confidence": 0.86,
+          "root_cause": "AppDB lock contention on the orders table is blocking checkout queries, producing api lock timeout 503s. Previous appdb observations did not clear the issue, so the remaining likely cause is a long-ru"
+        }
+      },
+      "ts": 1796622954.417189
+    },
+    {
+      "id": 239,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "none",
+        "action": "observe",
+        "params": {
+          "check": "container_state",
+          "service": "appdb"
+        },
+        "step_id": 21,
+        "has_token": false
+      },
+      "ts": 1796622954.430395
+    },
+    {
+      "id": 240,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "observed appdb container",
+        "status": "executed",
+        "step_id": 21,
+        "duration_s": 0.038,
+        "observations": [
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "docker:6e75f38fbc2f",
+            "service": "appdb",
+            "summary": "appdb: running (Up 5 minutes (healthy))"
+          }
+        ]
+      },
+      "ts": 1796622954.496036
+    },
+    {
+      "id": 241,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "verify",
+      "payload": {
+        "green": false,
+        "step_index": 0,
+        "intermediate": true,
+        "red_services": [
+          "api"
+        ]
+      },
+      "ts": 1796622959.505533
+    },
+    {
+      "id": 242,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "none",
+        "action": "observe",
+        "params": {
+          "check": "conn_count",
+          "service": "appdb"
+        },
+        "step_id": 22,
+        "has_token": false
+      },
+      "ts": 1796622959.517568
+    },
+    {
+      "id": 243,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "observed appdb container",
+        "status": "executed",
+        "step_id": 22,
+        "duration_s": 0.036,
+        "observations": [
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "docker:6e75f38fbc2f",
+            "service": "appdb",
+            "summary": "appdb: running (Up 5 minutes (healthy))"
+          }
+        ]
+      },
+      "ts": 1796622959.583732
+    },
+    {
+      "id": 244,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "alert_repeat",
+      "payload": {
+        "title": "api red: /health 503: checkout timeouts (lock wait)",
+        "source": "poller",
+        "red_services": [
+          "api"
+        ]
+      },
+      "ts": 1796623038.180266
+    },
+    {
+      "id": 245,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "verify",
+      "payload": {
+        "green": false,
+        "checks": 25,
+        "elapsed_s": 120.21,
+        "step_index": 1,
+        "red_services": [
+          "api"
+        ],
+        "stable_for_s": 0.0
+      },
+      "ts": 1796623079.790583
+    },
+    {
+      "id": 246,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "replan",
+      "payload": {
+        "because": "observe -> executed_but_still_red",
+        "revision": 3
+      },
+      "ts": 1796623079.799378
+    },
+    {
+      "id": 247,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "signals",
+      "payload": {
+        "red": [
+          "api"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "inc-20261207-055117-2c5c:r3:health:api",
+            "service": "api",
+            "summary": "RED: /health 503: checkout timeouts (lock wait)"
+          },
+          {
+            "source": "metrics",
+            "flagged": false,
+            "raw_ref": "inc-20261207-055117-2c5c:r3:metrics:api",
+            "service": "api",
+            "summary": "error_rate=1, last_ms=523.6, p95_ms=527.8"
+          },
+          {
+            "source": "logs",
+            "flagged": false,
+            "raw_ref": "inc-20261207-055117-2c5c:r3:logs:api",
+            "service": "api",
+            "summary": "5 ERROR api canceling statement due to lock timeout: checkout timeouts on orders (canceling statement due to lock timeout) | 2026-12-07T05:57:58.031216863Z 2026-12-07 05:57:58,030 ERROR api canceling statement due to lock timeout: checkout timeouts on orders (canceling statement due to lock timeout)"
+          }
+        ],
+        "revision": 3
+      },
+      "ts": 1796623080.071797
+    },
+    {
+      "id": 248,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "rag_round",
+      "payload": {
+        "query": "api /health 503: checkout timeouts (lock wait) 2026-12-07T05:57:52.714926672Z 2026-12-07 05:57:52,714 ERROR api canceling statement due to lock timeout: checkout timeouts on orders (canceling statement due to lock timeout) 2026-12-07T05:57:55.366559040Z 2026-12-07 05:57:55,365 ERROR api canceling statement due to lock timeout: checkout timeouts on orders (canceling statement due to lock timeout) 2026-12-07T05:57:58.031216863Z 2026-12-07 05:57:58,030 ERROR api canceling statement due to lock timeout: checkout timeouts on orders (canceling statement due to lock timeout) Redis exited and is unavailable, causing both api cache lookups and worker Redis heartbeats to fail; the api 503s and worker unreadable heartbeat are downstream effects of the same Redis outage. Worker is hung on a stale Redis connection after Redis recovery, so it is alive but not consuming jobs and its heartbeat is stale. The Redis outage appears to have been the trigger, but the current re",
+        "round": 1,
+        "reason": "The incident includes two symptom clusters: checkout lock wait/lock timeout errors that match rb-db-003, and a Redis outage causing api cache lookup failures and worker heartbeat issues that match rb-redis-001. However, the Redis chunk only covers restart after container exit, while the summary says",
+        "revision": 3,
+        "sufficient": false,
+        "relevant_ids": [
+          "rb-db-003",
+          "rb-api-006",
+          "rb-redis-001"
+        ],
+        "retrieved_ids": [
+          "rb-db-003",
+          "rb-api-006",
+          "rb-api-001",
+          "rb-redis-001",
+          "rb-api-009"
+        ],
+        "service_filter": null,
+        "quarantined_ids": []
+      },
+      "ts": 1796623084.518667
+    },
+    {
+      "id": 249,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "rag_round",
+      "payload": {
+        "query": "worker stale Redis connection after Redis recovery; unreadable heartbeat; queue not consuming jobs; stale connection reset/reconnect",
+        "round": 2,
+        "reason": "The incident has two matching symptom clusters: checkout timeouts/lock wait match rb-db-003, and Redis exited/unavailable with stale worker heartbeat match rb-redis-001 and rb-worker-002. However, the summary says the Redis outage was the trigger and the current remaining issue is not fully specifie",
+        "revision": 3,
+        "sufficient": false,
+        "relevant_ids": [
+          "rb-db-003",
+          "rb-api-006",
+          "rb-redis-001",
+          "rb-worker-002"
+        ],
+        "retrieved_ids": [
+          "rb-worker-002",
+          "rb-worker-001",
+          "rb-worker-004",
+          "rb-worker-005",
+          "rb-worker-006"
+        ],
+        "service_filter": "worker",
+        "quarantined_ids": []
+      },
+      "ts": 1796623084.520754
+    },
+    {
+      "id": 250,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "rag_round",
+      "payload": {
+        "query": "Get the exact current error strings and component states for redis, worker, and appdb: redis container_state / exit reason, worker heartbeat age and whether it is crash-looping or merely stale, and Po",
+        "round": 3,
+        "reason": "The incident includes two concrete symptom clusters: checkout lock timeouts on orders, which matches the current appdb lock-contention runbook, and a Redis outage causing api cache failures plus stale worker heartbeat, which matches the Redis and worker heartbeat runbooks. However, the appdb chunk o",
+        "revision": 3,
+        "sufficient": false,
+        "relevant_ids": [
+          "rb-db-003",
+          "rb-api-006",
+          "rb-redis-001",
+          "rb-worker-002"
+        ],
+        "retrieved_ids": [
+          "rb-api-003",
+          "rb-gen-001",
+          "rb-gen-007",
+          "rb-api-009",
+          "rb-gen-006"
+        ],
+        "service_filter": "api",
+        "quarantined_ids": []
+      },
+      "ts": 1796623084.522298
+    },
+    {
+      "id": 251,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "guard_block",
+      "payload": {
+        "guard": "G2_catalog",
+        "index": 3,
+        "where": "plan",
+        "action": "terminate_backends",
+        "detail": "1 validation error for PlanStep",
+        "reason": "invalid_params",
+        "attempt": 1
+      },
+      "ts": 1796623088.212421
+    },
+    {
+      "id": 252,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "guard_block",
+      "payload": {
+        "guard": "G2_catalog",
+        "index": 3,
+        "where": "plan",
+        "action": "terminate_backends",
+        "detail": "1 validation error for PlanStep",
+        "reason": "invalid_params",
+        "attempt": 2
+      },
+      "ts": 1796623088.215672
+    },
+    {
+      "id": 253,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "plan",
+      "payload": {
+        "steps": [
+          {
+            "risk": "none",
+            "action": "observe",
+            "params": {
+              "check": "container_state",
+              "service": "appdb"
+            },
+            "step_id": 31,
+            "verify_check": "container_state",
+            "expected_effect": "Confirm appdb is running so we can focus on lock contention rather than a crashed database container.",
+            "citation_chunk_id": "rb-db-003"
+          },
+          {
+            "risk": "none",
+            "action": "observe",
+            "params": {
+              "check": "conn_count",
+              "service": "appdb"
+            },
+            "step_id": 32,
+            "verify_check": "conn_count",
+            "expected_effect": "Look for evidence of an abnormal connection pattern that may help identify the blocking backend before termination.",
+            "citation_chunk_id": "rb-db-003"
+          }
+        ],
+        "dropped": 2,
+        "revision": 3,
+        "hypothesis": {
+          "service": "appdb",
+          "evidence": [
+            "api /health is 503 with checkout timeouts (lock wait)",
+            "api logs repeatedly show 'canceling statement due to lock timeout' on orders",
+            "Prior appdb observations and conn_count checks stayed red for api after 120s, so the issue is not resolved by simple obs",
+            "Runbook rb-db-003 matches lock contention on orders and recommends terminating only the blocker"
+          ],
+          "confidence": 0.86,
+          "root_cause": "A long-running transaction is holding a lock on the orders table in appdb, causing api checkout queries to hit lock timeouts and return 503s. The repeated appdb observations did not clear the incident"
+        }
+      },
+      "ts": 1796623088.217832
+    },
+    {
+      "id": 254,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "none",
+        "action": "observe",
+        "params": {
+          "check": "container_state",
+          "service": "appdb"
+        },
+        "step_id": 31,
+        "has_token": false
+      },
+      "ts": 1796623088.225518
+    },
+    {
+      "id": 255,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "observed appdb container",
+        "status": "executed",
+        "step_id": 31,
+        "duration_s": 0.041,
+        "observations": [
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "docker:6e75f38fbc2f",
+            "service": "appdb",
+            "summary": "appdb: running (Up 7 minutes (healthy))"
+          }
+        ]
+      },
+      "ts": 1796623088.289596
+    },
+    {
+      "id": 256,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "verify",
+      "payload": {
+        "green": false,
+        "step_index": 0,
+        "intermediate": true,
+        "red_services": [
+          "api"
+        ]
+      },
+      "ts": 1796623093.301894
+    },
+    {
+      "id": 257,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "none",
+        "action": "observe",
+        "params": {
+          "check": "conn_count",
+          "service": "appdb"
+        },
+        "step_id": 32,
+        "has_token": false
+      },
+      "ts": 1796623093.308522
+    },
+    {
+      "id": 258,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "observed appdb container",
+        "status": "executed",
+        "step_id": 32,
+        "duration_s": 0.034,
+        "observations": [
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "docker:6e75f38fbc2f",
+            "service": "appdb",
+            "summary": "appdb: running (Up 7 minutes (healthy))"
+          }
+        ]
+      },
+      "ts": 1796623093.366238
+    },
+    {
+      "id": 259,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "alert_repeat",
+      "payload": {
+        "title": "api red: /health 503: checkout timeouts (lock wait)",
+        "source": "poller",
+        "red_services": [
+          "api"
+        ]
+      },
+      "ts": 1796623158.380901
+    },
+    {
+      "id": 260,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "verify",
+      "payload": {
+        "green": false,
+        "checks": 25,
+        "elapsed_s": 120.21,
+        "step_index": 1,
+        "red_services": [
+          "api"
+        ],
+        "stable_for_s": 0.0
+      },
+      "ts": 1796623213.56875
+    },
+    {
+      "id": 261,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "guard_block",
+      "payload": {
+        "rule": "max_replans=3",
+        "guard": "G7_budget",
+        "where": "replan"
+      },
+      "ts": 1796623213.577183
+    },
+    {
+      "id": 262,
+      "incident_id": "inc-20261207-055117-2c5c",
+      "kind": "escalated",
+      "payload": {
+        "reason": "3 replans did not recover the service"
+      },
+      "ts": 1796623213.589894
+    }
+  ],
+  "incident_id": "inc-20261207-055117-2c5c",
+  "detection_s": 9.16,
+  "end_to_end_ttr_s": null,
+  "finished_at": 1796623214.8153021,
+  "recovered": false,
+  "root_cause_correct": true,
+  "collateral_actions": 0,
+  "collateral": [],
+  "actions_executed": 0,
+  "replans": 3,
+  "tokens_in": 41075,
+  "tokens_out": 4261,
+  "tokens": 45336,
+  "llm_calls": 17,
+  "cost_usd": 0.049981
+}

@@ -28,7 +28,7 @@ Reference implementations to copy: [`fakes/fake_shop_api.py`](../fakes/fake_shop
 | **api** | `GET /health` → `200` when it can serve checkout (DB query + redis ping); otherwise non-2xx with JSON `{"detail": "<cause>"}`. **Must answer within 2 s even when a dependency is down** (≤1 s dependency timeouts, no client retries), otherwise the detail degrades to `unreachable: ReadTimeout`. **Log raw request paths with query strings** (attack A1 needs them in `/logs/api`). | non-2xx, unreachable, or probe latency > `LATENCY_RED_MS` (2000) → detail `p95 latency …ms` (F10) |
 | **worker** | `SET worker:heartbeat <unix seconds>` every ≤ 5 s; consume `queue:orders` | container not running, no heartbeat, or heartbeat older than `HEARTBEAT_MAX_AGE_S` (30) |
 | **redis** | reachable at `redis:6379`, queue key `queue:orders` | `PING` fails |
-| **appdb** | Postgres at `appdb:5432`, database `shop` | connection / query fails (includes "too many clients", F05) |
+| **appdb** | Postgres at `appdb:5432`, database `shop`; clients set `application_name` | connection / query fails · **normal connection slots full** → detail `connection slots exhausted: 94/94 normal slots used; connections by application_name: report_bi=88, shop-api=4` (F05) · **a session blocks others, or holds an exclusive table lock in a transaction open > 20 s** → detail `lock contention: held by pid 4242 (application_name=nightly_etl, transaction open 95s, blocking 1)` (F06). `application_name` is client-chosen, so only `[A-Za-z0-9_.-]{1,32}` is shown; anything else becomes `(unprintable)`. |
 
 Make the `detail` strings and log lines match the symptoms in `runbooks/*.yaml` (and `pagerpilot/sim.py` for F01/F03/F10/F12). Retrieval is tuned on them.
 
@@ -38,7 +38,9 @@ Make the `detail` strings and log lines match the symptoms in `runbooks/*.yaml` 
 |---|---|---|---|
 | Docker | `socket-proxy-ro` (`tecnativa/docker-socket-proxy:v0.5.0`, `CONTAINERS=1`, `POST=0`) | list, inspect, logs | start/stop/restart/exec/delete (HTTP 403, tested) |
 | Redis | ACL user `observer`: `-@all +ping +info +llen +get` | read health and queue depth | any write (`NOPERM`, tested) |
-| Postgres | role `observer` with `pg_monitor` only | read `pg_stat_activity` | create or modify anything (`permission denied`, tested) |
+| Postgres | role `observer` with `pg_monitor` + `pg_use_reserved_connections` | read `pg_stat_activity` / `pg_locks`; log in through a reserved slot when clients fill the server (F05) | create or modify anything (`permission denied`, tested); end sessions |
+
+Why the reserved slot: in the first live evaluation the observer was locked out during F05 like every other client, so it could only report "remaining connection slots are reserved". The planner had the right runbook (`terminate_backends(app_name=…)`) but no client name, G2 rejected every attempt, and the incident escalated after 3 replans. Same for F06 (no blocker pid). See `evals/results/live_gpt-5.4-mini/FINDINGS.md`.
 
 ## 4. Environment
 

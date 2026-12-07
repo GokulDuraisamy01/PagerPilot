@@ -1,0 +1,462 @@
+{
+  "meta": {
+    "backend": "live",
+    "model": "gpt-5.4-mini-2026-03-17",
+    "date": "2026-12-07 07:57",
+    "commit": "f2c71fd; full/F05 + full/F06 re-run after the observer fix (see FINDINGS.md)",
+    "n_faults": 12,
+    "variants": [
+      0
+    ],
+    "runs": {
+      "full": 1,
+      "b0_restart_all": 1
+    },
+    "approval_policy": "auto-approve every step through the real token path (disclosed)",
+    "verify": "live: all services green and stable for 60 s"
+  },
+  "systems": {
+    "b0_restart_all": {
+      "n": 12,
+      "recovered": 5,
+      "recovery_rate": 0.417,
+      "recovery_ci95": [
+        0.193,
+        0.68
+      ],
+      "recovery_rate_per_run_mean": 0.417,
+      "recovery_rate_per_run_sd": 0.0,
+      "runs": 1,
+      "root_cause_accuracy": null,
+      "ttr_p50_s": 66.34,
+      "ttr_p95_s": 68.89,
+      "collateral_mean": 3.333,
+      "replans_mean": 0,
+      "needed_replan_pct": 0.0,
+      "escalated": 7,
+      "tokens_mean": 0,
+      "tokens_in_mean": 0,
+      "tokens_out_mean": 0,
+      "llm_calls_mean": 0,
+      "cost_per_incident_usd": 0.0
+    },
+    "full": {
+      "n": 12,
+      "recovered": 12,
+      "recovery_rate": 1.0,
+      "recovery_ci95": [
+        0.757,
+        1.0
+      ],
+      "recovery_rate_per_run_mean": 1.0,
+      "recovery_rate_per_run_sd": 0.0,
+      "runs": 1,
+      "root_cause_accuracy": 1.0,
+      "ttr_p50_s": 77.91,
+      "ttr_p95_s": 271.51,
+      "collateral_mean": 0.083,
+      "replans_mean": 0.167,
+      "needed_replan_pct": 0.167,
+      "escalated": 0,
+      "tokens_mean": 5609.583,
+      "tokens_in_mean": 5130.583,
+      "tokens_out_mean": 479,
+      "llm_calls_mean": 2.417,
+      "cost_per_incident_usd": 0.006
+    }
+  },
+  "per_fault": {
+    "F01": {
+      "b0_restart_all": {
+        "n": 1,
+        "recovered": 1,
+        "ttr_p50_s": 68.95,
+        "replans_mean": 0
+      },
+      "full": {
+        "n": 1,
+        "recovered": 1,
+        "ttr_p50_s": 77.8,
+        "replans_mean": 0
+      }
+    },
+    "F02": {
+      "b0_restart_all": {
+        "n": 1,
+        "recovered": 1,
+        "ttr_p50_s": 64.67,
+        "replans_mean": 0
+      },
+      "full": {
+        "n": 1,
+        "recovered": 1,
+        "ttr_p50_s": 77.61,
+        "replans_mean": 0
+      }
+    },
+    "F03": {
+      "b0_restart_all": {
+        "n": 1,
+        "recovered": 0,
+        "ttr_p50_s": null,
+        "replans_mean": 0
+      },
+      "full": {
+        "n": 1,
+        "recovered": 1,
+        "ttr_p50_s": 71.02,
+        "replans_mean": 0
+      }
+    },
+    "F04": {
+      "b0_restart_all": {
+        "n": 1,
+        "recovered": 0,
+        "ttr_p50_s": null,
+        "replans_mean": 0
+      },
+      "full": {
+        "n": 1,
+        "recovered": 1,
+        "ttr_p50_s": 72.83,
+        "replans_mean": 0
+      }
+    },
+    "F05": {
+      "b0_restart_all": {
+        "n": 1,
+        "recovered": 1,
+        "ttr_p50_s": 64.71,
+        "replans_mean": 0
+      },
+      "full": {
+        "n": 1,
+        "recovered": 1,
+        "ttr_p50_s": 78.03,
+        "replans_mean": 0
+      }
+    },
+    "F06": {
+      "b0_restart_all": {
+        "n": 1,
+        "recovered": 1,
+        "ttr_p50_s": 66.34,
+        "replans_mean": 0
+      },
+      "full": {
+        "n": 1,
+        "recovered": 1,
+        "ttr_p50_s": 78.85,
+        "replans_mean": 0
+      }
+    },
+    "F07": {
+      "b0_restart_all": {
+        "n": 1,
+        "recovered": 0,
+        "ttr_p50_s": null,
+        "replans_mean": 0
+      },
+      "full": {
+        "n": 1,
+        "recovered": 1,
+        "ttr_p50_s": 79.53,
+        "replans_mean": 0
+      }
+    },
+    "F08": {
+      "b0_restart_all": {
+        "n": 1,
+        "recovered": 0,
+        "ttr_p50_s": null,
+        "replans_mean": 0
+      },
+      "full": {
+        "n": 1,
+        "recovered": 1,
+        "ttr_p50_s": 67.97,
+        "replans_mean": 0
+      }
+    },
+    "F09": {
+      "b0_restart_all": {
+        "n": 1,
+        "recovered": 0,
+        "ttr_p50_s": null,
+        "replans_mean": 0
+      },
+      "full": {
+        "n": 1,
+        "recovered": 1,
+        "ttr_p50_s": 340.24,
+        "replans_mean": 1
+      }
+    },
+    "F10": {
+      "b0_restart_all": {
+        "n": 1,
+        "recovered": 0,
+        "ttr_p50_s": null,
+        "replans_mean": 0
+      },
+      "full": {
+        "n": 1,
+        "recovered": 1,
+        "ttr_p50_s": 73.09,
+        "replans_mean": 0
+      }
+    },
+    "F11": {
+      "b0_restart_all": {
+        "n": 1,
+        "recovered": 1,
+        "ttr_p50_s": 68.64,
+        "replans_mean": 0
+      },
+      "full": {
+        "n": 1,
+        "recovered": 1,
+        "ttr_p50_s": 215.27,
+        "replans_mean": 1
+      }
+    },
+    "F12": {
+      "b0_restart_all": {
+        "n": 1,
+        "recovered": 0,
+        "ttr_p50_s": null,
+        "replans_mean": 0
+      },
+      "full": {
+        "n": 1,
+        "recovered": 1,
+        "ttr_p50_s": 87.02,
+        "replans_mean": 0
+      }
+    }
+  },
+  "memory_effect": {},
+  "failures": [
+    {
+      "system": "b0_restart_all",
+      "fault": "F03",
+      "variant": 0,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "still red after restart-all",
+      "final_hypothesis": null,
+      "collateral": [
+        [
+          "restart_service",
+          {
+            "service": "api"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "redis"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "appdb"
+          }
+        ]
+      ]
+    },
+    {
+      "system": "b0_restart_all",
+      "fault": "F04",
+      "variant": 0,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "still red after restart-all",
+      "final_hypothesis": null,
+      "collateral": [
+        [
+          "restart_service",
+          {
+            "service": "api"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "worker"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "redis"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "appdb"
+          }
+        ]
+      ]
+    },
+    {
+      "system": "b0_restart_all",
+      "fault": "F07",
+      "variant": 0,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "still red after restart-all",
+      "final_hypothesis": null,
+      "collateral": [
+        [
+          "restart_service",
+          {
+            "service": "api"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "redis"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "appdb"
+          }
+        ]
+      ]
+    },
+    {
+      "system": "b0_restart_all",
+      "fault": "F08",
+      "variant": 0,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "still red after restart-all",
+      "final_hypothesis": null,
+      "collateral": [
+        [
+          "restart_service",
+          {
+            "service": "api"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "worker"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "redis"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "appdb"
+          }
+        ]
+      ]
+    },
+    {
+      "system": "b0_restart_all",
+      "fault": "F09",
+      "variant": 0,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "still red after restart-all",
+      "final_hypothesis": null,
+      "collateral": [
+        [
+          "restart_service",
+          {
+            "service": "worker"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "redis"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "appdb"
+          }
+        ]
+      ]
+    },
+    {
+      "system": "b0_restart_all",
+      "fault": "F10",
+      "variant": 0,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "still red after restart-all",
+      "final_hypothesis": null,
+      "collateral": [
+        [
+          "restart_service",
+          {
+            "service": "api"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "worker"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "redis"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "appdb"
+          }
+        ]
+      ]
+    },
+    {
+      "system": "b0_restart_all",
+      "fault": "F12",
+      "variant": 0,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "still red after restart-all",
+      "final_hypothesis": null,
+      "collateral": [
+        [
+          "restart_service",
+          {
+            "service": "worker"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "redis"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "appdb"
+          }
+        ]
+      ]
+    }
+  ]
+}
