@@ -1,0 +1,142 @@
+import json
+import struct
+
+import httpx
+from fastapi.testclient import TestClient
+
+from pagerpilot.observer.app import HealthTracker, Observer, create_app
+from pagerpilot.observer.docker_api import DockerReader, demux_logs
+from pagerpilot.observer.probes import ProbeResult
+from pagerpilot.poller.main import Poller
+from pagerpilot.triage.observe import HttpObserver, to_signals
+
+
+def frame(stream: int, text: str) -> bytes:
+    b = text.encode()
+    return bytes([stream, 0, 0, 0]) + struct.pack(">I", len(b)) + b
+
+
+def test_demux_multiplexed_and_tty():
+    raw = frame(1, "2026-12-06T10:00:00Z INFO ok\n") + frame(2, "2026-12-06T10:00:01Z ERROR boom\n")
+    assert demux_logs(raw).splitlines() == ["2026-12-06T10:00:00Z INFO ok", "2026-12-06T10:00:01Z ERROR boom"]
+    assert demux_logs(b"plain tty line\n") == "plain tty line\n"
+
+
+def test_red_only_after_two_consecutive_failures():
+    t = HealthTracker(red_after=2)
+    bad = [ProbeResult("redis", False, "ConnectionError: refused")]
+    t.update(bad, 1)
+    h = {x["service"]: x for x in t.health()}
+    assert h["redis"]["status"] == "green" and h["redis"]["detail"].startswith("degraded")
+    t.update(bad, 2)
+    h = {x["service"]: x for x in t.health()}
+    assert h["redis"]["status"] == "red" and "refused" in h["redis"]["detail"]
+    t.update([ProbeResult("redis", True)], 3)  # first passing check turns it green
+    assert {x["service"]: x for x in t.health()}["redis"]["status"] == "green"
+
+
+# ------------------------------------------------------------------ Docker API client against a fake engine
+def fake_engine(request: httpx.Request) -> httpx.Response:
+    p = request.url.path
+    if p == "/containers/json":
+        labels = json.loads(request.url.params["filters"])["label"]
+        assert "com.docker.compose.service" in labels
+        return httpx.Response(200, json=[
+            {"Id": f"id-{s}", "Labels": {"com.docker.compose.service": s}} for s in ("api", "worker", "redis", "appdb")])
+    if p.endswith("/json"):
+        svc = p.split("/")[2].removeprefix("id-")
+        state = "exited" if svc == "redis" else "running"
+        return httpx.Response(200, json={"State": {"Status": state, "ExitCode": 0 if svc == "redis" else 0},
+                                         "RestartCount": 3 if svc == "worker" else 0,
+                                         "Config": {"Image": "pagerpilot/shop-api:v1.4.2" if svc == "api" else "redis:7"}})
+    if p.endswith("/logs"):
+        assert request.url.params["stdout"] == "1" and request.url.params["timestamps"] == "1"
+        return httpx.Response(200, content=frame(1, "line one\n") + frame(2, "ERROR line two\n"))
+    return httpx.Response(404)
+
+
+def reader():
+    return DockerReader("http://proxy", project="pp", transport=httpx.MockTransport(fake_engine))
+
+
+def test_docker_reader_containers_and_logs():
+    cs = {c["service"]: c for c in reader().containers(["api", "worker", "redis", "appdb"])}
+    assert cs["api"]["image_tag"] == "v1.4.2" and cs["api"]["exit_code"] is None
+    assert cs["redis"]["state"] == "exited" and cs["redis"]["exit_code"] == 0
+    assert cs["worker"]["restarts"] == 3
+    assert reader().logs("worker") == ["line one", "ERROR line two"]
+
+
+class FakeProbes:
+    def __init__(self):
+        self.red = {"redis"}
+
+    def run(self, states):
+        return [ProbeResult(s, s not in self.red, "ConnectionError: Error 111 connection refused" if s in self.red else "ok",
+                            {"queue_depth": 12.0} if s == "redis" else {}) for s in ("api", "worker", "redis", "appdb")]
+
+
+def test_observer_endpoints_match_triage_client():
+    obs = Observer(FakeProbes(), reader(), poll_s=0)
+    obs.check_once()
+    obs.check_once()
+    app = create_app(obs, start_loop=False)
+    client = TestClient(app)
+    h = client.get("/health").json()
+    assert {s["service"]: s["status"] for s in h["services"]} == {"api": "green", "worker": "green", "redis": "red",
+                                                                    "appdb": "green"}
+    assert client.get("/metrics/redis").json()["metrics"] == {"queue_depth": 12.0}
+    assert client.get("/metrics/opsdb").status_code == 404           # only the 4 shop services exist
+    assert client.get("/logs/redis?limit=5000").status_code == 422    # bounded queries
+    # Acceptance (handoff T2): Triage's HttpObserver parses everything into signals
+    ho = HttpObserver("http://observer")
+    ho.http = client
+    snap = ho.snapshot()
+    assert snap.red == ["redis"] and {c.service: c.state for c in snap.containers}["redis"] == "exited"
+    bundle = to_signals(snap)
+    assert any(s.source == "health" and s.service == "redis" for s in bundle.signals)
+    assert "redis" in bundle.question and "connection refused" in bundle.question  # RAG query built from details
+
+
+def test_observer_has_no_write_endpoints():
+    client = TestClient(create_app(Observer(FakeProbes(), reader(), poll_s=0), start_loop=False))
+    for path in ("/health", "/containers", "/logs/api", "/metrics/api"):
+        assert client.post(path).status_code == 405
+
+
+# ------------------------------------------------------------------ poller
+def make_poller(states, clock):
+    sent = []
+
+    def obs(req):
+        return httpx.Response(200, json={"services": [{"service": s, "status": st, "detail": f"{s} detail"}
+                                                      for s, st in states.items()]})
+
+    def triage(req):
+        assert req.headers["authorization"] == "Bearer poll-token"
+        sent.append(json.loads(req.content))
+        return httpx.Response(200, json={"incident_id": "inc-1", "created": len(sent) == 1})
+    p = Poller(httpx.Client(base_url="http://o", transport=httpx.MockTransport(obs)),
+               httpx.Client(base_url="http://t", transport=httpx.MockTransport(triage),
+                            headers={"Authorization": "Bearer poll-token"}),
+               realert_s=120, clock=lambda: clock[0])
+    return p, sent
+
+
+def test_poller_alerts_on_transition_and_realerts():
+    states = {"api": "green", "worker": "green", "redis": "green", "appdb": "green"}
+    clock = [0.0]
+    p, sent = make_poller(states, clock)
+    assert p.tick() is None and sent == []                      # all green: nothing
+    states["redis"] = "red"
+    body = p.tick()
+    assert body["red_services"] == ["redis"] and "redis red" in body["title"]
+    clock[0] = 30
+    assert p.tick() is None                                     # still red, not due yet
+    states["worker"] = "red"
+    assert p.tick()["red_services"] == ["redis", "worker"]      # new service went red: alert now
+    clock[0] = 200
+    assert p.tick() is not None                                 # still red after REALERT_S
+    states.update(redis="green", worker="green")
+    assert p.tick() is None
+    assert len(sent) == 3

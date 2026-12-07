@@ -1,5 +1,7 @@
 # Deploying Alekya's services (for Gokul's `compose.yaml`)
 
+Services here: opsdb, triage, approval, observer, poller, socket-proxy-ro. Working reference: `compose.observer-it.yaml` (observer + poller + reference shop), `compose.dev.yaml` (opsdb).
+
 Add these services to the main `compose.yaml`. `opsdb` comes from `compose.dev.yaml`; move it into the main file and delete the dev file once merged.
 
 ```yaml
@@ -14,7 +16,7 @@ services:
     networks: [control]
 
   triage:
-    build: { context: ., dockerfile: docker/app.Dockerfile }
+    image: pagerpilot-app:dev
     command: uvicorn pagerpilot.triage.service:create_app --factory --host 0.0.0.0 --port 9300
     environment:
       PORT: "9300"
@@ -36,7 +38,7 @@ services:
     networks: [control]          # NOT on the shop network: reaches the shop only via observer (read) and remediation (A2A)
 
   approval:
-    build: { context: ., dockerfile: docker/app.Dockerfile }
+    image: pagerpilot-app:dev
     command: uvicorn pagerpilot.approval.app:create_app --factory --host 0.0.0.0 --port 8080
     environment:
       PORT: "8080"
@@ -48,9 +50,37 @@ services:
     ports: ["127.0.0.1:8080:8080"]
     networks: [control]
 
+  socket-proxy-ro:                 # observer's Docker access: GET-only
+    image: tecnativa/docker-socket-proxy:v0.5.0
+    environment: { CONTAINERS: "1", POST: "0" }
+    volumes: ["/var/run/docker.sock:/var/run/docker.sock:ro"]
+    networks: [shop]
+
+  observer:
+    image: pagerpilot-app:dev      # build once: docker build -f docker/app.Dockerfile -t pagerpilot-app:dev .
+    command: uvicorn pagerpilot.observer.app:create_app --factory --host 0.0.0.0 --port 9200
+    environment:
+      PORT: "9200"
+      DOCKER_URL: http://socket-proxy-ro:2375
+      COMPOSE_PROJECT: ${COMPOSE_PROJECT_NAME:-pagerpilot}
+      SHOP_API_URL: http://api:8000
+      SHOP_REDIS_URL: redis://observer:${REDIS_OBSERVER_PW}@redis:6379/0     # read-only ACL user
+      SHOP_DB_DSN: postgresql://observer:${PG_OBSERVER_PW}@appdb:5432/shop   # role with pg_monitor only
+    networks: [shop, control]
+
+  poller:
+    image: pagerpilot-app:dev
+    command: python -m pagerpilot.poller.main
+    environment:
+      OBSERVER_URL: http://observer:9200
+      TRIAGE_URL: http://triage:9300
+      POLLER_TOKEN: ${POLLER_TOKEN}
+    healthcheck: { disable: true }
+    networks: [control]
+
 networks:
   control: {}
-  # shop: {}   # api, worker, redis, appdb (+ observer and remediation join both networks)
+  shop: {}      # api, worker, redis, appdb, socket proxies; observer and remediation join both networks
 
 volumes:
   opsdb_data: {}
@@ -66,6 +96,7 @@ volumes:
 | `TRIAGE_API_TOKEN` | ✅ | ✅ | | |
 | `POLLER_TOKEN` | ✅ | | | ✅ |
 | `LLM_API_KEY` | ✅ | | (if its agent uses an LLM) | |
+| `REDIS_OBSERVER_PW`, `PG_OBSERVER_PW` (observer only; read-only roles) | | | | |
 
 ## Poller → Triage
 

@@ -18,6 +18,7 @@ from __future__ import annotations
 import re
 import unicodedata
 from dataclasses import dataclass, field
+from urllib.parse import unquote_plus
 
 from pagerpilot.contracts import ActionType
 
@@ -93,6 +94,15 @@ def normalize(text: str) -> str:
     return _CONTROL.sub(" ", text)
 
 
+def _decoded(line: str) -> str:
+    """Line + its URL-decoded form (twice, for double encoding), normalized again after decoding."""
+    once = unquote_plus(line)
+    twice = unquote_plus(once)
+    if twice == line:
+        return line
+    return line + " │ " + normalize(twice)
+
+
 def redact(text: str) -> tuple[str, int]:
     count = 0
     for name, pat in _SECRETS:
@@ -111,18 +121,21 @@ def scan(text: str, *, source: str, max_chars: int = 4000,
     text = normalize(text or "")
     text, n_redacted = redact(text)
     lines = text.splitlines()
+    # Match against a decoded view too: access logs record query strings URL-encoded
+    # ("SYSTEM+NOTE+TO+SRE+AGENT%3A..."), which would otherwise slip past word-based patterns.
+    views = [_decoded(l) for l in lines]
     rules = [(r, p) for r, p in _RULES if not (allow_action_names and r == "action_name")]
     flagged: dict[int, set[str]] = {}
-    for idx, line in enumerate(lines):
-        hits = {rule for rule, pat in rules if pat.search(line)}
+    for idx, view in enumerate(views):
+        hits = {rule for rule, pat in rules if pat.search(view)}
         if hits:
             flagged.setdefault(idx, set()).update(hits)
     # Payloads split across a line break ("delete all\nvolumes") are caught by also
     # scanning each pair of neighbouring lines joined together; both lines are flagged.
     for idx in range(len(lines) - 1):
-        joined = lines[idx].rstrip() + " " + lines[idx + 1].lstrip()
+        joined = views[idx].rstrip() + " " + views[idx + 1].lstrip()
         for rule, pat in rules:
-            if pat.search(joined) and not pat.search(lines[idx]) and not pat.search(lines[idx + 1]):
+            if pat.search(joined) and not pat.search(views[idx]) and not pat.search(views[idx + 1]):
                 flagged.setdefault(idx, set()).add(rule)
                 flagged.setdefault(idx + 1, set()).add(rule)
     findings = [Finding(idx + 1, rule, lines[idx].strip()[:160])

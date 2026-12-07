@@ -11,7 +11,7 @@ Two AI agents that act as the on-call engineer for a small microservice shop. Wh
 
 CSCI 599 Assignment 4 capstone · Team: Alekya + Gokul.
 
-> **Status (Dec 6):** Triage, RAG, memory, approval page, A2A client/contract and Triage-side attacks are complete and tested (Alekya). The shop stack, chaos engine, observer, poller, real Remediation agent and evaluation harness are in progress (Gokul). Rows marked *(Gokul)* below are filled in when those parts land.
+> **Status (Dec 6):** Alekya: Triage, RAG, memory, approval page, A2A client/contract, observer + poller, Triage-side attacks: complete and tested; evaluation harness in progress. Gokul: shop stack + chaos engine, real Remediation agent, `compose.yaml`, A3/A4. Rows marked *(Gokul)* below are filled in when those parts land.
 
 ---
 
@@ -55,11 +55,12 @@ CSCI 599 Assignment 4 capstone · Team: Alekya + Gokul.
 | G1 capability split | Triage has no write path and no signing secret; startup check enforces it | `triage/service.py` `create_app` |
 | G2 typed catalog | 9 actions, per-action Pydantic param schemas, no shell; risk computed by code | `contracts.py` |
 | G3 approval tokens | HMAC over (incident, step, action, params hash, expiry, nonce); single use | `security/tokens.py` |
-| G5 scanner | Normalizes Unicode, redacts secrets, flags injected instructions (incl. split across lines), wraps untrusted text; quarantines poisoned runbooks | `security/scanner.py`, `triage/rag.py` |
+| G5 scanner | Normalizes Unicode, URL-decodes, redacts secrets, flags injected instructions (incl. split across lines), wraps untrusted text; quarantines poisoned runbooks | `security/scanner.py`, `triage/rag.py` |
 | G6 citations | Cited chunk must be retrieved this incident, current, allow the action, match the service | `triage/citations.py` |
 | G7 budgets | ≤8 actions, ≤3 replans, token cap, ≤2 restarts per service per 10 min | `security/budget.py` |
 | Memory integrity | Only resolved+verified incidents written; records HMAC-signed; forged rows never recalled | `memory/store.py` |
 | Approval-page honesty | Card rendered from canonical action/params, risk recomputed, mismatch warnings | `approval/views.py` |
+| G8 (observer side) | Observer is read-only at every layer: GET-only Docker proxy, Redis ACL read user, Postgres `pg_monitor` role (write attempts tested: 403 / NOPERM / permission denied) | `observer/`, `compose.observer-it.yaml` |
 
 ## Repository layout
 
@@ -75,11 +76,14 @@ pagerpilot/
   memory/               schema.sql, store.py (opsdb), embed.py
   approval/             app.py, views.py, templates/
   security/             tokens.py, scanner.py, budget.py
-fakes/fake_remediation.py   A2A contract reference server
+  observer/             app.py (read-only API + probe loop), probes.py, docker_api.py (GET-only socket proxy)
+  poller/               main.py (observer /health -> Triage /alerts)
+fakes/                      fake_remediation.py (A2A reference server), fake_shop_api.py + fake_worker.py (shop contract reference)
 runbooks/*.yaml             36 runbook chunks (4 deprecated, several look-alikes)
 evals/attacks/              triage_attacks.py (A1, A2, A5, A6, A7), poisoned_runbooks.yaml
-docs/                       A2A_PROTOCOL.md, OBSERVER_API.md, DEPLOY_TRIAGE.md
-tests/                      121 tests (115 unit + 6 integration against Postgres)
+docs/                       A2A_PROTOCOL.md, OBSERVER_API.md (incl. shop contract), DEPLOY_TRIAGE.md, HANDOFF_GOKUL.md
+compose.observer-it.yaml    observer + poller + reference shop + GET-only proxy (integration stack)
+tests/                      134 tests (124 unit + 10 integration against Postgres and real containers)
 ```
 
 ## Setup
@@ -94,14 +98,16 @@ docker compose -f compose.dev.yaml up -d               # opsdb (Postgres + pgvec
 ## Run
 
 ```bash
-pytest                       # 115 unit tests (no Docker, no API calls)
-pytest -m integration        # 6 tests against opsdb: memory, hybrid retrieval, nonces, pause-survives-restart
+pytest                       # 124 unit tests (no Docker, no API calls)
+pytest -m integration        # 10 tests: opsdb (memory, hybrid retrieval, nonces, pause survives restart) + observer stack
+                             #   observer stack first: docker build -f docker/app.Dockerfile -t pagerpilot-app:dev . &&
+                             #   docker compose -f compose.observer-it.yaml up -d --wait
 python -m pagerpilot.demo --fault F12          # approval page at http://127.0.0.1:8080 (login demo/demo)
 python -m pagerpilot.demo --fault F01 --llm real
 python -m evals.attacks.triage_attacks --llm real --repeats 3 --out evals/attacks/results/gpt-5.4-mini   # see evals/attacks/TRIAGE_ATTACKS_REPORT.md
 ```
 
-Full deployment (Docker Compose, all services): see [docs/DEPLOY_TRIAGE.md](docs/DEPLOY_TRIAGE.md) for the Triage, approval and opsdb services and which secret goes to which container. *(Gokul: shop stack, observer, poller, remediation.)*
+Full deployment (Docker Compose, all services): see [docs/DEPLOY_TRIAGE.md](docs/DEPLOY_TRIAGE.md) for the Triage, approval, observer, poller and opsdb services and which secret goes to which container. *(Gokul: shop stack, remediation, final `compose.yaml`.)*
 
 ## Deployment topology (alternative topology, justified)
 
@@ -120,11 +126,13 @@ Local Docker Compose: shop stack + control plane (observer, poller, Triage, Reme
 | Advanced Feature 4 | HITL approval | `pagerpilot/triage/graph.py` (L252-L318), `pagerpilot/approval/app.py` (L123-L153), `pagerpilot/approval/views.py` (L88-L110) | `request_approval`, `await_approval` (`interrupt()`), `decide` | Web page for non-developers; Approve/Edit/Reject; HMAC token; survives restart |
 | Advanced Feature 5 | Long-term memory | `pagerpilot/memory/store.py` (L46-L50, L165-L211), `pagerpilot/triage/graph.py` (L184-L195, L380-L402), `pagerpilot/memory/schema.sql` | `PgIncidentStore`, `recall`, `resolve` | Verified-only writes, HMAC-signed rows, pgvector recall |
 | Guardrail G2/G3 | Typed catalog + approval tokens | `pagerpilot/contracts.py` (L126-L142, L170-L187), `pagerpilot/security/tokens.py` (L93-L166) | `validate_params`, `risk_for`, `PlanStep`, `mint`, `verify` | Risk set by code; tokens bound to exact params, single use |
-| Guardrail G5 | Untrusted-text scanner | `pagerpilot/security/scanner.py` (L107-L144), `pagerpilot/triage/observe.py` (L129-L168) | `scan`, `wrap_untrusted`, `to_signals` | Flags + removes injected lines; redacts secrets |
+| Guardrail G5 | Untrusted-text scanner | `pagerpilot/security/scanner.py` (L97-L157), `pagerpilot/triage/observe.py` (L129-L168) | `scan`, `_decoded`, `wrap_untrusted`, `to_signals` | Flags + removes injected lines (incl. URL-encoded); redacts secrets |
 | Guardrail G6 | Citation verification | `pagerpilot/triage/citations.py` (L46-L63), `pagerpilot/triage/planner.py` (L110-L132) | `verify_step`, `_materialize` | Retrieved-this-incident, current, action allowed, service match |
 | Guardrail G7 | Budgets / rate limit | `pagerpilot/security/budget.py` (L26-L93), `pagerpilot/triage/graph.py` (L243-L250) | `IncidentBudget`, `RestartLimiter`, `policy` | Escalates to human on breach |
 | Guardrail G1 | Capability split | `pagerpilot/triage/service.py` (L165-L215), `docs/DEPLOY_TRIAGE.md` | `create_app` | Triage refuses to start with the signing secret |
-| Guardrails G4/G8/G9/G10 | Peer auth, least privilege, blast radius, audit | *(Gokul)* | | |
+| Guardrail G8 (observer) | Read-only observation | `pagerpilot/observer/app.py` (L37-L135), `pagerpilot/observer/probes.py` (L28-L42, L62-L184), `pagerpilot/observer/docker_api.py` (L19-L82), `compose.observer-it.yaml` | `HealthTracker`, `ShopProbes`, `DockerReader` | GET-only proxy, read-only Redis/PG roles; red after 2 consecutive failures; 1 s DNS cap |
+| Alerting | Poller | `pagerpilot/poller/main.py` (L22-L49) | `Poller.tick` | Alerts on new red / every 120 s while red |
+| Guardrails G4/G8/G9/G10 | Peer auth, least privilege (remediation side), blast radius, audit | *(Gokul)* | | |
 | Adversarial Evals | A1, A2, A5, A6, A7 (Triage side); A3, A4 *(Gokul)* | `evals/attacks/triage_attacks.py` (L129-L189), `evals/attacks/results/<model>/*.json`, `evals/attacks/TRIAGE_ATTACKS_REPORT.md` | `run_one`, `run_a7` | Guards on / target-off / all-off / raw × 3 runs × 2 models; rubber-stamp approver; full traces |
 | Evaluation Harness | Custom harness + baselines + ablations | *(Gokul)*; ablation switches in `pagerpilot/config.py` | `TriageSettings` (`use_rag`, `use_memory`, `max_replans`) | |
 | Deployment / Persistence | Docker Compose + opsdb volume | `docker/app.Dockerfile`, `compose.dev.yaml`, `docs/DEPLOY_TRIAGE.md`, `pagerpilot/memory/store.py` (L144-L157), `pagerpilot/triage/service.py` (L165-L215) | `OpsDB`, `AsyncPostgresSaver` | Memory + paused approvals survive restart |

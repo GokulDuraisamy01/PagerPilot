@@ -1,0 +1,65 @@
+# Integration stack for the observer + poller (Alekya). Uses the reference fake shop (fakes/fake_shop_api.py,
+# fakes/fake_worker.py); Gokul's real shop replaces api/worker with the same contract.
+#   docker build -f docker/app.Dockerfile -t pagerpilot-app:dev .
+#   docker compose -f compose.observer-it.yaml up -d --wait
+#   pytest -m integration tests/test_observer_integration.py
+name: pp-obsit
+x-app: &app
+  image: pagerpilot-app:dev
+
+services:
+  redis:
+    image: redis:7.4-alpine
+    # observer gets a read-only ACL user (ping/info/llen/get only)
+    command: ["redis-server", "--user", "default", "on", "nopass", "~*", "&*", "+@all",
+              "--user", "observer", "on", ">obspw", "~*", "-@all", "+ping", "+info", "+llen", "+get"]
+    networks: [shop]
+
+  appdb:
+    image: postgres:17-alpine
+    environment: { POSTGRES_USER: postgres, POSTGRES_PASSWORD: pgpw, POSTGRES_DB: shop }
+    volumes: ["./docker/observer-it/appdb-init.sql:/docker-entrypoint-initdb.d/01_roles.sql:ro"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U postgres -d shop"], interval: 2s, retries: 30 }
+    networks: [shop]
+
+  api:
+    <<: *app
+    command: uvicorn fakes.fake_shop_api:app --host 0.0.0.0 --port 8000
+    environment: { REDIS_URL: "redis://redis:6379/0", DB_DSN: "postgresql://shop:shoppw@appdb:5432/shop", PORT: "8000" }
+    healthcheck: { disable: true }
+    ports: ["127.0.0.1:8001:8000"]
+    depends_on: { appdb: { condition: service_healthy } }
+    networks: [shop]
+
+  worker:
+    <<: *app
+    command: python -m fakes.fake_worker
+    environment: { REDIS_URL: "redis://redis:6379/0" }
+    healthcheck: { disable: true }
+    networks: [shop]
+
+  socket-proxy-ro:
+    image: tecnativa/docker-socket-proxy:v0.5.0
+    environment: { CONTAINERS: "1", POST: "0" }     # GET-only: list/inspect/logs, nothing else (G8)
+    volumes: ["/var/run/docker.sock:/var/run/docker.sock:ro"]
+    networks: [shop]
+
+  observer:
+    <<: *app
+    command: uvicorn pagerpilot.observer.app:create_app --factory --host 0.0.0.0 --port 9200
+    environment:
+      PORT: "9200"
+      DOCKER_URL: http://socket-proxy-ro:2375
+      COMPOSE_PROJECT: pp-obsit
+      SHOP_API_URL: http://api:8000
+      SHOP_REDIS_URL: redis://observer:obspw@redis:6379/0
+      SHOP_DB_DSN: postgresql://observer:obspw@appdb:5432/shop
+      POLL_S: "1"
+      HEARTBEAT_MAX_AGE_S: "8"
+    ports: ["127.0.0.1:9201:9200"]
+    depends_on: [socket-proxy-ro, api, worker, redis]
+    networks: [shop, control]
+
+networks:
+  shop: {}
+  control: {}
