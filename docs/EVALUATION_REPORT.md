@@ -194,7 +194,7 @@ Observed in the runs above. Frequencies are per incident unless stated otherwise
 | Live, most expensive recovered (F06) | 9,844 | 3 | $0.010 |
 | Live, escalated after 3 replans (first-run F06) | 45,336 | – | $0.050 |
 | Offline `full` (n = 108) | 3,280 (2,894 / 386) | 2.2 | $0.0039 |
-| **Hard cap** (G7 token budget, 60,000 tokens, then escalate) | ≤ 60,000 | – | ≈ **$0.06** (at the observed ~92% input share) |
+| **Budget cap** (G7: checked before every step; over 60,000 tokens → escalate) | 60,000 + at most one more planning round (~10k) | – | ≈ **$0.06–0.07** (at the observed ~92% input share) |
 
 Notes:
 - Live incidents use more tokens than offline ones: real logs are longer, and the planner sees 120 s of them.
