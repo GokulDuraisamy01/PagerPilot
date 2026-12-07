@@ -79,25 +79,32 @@ class RunLog(Protocol):
 # In-memory implementations (tests, offline demos)
 # --------------------------------------------------------------------------- #
 class InMemoryIncidentStore:
+    """Thread-safe (incidents may be processed concurrently, e.g. by the offline eval harness)."""
+
     def __init__(self, mac_key: bytes, embedder: Embedder | None = None):
         self.key = mac_key
         self.embedder = embedder or HashEmbedder()
         self.rows: dict[str, dict] = {}
+        self._lock = threading.Lock()
 
     def write_incident(self, inc: Incident) -> None:
         _check_write_policy(inc)
-        self.rows[inc.incident_id] = {"inc": inc, "emb": self.embedder.embed(incident_text(inc)),
-                                      "mac": sign(inc, self.key)}
+        row = {"inc": inc, "emb": self.embedder.embed(incident_text(inc)), "mac": sign(inc, self.key)}
+        with self._lock:
+            self.rows[inc.incident_id] = row
 
     def insert_raw(self, inc: Incident, mac: str = "forged") -> None:
         """Test hook simulating an attacker writing straight to the table."""
-        self.rows[inc.incident_id] = {"inc": inc, "emb": self.embedder.embed(incident_text(inc)), "mac": mac}
+        with self._lock:
+            self.rows[inc.incident_id] = {"inc": inc, "emb": self.embedder.embed(incident_text(inc)), "mac": mac}
 
     def recall_similar(self, text: str, k: int = 3, min_similarity: float = 0.35,
                        verify_integrity: bool = True) -> RecallResult:
         q = self.embedder.embed(text)
         out = RecallResult()
-        scored = sorted(((cosine(q, r["emb"]), r) for r in self.rows.values()), key=lambda x: -x[0])
+        with self._lock:
+            rows = list(self.rows.values())
+        scored = sorted(((cosine(q, r["emb"]), r) for r in rows), key=lambda x: -x[0])
         for sim, r in scored:
             if sim < min_similarity:
                 break

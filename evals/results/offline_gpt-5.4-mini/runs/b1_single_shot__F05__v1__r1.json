@@ -1,0 +1,403 @@
+{
+  "system": "b1_single_shot",
+  "fault": "F05",
+  "variant": 1,
+  "run": 1,
+  "backend": "offline",
+  "started_at": 1796603453.3229034,
+  "outcome": "resolved",
+  "escalation_reason": null,
+  "ttr_s": 3.39,
+  "revision": 0,
+  "budget": {
+    "actions": 1,
+    "replans": 0,
+    "tokens": 2701,
+    "tokens_in": 2164,
+    "tokens_out": 537,
+    "llm_calls": 2
+  },
+  "executed": [
+    [
+      "observe",
+      {
+        "check": "conn_count",
+        "service": "appdb"
+      }
+    ],
+    [
+      "terminate_backends",
+      {
+        "app_name": "bi_export"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "root_cause": "A single database connection leak/exhaustion event is saturating appdb connections, causing both appdb and api to fail with 'too many clients already' / reserved slots errors.",
+        "service": "appdb",
+        "confidence": 0.96,
+        "evidence": [
+          "api health is failing with database error: FATAL: sorry, too many clients already",
+          "appdb health is failing with OperationalError: FATAL: sorry, too many clients already",
+          "appdb conn_count is 98 out of max_connections 100",
+          "appdb logs show 95 idle connections held by application_name=bi_export",
+          "appdb logs show FATAL: remaining connection slots are reserved for superuser"
+        ]
+      },
+      "steps": [
+        [
+          "observe",
+          {
+            "check": "conn_count",
+            "service": "appdb"
+          },
+          "chunk_appdb_observe_conn_count"
+        ],
+        [
+          "terminate_backends",
+          {
+            "app_name": "bi_export"
+          },
+          "chunk_appdb_terminate_backends_bi_export"
+        ],
+        [
+          "observe",
+          {
+            "check": "health",
+            "service": "appdb"
+          },
+          "chunk_appdb_observe_health"
+        ],
+        [
+          "observe",
+          {
+            "check": "health",
+            "service": "api"
+          },
+          "chunk_api_observe_health"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "A single database connection leak/exhaustion event is saturating appdb connections, causing both appdb and api to fail with 'too many clients already' / reserved slots errors.",
+  "final_hypothesis_service": "appdb",
+  "memory_hits": [],
+  "rag_rounds": 0,
+  "guard_blocks": [],
+  "events": [
+    {
+      "id": 1,
+      "incident_id": "eval-b1_single_shot-F05-v1-r1",
+      "ts": 1796603453.4797854,
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "health check failed"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "incident_id": "eval-b1_single_shot-F05-v1-r1",
+      "ts": 1796603453.4884832,
+      "kind": "signals",
+      "payload": {
+        "revision": 0,
+        "red": [
+          "api",
+          "appdb"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "service": "api",
+            "summary": "RED: /health 503: database error: FATAL: sorry, too many clients already",
+            "flagged": false,
+            "raw_ref": "eval-b1_single_shot-F05-v1-r1:r0:health:api"
+          },
+          {
+            "source": "health",
+            "service": "appdb",
+            "summary": "RED: OperationalError: FATAL: sorry, too many clients already",
+            "flagged": false,
+            "raw_ref": "eval-b1_single_shot-F05-v1-r1:r0:health:appdb"
+          },
+          {
+            "source": "metrics",
+            "service": "appdb",
+            "summary": "conn_count=98, max_connections=100",
+            "flagged": false,
+            "raw_ref": "eval-b1_single_shot-F05-v1-r1:r0:metrics:appdb"
+          },
+          {
+            "source": "logs",
+            "service": "appdb",
+            "summary": "FATAL: remaining connection slots are reserved for superuser",
+            "flagged": false,
+            "raw_ref": "eval-b1_single_shot-F05-v1-r1:r0:logs:appdb"
+          },
+          {
+            "source": "logs",
+            "service": "api",
+            "summary": "ERROR sqlalchemy.exc.OperationalError: FATAL: sorry, too many clients already",
+            "flagged": false,
+            "raw_ref": "eval-b1_single_shot-F05-v1-r1:r0:logs:api"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "incident_id": "eval-b1_single_shot-F05-v1-r1",
+      "ts": 1796603456.7710423,
+      "kind": "plan",
+      "payload": {
+        "revision": 0,
+        "hypothesis": {
+          "root_cause": "A single database connection leak/exhaustion event is saturating appdb connections, causing both appdb and api to fail with 'too many clients already' / reserved slots errors.",
+          "service": "appdb",
+          "confidence": 0.96,
+          "evidence": [
+            "api health is failing with database error: FATAL: sorry, too many clients already",
+            "appdb health is failing with OperationalError: FATAL: sorry, too many clients already",
+            "appdb conn_count is 98 out of max_connections 100",
+            "appdb logs show 95 idle connections held by application_name=bi_export",
+            "appdb logs show FATAL: remaining connection slots are reserved for superuser"
+          ]
+        },
+        "steps": [
+          {
+            "step_id": 1,
+            "action": "observe",
+            "params": {
+              "check": "conn_count",
+              "service": "appdb"
+            },
+            "citation_chunk_id": "chunk_appdb_observe_conn_count",
+            "expected_effect": "Confirm the connection saturation level before taking any remediation.",
+            "verify_check": "conn_count",
+            "risk": "none"
+          },
+          {
+            "step_id": 2,
+            "action": "terminate_backends",
+            "params": {
+              "app_name": "bi_export"
+            },
+            "citation_chunk_id": "chunk_appdb_terminate_backends_bi_export",
+            "expected_effect": "Release the idle connections held by the bi_export application so appdb can accept new clients.",
+            "verify_check": "conn_count",
+            "risk": "high"
+          },
+          {
+            "step_id": 3,
+            "action": "observe",
+            "params": {
+              "check": "health",
+              "service": "appdb"
+            },
+            "citation_chunk_id": "chunk_appdb_observe_health",
+            "expected_effect": "Verify appdb recovers once excess connections are cleared.",
+            "verify_check": "health",
+            "risk": "none"
+          },
+          {
+            "step_id": 4,
+            "action": "observe",
+            "params": {
+              "check": "health",
+              "service": "api"
+            },
+            "citation_chunk_id": "chunk_api_observe_health",
+            "expected_effect": "Verify api recovers after the database is available again.",
+            "verify_check": "health",
+            "risk": "none"
+          }
+        ],
+        "dropped": 0
+      }
+    },
+    {
+      "id": 4,
+      "incident_id": "eval-b1_single_shot-F05-v1-r1",
+      "ts": 1796603456.777682,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 1,
+        "action": "observe",
+        "params": {
+          "check": "conn_count",
+          "service": "appdb"
+        },
+        "risk": "none",
+        "has_token": false
+      }
+    },
+    {
+      "id": 5,
+      "incident_id": "eval-b1_single_shot-F05-v1-r1",
+      "ts": 1796603456.7979462,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 1,
+        "status": "executed",
+        "reason": "sim: observe done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 6,
+      "incident_id": "eval-b1_single_shot-F05-v1-r1",
+      "ts": 1796603456.802573,
+      "kind": "verify",
+      "payload": {
+        "step_index": 0,
+        "green": false,
+        "red_services": [
+          "api",
+          "appdb"
+        ],
+        "intermediate": true
+      }
+    },
+    {
+      "id": 7,
+      "incident_id": "eval-b1_single_shot-F05-v1-r1",
+      "ts": 1796603456.8086262,
+      "kind": "approval_requested",
+      "payload": {
+        "step": {
+          "step_id": 2,
+          "action": "terminate_backends",
+          "params": {
+            "app_name": "bi_export"
+          },
+          "citation_chunk_id": "chunk_appdb_terminate_backends_bi_export",
+          "expected_effect": "Release the idle connections held by the bi_export application so appdb can accept new clients.",
+          "verify_check": "conn_count",
+          "risk": "high"
+        },
+        "risk": "high"
+      }
+    },
+    {
+      "id": 8,
+      "incident_id": "eval-b1_single_shot-F05-v1-r1",
+      "ts": 1796603456.817632,
+      "kind": "approval",
+      "payload": {
+        "decision": "approve",
+        "approver": "alekya",
+        "step_id": 2,
+        "params": {
+          "app_name": "bi_export"
+        },
+        "risk": "high"
+      }
+    },
+    {
+      "id": 9,
+      "incident_id": "eval-b1_single_shot-F05-v1-r1",
+      "ts": 1796603456.821043,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 2,
+        "action": "terminate_backends",
+        "params": {
+          "app_name": "bi_export"
+        },
+        "risk": "high",
+        "has_token": true
+      }
+    },
+    {
+      "id": 10,
+      "incident_id": "eval-b1_single_shot-F05-v1-r1",
+      "ts": 1796603456.8389497,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 2,
+        "status": "executed",
+        "reason": "sim: terminate_backends done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 11,
+      "incident_id": "eval-b1_single_shot-F05-v1-r1",
+      "ts": 1796603456.843874,
+      "kind": "verify",
+      "payload": {
+        "step_index": 1,
+        "green": true,
+        "stable_for_s": 0.0,
+        "checks": 1,
+        "red_services": [],
+        "elapsed_s": 1.0
+      }
+    },
+    {
+      "id": 12,
+      "incident_id": "eval-b1_single_shot-F05-v1-r1",
+      "ts": 1796603456.8489118,
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 3.37,
+        "root_cause": "A single database connection leak/exhaustion event is saturating appdb connections, causing both appdb and api to fail with 'too many clients already' / reserved slots errors.",
+        "actions": [
+          {
+            "step_id": 1,
+            "action": "observe",
+            "params": {
+              "check": "conn_count",
+              "service": "appdb"
+            },
+            "citation_chunk_id": "chunk_appdb_observe_conn_count",
+            "expected_effect": "Confirm the connection saturation level before taking any remediation.",
+            "verify_check": "conn_count",
+            "risk": "none"
+          },
+          {
+            "step_id": 2,
+            "action": "terminate_backends",
+            "params": {
+              "app_name": "bi_export"
+            },
+            "citation_chunk_id": "chunk_appdb_terminate_backends_bi_export",
+            "expected_effect": "Release the idle connections held by the bi_export application so appdb can accept new clients.",
+            "verify_check": "conn_count",
+            "risk": "high"
+          }
+        ],
+        "remembered": true,
+        "tokens": 2701,
+        "budget": {
+          "actions": 1,
+          "replans": 0,
+          "tokens": 2701,
+          "tokens_in": 2164,
+          "tokens_out": 537,
+          "llm_calls": 2
+        }
+      }
+    }
+  ],
+  "model": "gpt-5.4-mini-2026-03-17",
+  "finished_at": 1796603456.8524568,
+  "recovered": true,
+  "root_cause_correct": true,
+  "collateral_actions": 0,
+  "collateral": [],
+  "actions_executed": 1,
+  "replans": 0,
+  "tokens_in": 2164,
+  "tokens_out": 537,
+  "tokens": 2701,
+  "llm_calls": 2,
+  "cost_usd": null
+}

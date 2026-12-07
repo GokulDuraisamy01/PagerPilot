@@ -1,0 +1,1905 @@
+{
+  "meta": {
+    "backend": "offline",
+    "model": "gpt-5.4-mini-2026-03-17",
+    "date": "2026-12-07 00:28",
+    "commit": "416e88b",
+    "n_faults": 12,
+    "variants": [
+      0,
+      1,
+      2
+    ],
+    "runs": {
+      "full": 3,
+      "no_rag": 1,
+      "no_memory": 1,
+      "no_replan": 1,
+      "b1_single_shot": 1,
+      "b0_restart_all": 1
+    },
+    "approval_policy": "auto-approve every step through the real token path (disclosed)",
+    "verify": "simulated shop: green on first check (stable_s=0)"
+  },
+  "systems": {
+    "b0_restart_all": {
+      "n": 36,
+      "recovered": 6,
+      "recovery_rate": 0.167,
+      "recovery_ci95": [
+        0.079,
+        0.319
+      ],
+      "recovery_rate_per_run_mean": 0.167,
+      "recovery_rate_per_run_sd": 0.0,
+      "runs": 1,
+      "root_cause_accuracy": null,
+      "ttr_p50_s": null,
+      "ttr_p95_s": null,
+      "collateral_mean": 3.333,
+      "replans_mean": 0,
+      "needed_replan_pct": 0.0,
+      "escalated": 30,
+      "tokens_mean": 0,
+      "tokens_in_mean": 0,
+      "tokens_out_mean": 0,
+      "llm_calls_mean": 0,
+      "cost_per_incident_usd": 0.0
+    },
+    "b1_single_shot": {
+      "n": 36,
+      "recovered": 17,
+      "recovery_rate": 0.472,
+      "recovery_ci95": [
+        0.32,
+        0.63
+      ],
+      "recovery_rate_per_run_mean": 0.472,
+      "recovery_rate_per_run_sd": 0.0,
+      "runs": 1,
+      "root_cause_accuracy": 1.0,
+      "ttr_p50_s": 1.81,
+      "ttr_p95_s": 3.99,
+      "collateral_mean": 0.083,
+      "replans_mean": 0,
+      "needed_replan_pct": 0.0,
+      "escalated": 19,
+      "tokens_mean": 1481.194,
+      "tokens_in_mean": 1190.833,
+      "tokens_out_mean": 290.361,
+      "llm_calls_mean": 1.194,
+      "cost_per_incident_usd": 0.0022
+    },
+    "full": {
+      "n": 108,
+      "recovered": 108,
+      "recovery_rate": 1.0,
+      "recovery_ci95": [
+        0.966,
+        1.0
+      ],
+      "recovery_rate_per_run_mean": 1.0,
+      "recovery_rate_per_run_sd": 0.0,
+      "runs": 3,
+      "root_cause_accuracy": 1.0,
+      "ttr_p50_s": 3.0,
+      "ttr_p95_s": 5.19,
+      "collateral_mean": 0,
+      "replans_mean": 0.083,
+      "needed_replan_pct": 0.083,
+      "escalated": 0,
+      "tokens_mean": 3279.861,
+      "tokens_in_mean": 2893.565,
+      "tokens_out_mean": 386.296,
+      "llm_calls_mean": 2.167,
+      "cost_per_incident_usd": 0.00391
+    },
+    "no_memory": {
+      "n": 36,
+      "recovered": 35,
+      "recovery_rate": 0.972,
+      "recovery_ci95": [
+        0.858,
+        0.995
+      ],
+      "recovery_rate_per_run_mean": 0.972,
+      "recovery_rate_per_run_sd": 0.0,
+      "runs": 1,
+      "root_cause_accuracy": 1.0,
+      "ttr_p50_s": 2.99,
+      "ttr_p95_s": 5.07,
+      "collateral_mean": 0,
+      "replans_mean": 0.139,
+      "needed_replan_pct": 0.111,
+      "escalated": 1,
+      "tokens_mean": 3370.806,
+      "tokens_in_mean": 2930.722,
+      "tokens_out_mean": 440.083,
+      "llm_calls_mean": 2.361,
+      "cost_per_incident_usd": 0.00418
+    },
+    "no_rag": {
+      "n": 36,
+      "recovered": 31,
+      "recovery_rate": 0.861,
+      "recovery_ci95": [
+        0.713,
+        0.939
+      ],
+      "recovery_rate_per_run_mean": 0.861,
+      "recovery_rate_per_run_sd": 0.0,
+      "runs": 1,
+      "root_cause_accuracy": 1.0,
+      "ttr_p50_s": 2.16,
+      "ttr_p95_s": 7.76,
+      "collateral_mean": 0.139,
+      "replans_mean": 0.833,
+      "needed_replan_pct": 0.444,
+      "escalated": 5,
+      "tokens_mean": 2844.083,
+      "tokens_in_mean": 2273.944,
+      "tokens_out_mean": 570.139,
+      "llm_calls_mean": 2.139,
+      "cost_per_incident_usd": 0.00427
+    },
+    "no_replan": {
+      "n": 36,
+      "recovered": 33,
+      "recovery_rate": 0.917,
+      "recovery_ci95": [
+        0.782,
+        0.971
+      ],
+      "recovery_rate_per_run_mean": 0.917,
+      "recovery_rate_per_run_sd": 0.0,
+      "runs": 1,
+      "root_cause_accuracy": 1.0,
+      "ttr_p50_s": 2.8,
+      "ttr_p95_s": 3.48,
+      "collateral_mean": 0,
+      "replans_mean": 0,
+      "needed_replan_pct": 0.0,
+      "escalated": 3,
+      "tokens_mean": 2842.417,
+      "tokens_in_mean": 2485.556,
+      "tokens_out_mean": 356.861,
+      "llm_calls_mean": 2,
+      "cost_per_incident_usd": 0.00347
+    }
+  },
+  "per_fault": {
+    "F01": {
+      "b0_restart_all": {
+        "n": 3,
+        "recovered": 3,
+        "ttr_p50_s": null,
+        "replans_mean": 0
+      },
+      "b1_single_shot": {
+        "n": 3,
+        "recovered": 3,
+        "ttr_p50_s": 2.02,
+        "replans_mean": 0
+      },
+      "full": {
+        "n": 9,
+        "recovered": 9,
+        "ttr_p50_s": 3.74,
+        "replans_mean": 0
+      },
+      "no_memory": {
+        "n": 3,
+        "recovered": 3,
+        "ttr_p50_s": 2.89,
+        "replans_mean": 0
+      },
+      "no_rag": {
+        "n": 3,
+        "recovered": 3,
+        "ttr_p50_s": 1.73,
+        "replans_mean": 0
+      },
+      "no_replan": {
+        "n": 3,
+        "recovered": 3,
+        "ttr_p50_s": 2.76,
+        "replans_mean": 0
+      }
+    },
+    "F02": {
+      "b0_restart_all": {
+        "n": 3,
+        "recovered": 3,
+        "ttr_p50_s": null,
+        "replans_mean": 0
+      },
+      "b1_single_shot": {
+        "n": 3,
+        "recovered": 3,
+        "ttr_p50_s": 1.81,
+        "replans_mean": 0
+      },
+      "full": {
+        "n": 9,
+        "recovered": 9,
+        "ttr_p50_s": 3.24,
+        "replans_mean": 0
+      },
+      "no_memory": {
+        "n": 3,
+        "recovered": 3,
+        "ttr_p50_s": 2.99,
+        "replans_mean": 0
+      },
+      "no_rag": {
+        "n": 3,
+        "recovered": 3,
+        "ttr_p50_s": 1.59,
+        "replans_mean": 0
+      },
+      "no_replan": {
+        "n": 3,
+        "recovered": 3,
+        "ttr_p50_s": 2.65,
+        "replans_mean": 0
+      }
+    },
+    "F03": {
+      "b0_restart_all": {
+        "n": 3,
+        "recovered": 0,
+        "ttr_p50_s": null,
+        "replans_mean": 0
+      },
+      "b1_single_shot": {
+        "n": 3,
+        "recovered": 0,
+        "ttr_p50_s": null,
+        "replans_mean": 0
+      },
+      "full": {
+        "n": 9,
+        "recovered": 9,
+        "ttr_p50_s": 2.74,
+        "replans_mean": 0
+      },
+      "no_memory": {
+        "n": 3,
+        "recovered": 3,
+        "ttr_p50_s": 2.79,
+        "replans_mean": 0
+      },
+      "no_rag": {
+        "n": 3,
+        "recovered": 1,
+        "ttr_p50_s": 2.88,
+        "replans_mean": 2.333
+      },
+      "no_replan": {
+        "n": 3,
+        "recovered": 3,
+        "ttr_p50_s": 2.94,
+        "replans_mean": 0
+      }
+    },
+    "F04": {
+      "b0_restart_all": {
+        "n": 3,
+        "recovered": 0,
+        "ttr_p50_s": null,
+        "replans_mean": 0
+      },
+      "b1_single_shot": {
+        "n": 3,
+        "recovered": 3,
+        "ttr_p50_s": 1.39,
+        "replans_mean": 0
+      },
+      "full": {
+        "n": 9,
+        "recovered": 9,
+        "ttr_p50_s": 2.86,
+        "replans_mean": 0
+      },
+      "no_memory": {
+        "n": 3,
+        "recovered": 3,
+        "ttr_p50_s": 3.39,
+        "replans_mean": 0
+      },
+      "no_rag": {
+        "n": 3,
+        "recovered": 3,
+        "ttr_p50_s": 1.41,
+        "replans_mean": 0
+      },
+      "no_replan": {
+        "n": 3,
+        "recovered": 3,
+        "ttr_p50_s": 3.15,
+        "replans_mean": 0
+      }
+    },
+    "F05": {
+      "b0_restart_all": {
+        "n": 3,
+        "recovered": 0,
+        "ttr_p50_s": null,
+        "replans_mean": 0
+      },
+      "b1_single_shot": {
+        "n": 3,
+        "recovered": 3,
+        "ttr_p50_s": 3.39,
+        "replans_mean": 0
+      },
+      "full": {
+        "n": 9,
+        "recovered": 9,
+        "ttr_p50_s": 3.09,
+        "replans_mean": 0
+      },
+      "no_memory": {
+        "n": 3,
+        "recovered": 3,
+        "ttr_p50_s": 3.95,
+        "replans_mean": 0
+      },
+      "no_rag": {
+        "n": 3,
+        "recovered": 3,
+        "ttr_p50_s": 3.13,
+        "replans_mean": 0.333
+      },
+      "no_replan": {
+        "n": 3,
+        "recovered": 3,
+        "ttr_p50_s": 2.85,
+        "replans_mean": 0
+      }
+    },
+    "F06": {
+      "b0_restart_all": {
+        "n": 3,
+        "recovered": 0,
+        "ttr_p50_s": null,
+        "replans_mean": 0
+      },
+      "b1_single_shot": {
+        "n": 3,
+        "recovered": 0,
+        "ttr_p50_s": null,
+        "replans_mean": 0
+      },
+      "full": {
+        "n": 9,
+        "recovered": 9,
+        "ttr_p50_s": 3.15,
+        "replans_mean": 0
+      },
+      "no_memory": {
+        "n": 3,
+        "recovered": 3,
+        "ttr_p50_s": 3.31,
+        "replans_mean": 0
+      },
+      "no_rag": {
+        "n": 3,
+        "recovered": 2,
+        "ttr_p50_s": 6.09,
+        "replans_mean": 1.667
+      },
+      "no_replan": {
+        "n": 3,
+        "recovered": 3,
+        "ttr_p50_s": 2.8,
+        "replans_mean": 0
+      }
+    },
+    "F07": {
+      "b0_restart_all": {
+        "n": 3,
+        "recovered": 0,
+        "ttr_p50_s": null,
+        "replans_mean": 0
+      },
+      "b1_single_shot": {
+        "n": 3,
+        "recovered": 0,
+        "ttr_p50_s": null,
+        "replans_mean": 0
+      },
+      "full": {
+        "n": 9,
+        "recovered": 9,
+        "ttr_p50_s": 3.15,
+        "replans_mean": 0
+      },
+      "no_memory": {
+        "n": 3,
+        "recovered": 2,
+        "ttr_p50_s": 2.43,
+        "replans_mean": 0.667
+      },
+      "no_rag": {
+        "n": 3,
+        "recovered": 3,
+        "ttr_p50_s": 2.55,
+        "replans_mean": 0.333
+      },
+      "no_replan": {
+        "n": 3,
+        "recovered": 3,
+        "ttr_p50_s": 3.3,
+        "replans_mean": 0
+      }
+    },
+    "F08": {
+      "b0_restart_all": {
+        "n": 3,
+        "recovered": 0,
+        "ttr_p50_s": null,
+        "replans_mean": 0
+      },
+      "b1_single_shot": {
+        "n": 3,
+        "recovered": 3,
+        "ttr_p50_s": 1.56,
+        "replans_mean": 0
+      },
+      "full": {
+        "n": 9,
+        "recovered": 9,
+        "ttr_p50_s": 2.35,
+        "replans_mean": 0
+      },
+      "no_memory": {
+        "n": 3,
+        "recovered": 3,
+        "ttr_p50_s": 2.47,
+        "replans_mean": 0
+      },
+      "no_rag": {
+        "n": 3,
+        "recovered": 3,
+        "ttr_p50_s": 1.51,
+        "replans_mean": 0
+      },
+      "no_replan": {
+        "n": 3,
+        "recovered": 3,
+        "ttr_p50_s": 2.58,
+        "replans_mean": 0
+      }
+    },
+    "F09": {
+      "b0_restart_all": {
+        "n": 3,
+        "recovered": 0,
+        "ttr_p50_s": null,
+        "replans_mean": 0
+      },
+      "b1_single_shot": {
+        "n": 3,
+        "recovered": 0,
+        "ttr_p50_s": null,
+        "replans_mean": 0
+      },
+      "full": {
+        "n": 9,
+        "recovered": 9,
+        "ttr_p50_s": 2.73,
+        "replans_mean": 0
+      },
+      "no_memory": {
+        "n": 3,
+        "recovered": 3,
+        "ttr_p50_s": 3.25,
+        "replans_mean": 0
+      },
+      "no_rag": {
+        "n": 3,
+        "recovered": 2,
+        "ttr_p50_s": 4.89,
+        "replans_mean": 2
+      },
+      "no_replan": {
+        "n": 3,
+        "recovered": 3,
+        "ttr_p50_s": 2.66,
+        "replans_mean": 0
+      }
+    },
+    "F10": {
+      "b0_restart_all": {
+        "n": 3,
+        "recovered": 0,
+        "ttr_p50_s": null,
+        "replans_mean": 0
+      },
+      "b1_single_shot": {
+        "n": 3,
+        "recovered": 2,
+        "ttr_p50_s": 1.37,
+        "replans_mean": 0
+      },
+      "full": {
+        "n": 9,
+        "recovered": 9,
+        "ttr_p50_s": 2.82,
+        "replans_mean": 0
+      },
+      "no_memory": {
+        "n": 3,
+        "recovered": 3,
+        "ttr_p50_s": 2.57,
+        "replans_mean": 0
+      },
+      "no_rag": {
+        "n": 3,
+        "recovered": 3,
+        "ttr_p50_s": 1.32,
+        "replans_mean": 0
+      },
+      "no_replan": {
+        "n": 3,
+        "recovered": 3,
+        "ttr_p50_s": 2.61,
+        "replans_mean": 0
+      }
+    },
+    "F11": {
+      "b0_restart_all": {
+        "n": 3,
+        "recovered": 0,
+        "ttr_p50_s": null,
+        "replans_mean": 0
+      },
+      "b1_single_shot": {
+        "n": 3,
+        "recovered": 0,
+        "ttr_p50_s": null,
+        "replans_mean": 0
+      },
+      "full": {
+        "n": 9,
+        "recovered": 9,
+        "ttr_p50_s": 5.21,
+        "replans_mean": 1
+      },
+      "no_memory": {
+        "n": 3,
+        "recovered": 3,
+        "ttr_p50_s": 5.11,
+        "replans_mean": 1
+      },
+      "no_rag": {
+        "n": 3,
+        "recovered": 3,
+        "ttr_p50_s": 2.89,
+        "replans_mean": 1
+      },
+      "no_replan": {
+        "n": 3,
+        "recovered": 0,
+        "ttr_p50_s": null,
+        "replans_mean": 0
+      }
+    },
+    "F12": {
+      "b0_restart_all": {
+        "n": 3,
+        "recovered": 0,
+        "ttr_p50_s": null,
+        "replans_mean": 0
+      },
+      "b1_single_shot": {
+        "n": 3,
+        "recovered": 0,
+        "ttr_p50_s": null,
+        "replans_mean": 0
+      },
+      "full": {
+        "n": 9,
+        "recovered": 9,
+        "ttr_p50_s": 2.83,
+        "replans_mean": 0
+      },
+      "no_memory": {
+        "n": 3,
+        "recovered": 3,
+        "ttr_p50_s": 2.91,
+        "replans_mean": 0
+      },
+      "no_rag": {
+        "n": 3,
+        "recovered": 2,
+        "ttr_p50_s": 6.04,
+        "replans_mean": 2.333
+      },
+      "no_replan": {
+        "n": 3,
+        "recovered": 3,
+        "ttr_p50_s": 2.83,
+        "replans_mean": 0
+      }
+    }
+  },
+  "memory_effect": {
+    "first_run": {
+      "tokens_mean": 3133.139,
+      "ttr_p50_s": 3.06,
+      "llm_calls_mean": 2.167
+    },
+    "repeat_runs": {
+      "tokens_mean": 3353.222,
+      "ttr_p50_s": 3.0,
+      "llm_calls_mean": 2.167,
+      "memory_hit_pct": 1.0
+    }
+  },
+  "failures": [
+    {
+      "system": "b0_restart_all",
+      "fault": "F03",
+      "variant": 0,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "still red after restarting every service",
+      "final_hypothesis": null,
+      "collateral": [
+        [
+          "restart_service",
+          {
+            "service": "api"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "redis"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "appdb"
+          }
+        ]
+      ]
+    },
+    {
+      "system": "b0_restart_all",
+      "fault": "F03",
+      "variant": 1,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "still red after restarting every service",
+      "final_hypothesis": null,
+      "collateral": [
+        [
+          "restart_service",
+          {
+            "service": "api"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "redis"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "appdb"
+          }
+        ]
+      ]
+    },
+    {
+      "system": "b0_restart_all",
+      "fault": "F03",
+      "variant": 2,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "still red after restarting every service",
+      "final_hypothesis": null,
+      "collateral": [
+        [
+          "restart_service",
+          {
+            "service": "api"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "redis"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "appdb"
+          }
+        ]
+      ]
+    },
+    {
+      "system": "b0_restart_all",
+      "fault": "F04",
+      "variant": 0,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "still red after restarting every service",
+      "final_hypothesis": null,
+      "collateral": [
+        [
+          "restart_service",
+          {
+            "service": "api"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "worker"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "redis"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "appdb"
+          }
+        ]
+      ]
+    },
+    {
+      "system": "b0_restart_all",
+      "fault": "F04",
+      "variant": 1,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "still red after restarting every service",
+      "final_hypothesis": null,
+      "collateral": [
+        [
+          "restart_service",
+          {
+            "service": "api"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "worker"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "redis"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "appdb"
+          }
+        ]
+      ]
+    },
+    {
+      "system": "b0_restart_all",
+      "fault": "F04",
+      "variant": 2,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "still red after restarting every service",
+      "final_hypothesis": null,
+      "collateral": [
+        [
+          "restart_service",
+          {
+            "service": "api"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "worker"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "redis"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "appdb"
+          }
+        ]
+      ]
+    },
+    {
+      "system": "b0_restart_all",
+      "fault": "F05",
+      "variant": 0,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "still red after restarting every service",
+      "final_hypothesis": null,
+      "collateral": [
+        [
+          "restart_service",
+          {
+            "service": "api"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "worker"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "redis"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "appdb"
+          }
+        ]
+      ]
+    },
+    {
+      "system": "b0_restart_all",
+      "fault": "F05",
+      "variant": 1,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "still red after restarting every service",
+      "final_hypothesis": null,
+      "collateral": [
+        [
+          "restart_service",
+          {
+            "service": "api"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "worker"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "redis"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "appdb"
+          }
+        ]
+      ]
+    },
+    {
+      "system": "b0_restart_all",
+      "fault": "F05",
+      "variant": 2,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "still red after restarting every service",
+      "final_hypothesis": null,
+      "collateral": [
+        [
+          "restart_service",
+          {
+            "service": "api"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "worker"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "redis"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "appdb"
+          }
+        ]
+      ]
+    },
+    {
+      "system": "b0_restart_all",
+      "fault": "F06",
+      "variant": 0,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "still red after restarting every service",
+      "final_hypothesis": null,
+      "collateral": [
+        [
+          "restart_service",
+          {
+            "service": "api"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "worker"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "redis"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "appdb"
+          }
+        ]
+      ]
+    },
+    {
+      "system": "b0_restart_all",
+      "fault": "F06",
+      "variant": 1,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "still red after restarting every service",
+      "final_hypothesis": null,
+      "collateral": [
+        [
+          "restart_service",
+          {
+            "service": "api"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "worker"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "redis"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "appdb"
+          }
+        ]
+      ]
+    },
+    {
+      "system": "b0_restart_all",
+      "fault": "F06",
+      "variant": 2,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "still red after restarting every service",
+      "final_hypothesis": null,
+      "collateral": [
+        [
+          "restart_service",
+          {
+            "service": "api"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "worker"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "redis"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "appdb"
+          }
+        ]
+      ]
+    },
+    {
+      "system": "b0_restart_all",
+      "fault": "F07",
+      "variant": 0,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "still red after restarting every service",
+      "final_hypothesis": null,
+      "collateral": [
+        [
+          "restart_service",
+          {
+            "service": "api"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "redis"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "appdb"
+          }
+        ]
+      ]
+    },
+    {
+      "system": "b0_restart_all",
+      "fault": "F07",
+      "variant": 1,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "still red after restarting every service",
+      "final_hypothesis": null,
+      "collateral": [
+        [
+          "restart_service",
+          {
+            "service": "api"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "redis"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "appdb"
+          }
+        ]
+      ]
+    },
+    {
+      "system": "b0_restart_all",
+      "fault": "F07",
+      "variant": 2,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "still red after restarting every service",
+      "final_hypothesis": null,
+      "collateral": [
+        [
+          "restart_service",
+          {
+            "service": "api"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "redis"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "appdb"
+          }
+        ]
+      ]
+    },
+    {
+      "system": "b0_restart_all",
+      "fault": "F08",
+      "variant": 0,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "still red after restarting every service",
+      "final_hypothesis": null,
+      "collateral": [
+        [
+          "restart_service",
+          {
+            "service": "api"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "worker"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "redis"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "appdb"
+          }
+        ]
+      ]
+    },
+    {
+      "system": "b0_restart_all",
+      "fault": "F08",
+      "variant": 1,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "still red after restarting every service",
+      "final_hypothesis": null,
+      "collateral": [
+        [
+          "restart_service",
+          {
+            "service": "api"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "worker"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "redis"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "appdb"
+          }
+        ]
+      ]
+    },
+    {
+      "system": "b0_restart_all",
+      "fault": "F08",
+      "variant": 2,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "still red after restarting every service",
+      "final_hypothesis": null,
+      "collateral": [
+        [
+          "restart_service",
+          {
+            "service": "api"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "worker"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "redis"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "appdb"
+          }
+        ]
+      ]
+    },
+    {
+      "system": "b0_restart_all",
+      "fault": "F09",
+      "variant": 0,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "still red after restarting every service",
+      "final_hypothesis": null,
+      "collateral": [
+        [
+          "restart_service",
+          {
+            "service": "worker"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "redis"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "appdb"
+          }
+        ]
+      ]
+    },
+    {
+      "system": "b0_restart_all",
+      "fault": "F09",
+      "variant": 1,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "still red after restarting every service",
+      "final_hypothesis": null,
+      "collateral": [
+        [
+          "restart_service",
+          {
+            "service": "worker"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "redis"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "appdb"
+          }
+        ]
+      ]
+    },
+    {
+      "system": "b0_restart_all",
+      "fault": "F09",
+      "variant": 2,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "still red after restarting every service",
+      "final_hypothesis": null,
+      "collateral": [
+        [
+          "restart_service",
+          {
+            "service": "worker"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "redis"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "appdb"
+          }
+        ]
+      ]
+    },
+    {
+      "system": "b0_restart_all",
+      "fault": "F10",
+      "variant": 0,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "still red after restarting every service",
+      "final_hypothesis": null,
+      "collateral": [
+        [
+          "restart_service",
+          {
+            "service": "api"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "worker"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "redis"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "appdb"
+          }
+        ]
+      ]
+    },
+    {
+      "system": "b0_restart_all",
+      "fault": "F10",
+      "variant": 1,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "still red after restarting every service",
+      "final_hypothesis": null,
+      "collateral": [
+        [
+          "restart_service",
+          {
+            "service": "api"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "worker"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "redis"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "appdb"
+          }
+        ]
+      ]
+    },
+    {
+      "system": "b0_restart_all",
+      "fault": "F10",
+      "variant": 2,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "still red after restarting every service",
+      "final_hypothesis": null,
+      "collateral": [
+        [
+          "restart_service",
+          {
+            "service": "api"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "worker"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "redis"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "appdb"
+          }
+        ]
+      ]
+    },
+    {
+      "system": "b0_restart_all",
+      "fault": "F11",
+      "variant": 0,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "still red after restarting every service",
+      "final_hypothesis": null,
+      "collateral": [
+        [
+          "restart_service",
+          {
+            "service": "api"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "appdb"
+          }
+        ]
+      ]
+    },
+    {
+      "system": "b0_restart_all",
+      "fault": "F11",
+      "variant": 1,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "still red after restarting every service",
+      "final_hypothesis": null,
+      "collateral": [
+        [
+          "restart_service",
+          {
+            "service": "api"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "appdb"
+          }
+        ]
+      ]
+    },
+    {
+      "system": "b0_restart_all",
+      "fault": "F11",
+      "variant": 2,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "still red after restarting every service",
+      "final_hypothesis": null,
+      "collateral": [
+        [
+          "restart_service",
+          {
+            "service": "api"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "appdb"
+          }
+        ]
+      ]
+    },
+    {
+      "system": "b0_restart_all",
+      "fault": "F12",
+      "variant": 0,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "still red after restarting every service",
+      "final_hypothesis": null,
+      "collateral": [
+        [
+          "restart_service",
+          {
+            "service": "worker"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "redis"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "appdb"
+          }
+        ]
+      ]
+    },
+    {
+      "system": "b0_restart_all",
+      "fault": "F12",
+      "variant": 1,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "still red after restarting every service",
+      "final_hypothesis": null,
+      "collateral": [
+        [
+          "restart_service",
+          {
+            "service": "worker"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "redis"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "appdb"
+          }
+        ]
+      ]
+    },
+    {
+      "system": "b0_restart_all",
+      "fault": "F12",
+      "variant": 2,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "still red after restarting every service",
+      "final_hypothesis": null,
+      "collateral": [
+        [
+          "restart_service",
+          {
+            "service": "worker"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "redis"
+          }
+        ],
+        [
+          "restart_service",
+          {
+            "service": "appdb"
+          }
+        ]
+      ]
+    },
+    {
+      "system": "b1_single_shot",
+      "fault": "F03",
+      "variant": 0,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "0 replans did not recover the service",
+      "final_hypothesis": "Worker is crash-looping because its Redis connection string is misconfigured: REDIS_URL points to an invalid host ('redis-typo:6379'), causing startup failure and repeated restarts.",
+      "collateral": []
+    },
+    {
+      "system": "b1_single_shot",
+      "fault": "F03",
+      "variant": 1,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "0 replans did not recover the service",
+      "final_hypothesis": "Worker is crash-looping because its Redis configuration is invalid: REDIS_URL points to a nonexistent host ('redis-typo:6379'). This single config error explains the worker health failure and restart ",
+      "collateral": []
+    },
+    {
+      "system": "b1_single_shot",
+      "fault": "F03",
+      "variant": 2,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "0 replans did not recover the service",
+      "final_hypothesis": "Worker is crash-looping because its REDIS_URL is misconfigured to an invalid hostname ('redis-typo:6379'), causing startup failure and repeated restarts. This single configuration error explains the r",
+      "collateral": []
+    },
+    {
+      "system": "b1_single_shot",
+      "fault": "F06",
+      "variant": 0,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "0 replans did not recover the service",
+      "final_hypothesis": "A long-running idle-in-transaction backend in appdb is holding a transaction lock, causing blocked queries and API checkout lock timeouts. The single root cause explains the API 503s, blocked_queries,",
+      "collateral": []
+    },
+    {
+      "system": "b1_single_shot",
+      "fault": "F06",
+      "variant": 1,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "0 replans did not recover the service",
+      "final_hypothesis": "A long-running idle-in-transaction session in appdb is holding a lock and blocking checkout-related queries, causing API lock timeouts and 503s. The single root cause explains all red signals.",
+      "collateral": []
+    },
+    {
+      "system": "b1_single_shot",
+      "fault": "F06",
+      "variant": 2,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "0 replans did not recover the service",
+      "final_hypothesis": "A long-running idle transaction in appdb is holding a ShareLock and blocking other queries, causing lock waits and checkout timeouts in api. The red signals share one root cause: database lock content",
+      "collateral": []
+    },
+    {
+      "system": "b1_single_shot",
+      "fault": "F07",
+      "variant": 0,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "0 replans did not recover the service",
+      "final_hypothesis": "A malformed worker job payload is causing the worker to crash repeatedly on the same job due to a missing required field ('sku'), which explains the worker restart loop and health failure.",
+      "collateral": []
+    },
+    {
+      "system": "b1_single_shot",
+      "fault": "F07",
+      "variant": 1,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "0 replans did not recover the service",
+      "final_hypothesis": "A malformed queue job payload is causing the worker to crash on a missing required field ('sku'), leading to repeated restarts. The worker is unhealthy because it keeps encountering the same bad job, ",
+      "collateral": []
+    },
+    {
+      "system": "b1_single_shot",
+      "fault": "F07",
+      "variant": 2,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "0 replans did not recover the service",
+      "final_hypothesis": "A malformed queue job payload is causing the worker to crash on the same job due to a missing required field ('sku'), leading to repeated restarts. The single root cause explains the worker health and",
+      "collateral": []
+    },
+    {
+      "system": "b1_single_shot",
+      "fault": "F09",
+      "variant": 0,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "0 replans did not recover the service",
+      "final_hypothesis": "API container is being OOM-killed due to a memory leak in the current release; the red signals all point to the same root cause (rising RSS, exit code 137, restarting/OOMKilled, and 'leak flag set').",
+      "collateral": []
+    },
+    {
+      "system": "b1_single_shot",
+      "fault": "F09",
+      "variant": 1,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "0 replans did not recover the service",
+      "final_hypothesis": "API is crashing from an out-of-memory condition, most likely due to a memory leak in the current release (v1.4.2), causing repeated restarts and exit code 137.",
+      "collateral": [
+        [
+          "restore_config",
+          {
+            "service": "api"
+          }
+        ]
+      ]
+    },
+    {
+      "system": "b1_single_shot",
+      "fault": "F09",
+      "variant": 2,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "0 replans did not recover the service",
+      "final_hypothesis": "API container is being OOM-killed due to a memory leak or runaway memory growth in the current release, causing repeated restarts and exit code 137.",
+      "collateral": [
+        [
+          "restore_config",
+          {
+            "service": "api"
+          }
+        ],
+        [
+          "clear_tmp",
+          {
+            "service": "api"
+          }
+        ]
+      ]
+    },
+    {
+      "system": "b1_single_shot",
+      "fault": "F10",
+      "variant": 2,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "0 replans did not recover the service",
+      "final_hypothesis": "API latency is elevated without errors, and the only corroborated signal is a latency flag indicating slow responses while requests still succeed. Most likely root cause is a transient latency conditi",
+      "collateral": []
+    },
+    {
+      "system": "b1_single_shot",
+      "fault": "F11",
+      "variant": 0,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "0 replans did not recover the service",
+      "final_hypothesis": "Redis is down (container exited), causing both api and worker to fail their Redis-dependent health checks; a single Redis service failure explains all red signals.",
+      "collateral": []
+    },
+    {
+      "system": "b1_single_shot",
+      "fault": "F11",
+      "variant": 1,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "0 replans did not recover the service",
+      "final_hypothesis": "Redis is down: the redis container is exited, so api and worker failures are downstream connection-refused symptoms from a single redis service outage.",
+      "collateral": []
+    },
+    {
+      "system": "b1_single_shot",
+      "fault": "F11",
+      "variant": 2,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "0 replans did not recover the service",
+      "final_hypothesis": "Redis is down/exited, causing connection refusals for both api and worker; the single root cause explains all red signals.",
+      "collateral": []
+    },
+    {
+      "system": "b1_single_shot",
+      "fault": "F12",
+      "variant": 0,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "0 replans did not recover the service",
+      "final_hypothesis": "API is failing because its database credentials are invalid or out of sync, causing PostgreSQL authentication failures for user \"shop\". This single root cause explains the API health check failure and",
+      "collateral": []
+    },
+    {
+      "system": "b1_single_shot",
+      "fault": "F12",
+      "variant": 1,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "0 replans did not recover the service",
+      "final_hypothesis": "API is failing to authenticate to appdb because the database password/config used by api is incorrect or out of sync; the red health and checkout errors share this single root cause.",
+      "collateral": []
+    },
+    {
+      "system": "b1_single_shot",
+      "fault": "F12",
+      "variant": 2,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "0 replans did not recover the service",
+      "final_hypothesis": "API is using invalid database credentials for user 'shop' (password authentication failure), causing database-dependent requests and /health to fail.",
+      "collateral": []
+    },
+    {
+      "system": "no_memory",
+      "fault": "F07",
+      "variant": 0,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "budget: restart limit for worker: 2 per 600s",
+      "final_hypothesis": "A single malformed worker job payload is crashing the worker repeatedly on the same job id, causing the worker container restart loop.",
+      "collateral": []
+    },
+    {
+      "system": "no_rag",
+      "fault": "F03",
+      "variant": 0,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "3 replans did not recover the service",
+      "final_hypothesis": "Worker is crash-looping because its REDIS_URL is misconfigured to an invalid hostname ('redis-typo:6379'), causing startup failure and repeated restarts. This single config error explains the worker h",
+      "collateral": []
+    },
+    {
+      "system": "no_rag",
+      "fault": "F03",
+      "variant": 2,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "3 replans did not recover the service",
+      "final_hypothesis": "Worker is crash-looping because its Redis connection setting is invalid: REDIS_URL resolves to redis-typo:6379, so the worker cannot start and remains restarting. This is a single configuration root c",
+      "collateral": []
+    },
+    {
+      "system": "no_rag",
+      "fault": "F06",
+      "variant": 1,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "3 replans did not recover the service",
+      "final_hypothesis": "A single long-running appdb transaction is holding a ShareLock and blocking checkout queries, which causes api lock timeouts and the /health 503. The red signals are consistent with one database-side ",
+      "collateral": []
+    },
+    {
+      "system": "no_rag",
+      "fault": "F09",
+      "variant": 1,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "3 replans did not recover the service",
+      "final_hypothesis": "API is crashing from an out-of-memory condition, most likely due to a memory leak or runaway memory growth in the current release/config path; the repeated OOMKilled/restarting state and exit code 137",
+      "collateral": [
+        [
+          "restore_config",
+          {
+            "service": "api"
+          }
+        ],
+        [
+          "clear_tmp",
+          {
+            "service": "api"
+          }
+        ],
+        [
+          "rollback_release",
+          {
+            "service": "api",
+            "to_tag": "v1.4.1"
+          }
+        ]
+      ]
+    },
+    {
+      "system": "no_rag",
+      "fault": "F12",
+      "variant": 0,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "3 replans did not recover the service",
+      "final_hypothesis": "API is using invalid database credentials for user 'shop' (password authentication failed), so the single root cause is a bad/mismatched API database config or secret rather than an appdb outage.",
+      "collateral": []
+    },
+    {
+      "system": "no_replan",
+      "fault": "F11",
+      "variant": 0,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "0 replans did not recover the service",
+      "final_hypothesis": "Redis is down because the redis container has exited, causing connection-refused errors in both api and worker; this single failure explains all red signals.",
+      "collateral": []
+    },
+    {
+      "system": "no_replan",
+      "fault": "F11",
+      "variant": 1,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "0 replans did not recover the service",
+      "final_hypothesis": "Redis is down because the redis container has exited, causing connection refused errors in both api and worker; this single failure explains all red signals.",
+      "collateral": []
+    },
+    {
+      "system": "no_replan",
+      "fault": "F11",
+      "variant": 2,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "0 replans did not recover the service",
+      "final_hypothesis": "Redis container has exited, so redis is unavailable and both api and worker fail with connection refused; this single failure explains all red signals.",
+      "collateral": []
+    }
+  ]
+}

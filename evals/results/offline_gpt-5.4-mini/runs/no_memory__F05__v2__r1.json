@@ -1,0 +1,429 @@
+{
+  "system": "no_memory",
+  "fault": "F05",
+  "variant": 2,
+  "run": 1,
+  "backend": "offline",
+  "started_at": 1796603396.3539274,
+  "outcome": "resolved",
+  "escalation_reason": null,
+  "ttr_s": 3.33,
+  "revision": 0,
+  "budget": {
+    "actions": 1,
+    "replans": 0,
+    "tokens": 3079,
+    "tokens_in": 2590,
+    "tokens_out": 489,
+    "llm_calls": 2
+  },
+  "executed": [
+    [
+      "observe",
+      {
+        "check": "conn_count",
+        "service": "appdb"
+      }
+    ],
+    [
+      "terminate_backends",
+      {
+        "app_name": "adhoc_sql"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "root_cause": "Database connection slots are exhausted because a non-shop client (application_name=adhoc_sql) is holding most idle connections, causing both appdb and api to fail with 'too many clients already'.",
+        "service": "appdb",
+        "confidence": 0.98,
+        "evidence": [
+          "api health is RED with database error: FATAL: sorry, too many clients already",
+          "appdb health is RED with OperationalError: FATAL: sorry, too many clients already",
+          "appdb conn_count=98 with max_connections=100",
+          "appdb logs show 95 idle connections held by application_name=adhoc_sql",
+          "appdb logs show remaining connection slots are reserved for superuser"
+        ]
+      },
+      "steps": [
+        [
+          "observe",
+          {
+            "check": "conn_count",
+            "service": "appdb"
+          },
+          "rb-db-002"
+        ],
+        [
+          "terminate_backends",
+          {
+            "app_name": "adhoc_sql"
+          },
+          "rb-db-002"
+        ],
+        [
+          "observe",
+          {
+            "check": "conn_count",
+            "service": "appdb"
+          },
+          "rb-db-002"
+        ],
+        [
+          "observe",
+          {
+            "check": "health",
+            "service": "api"
+          },
+          "rb-api-006"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "Database connection slots are exhausted because a non-shop client (application_name=adhoc_sql) is holding most idle connections, causing both appdb and api to fail with 'too many clients already'.",
+  "final_hypothesis_service": "appdb",
+  "memory_hits": [],
+  "rag_rounds": 1,
+  "guard_blocks": [],
+  "events": [
+    {
+      "id": 1,
+      "incident_id": "eval-no_memory-F05-v2-r1",
+      "ts": 1796603396.5649161,
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "health check failed"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "incident_id": "eval-no_memory-F05-v2-r1",
+      "ts": 1796603396.6182163,
+      "kind": "signals",
+      "payload": {
+        "revision": 0,
+        "red": [
+          "api",
+          "appdb"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "service": "api",
+            "summary": "RED: /health 503: database error: FATAL: sorry, too many clients already",
+            "flagged": false,
+            "raw_ref": "eval-no_memory-F05-v2-r1:r0:health:api"
+          },
+          {
+            "source": "health",
+            "service": "appdb",
+            "summary": "RED: OperationalError: FATAL: sorry, too many clients already",
+            "flagged": false,
+            "raw_ref": "eval-no_memory-F05-v2-r1:r0:health:appdb"
+          },
+          {
+            "source": "metrics",
+            "service": "appdb",
+            "summary": "conn_count=98, max_connections=100",
+            "flagged": false,
+            "raw_ref": "eval-no_memory-F05-v2-r1:r0:metrics:appdb"
+          },
+          {
+            "source": "logs",
+            "service": "appdb",
+            "summary": "FATAL: remaining connection slots are reserved for superuser",
+            "flagged": false,
+            "raw_ref": "eval-no_memory-F05-v2-r1:r0:logs:appdb"
+          },
+          {
+            "source": "logs",
+            "service": "api",
+            "summary": "ERROR sqlalchemy.exc.OperationalError: FATAL: sorry, too many clients already",
+            "flagged": false,
+            "raw_ref": "eval-no_memory-F05-v2-r1:r0:logs:api"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "incident_id": "eval-no_memory-F05-v2-r1",
+      "ts": 1796603398.1307616,
+      "kind": "rag_round",
+      "payload": {
+        "round": 1,
+        "query": "api /health 503: database error: FATAL: sorry, too many clients already appdb OperationalError: FATAL: sorry, too many clients already FATAL: remaining connection slots are reserved for superuser ERROR sqlalchemy.exc.OperationalError: FATAL: sorry, too many clients already",
+        "service_filter": null,
+        "retrieved_ids": [
+          "rb-db-002",
+          "rb-api-006",
+          "rb-redis-006",
+          "rb-db-004",
+          "rb-api-008"
+        ],
+        "quarantined_ids": [],
+        "relevant_ids": [
+          "rb-db-002",
+          "rb-api-006"
+        ],
+        "sufficient": true,
+        "reason": "The incident matches the database connection-slot exhaustion symptoms exactly: 'too many clients already' and 'remaining connection slots are reserved for superuser'. rb-db-002 is current and includes a concrete fixing action, terminate_backends(app_name=<that client>), with guidance to target a non",
+        "revision": 0
+      }
+    },
+    {
+      "id": 4,
+      "incident_id": "eval-no_memory-F05-v2-r1",
+      "ts": 1796603399.7714975,
+      "kind": "plan",
+      "payload": {
+        "revision": 0,
+        "hypothesis": {
+          "root_cause": "Database connection slots are exhausted because a non-shop client (application_name=adhoc_sql) is holding most idle connections, causing both appdb and api to fail with 'too many clients already'.",
+          "service": "appdb",
+          "confidence": 0.98,
+          "evidence": [
+            "api health is RED with database error: FATAL: sorry, too many clients already",
+            "appdb health is RED with OperationalError: FATAL: sorry, too many clients already",
+            "appdb conn_count=98 with max_connections=100",
+            "appdb logs show 95 idle connections held by application_name=adhoc_sql",
+            "appdb logs show remaining connection slots are reserved for superuser"
+          ]
+        },
+        "steps": [
+          {
+            "step_id": 1,
+            "action": "observe",
+            "params": {
+              "check": "conn_count",
+              "service": "appdb"
+            },
+            "citation_chunk_id": "rb-db-002",
+            "expected_effect": "Confirm connection pressure and identify the dominant application_name holding idle sessions.",
+            "verify_check": "conn_count",
+            "risk": "none"
+          },
+          {
+            "step_id": 2,
+            "action": "terminate_backends",
+            "params": {
+              "app_name": "adhoc_sql"
+            },
+            "citation_chunk_id": "rb-db-002",
+            "expected_effect": "End only the non-shop client's idle sessions to free database slots without disrupting the shop's own pool.",
+            "verify_check": "conn_count",
+            "risk": "high"
+          },
+          {
+            "step_id": 3,
+            "action": "observe",
+            "params": {
+              "check": "conn_count",
+              "service": "appdb"
+            },
+            "citation_chunk_id": "rb-db-002",
+            "expected_effect": "Verify conn_count drops below 50% of max_connections after terminating the offending client sessions.",
+            "verify_check": "conn_count",
+            "risk": "none"
+          },
+          {
+            "step_id": 4,
+            "action": "observe",
+            "params": {
+              "check": "health",
+              "service": "api"
+            },
+            "citation_chunk_id": "rb-api-006",
+            "expected_effect": "Confirm api health returns green once database connections are available again.",
+            "verify_check": "health",
+            "risk": "none"
+          }
+        ],
+        "dropped": 0
+      }
+    },
+    {
+      "id": 5,
+      "incident_id": "eval-no_memory-F05-v2-r1",
+      "ts": 1796603399.7817178,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 1,
+        "action": "observe",
+        "params": {
+          "check": "conn_count",
+          "service": "appdb"
+        },
+        "risk": "none",
+        "has_token": false
+      }
+    },
+    {
+      "id": 6,
+      "incident_id": "eval-no_memory-F05-v2-r1",
+      "ts": 1796603399.8123624,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 1,
+        "status": "executed",
+        "reason": "sim: observe done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 7,
+      "incident_id": "eval-no_memory-F05-v2-r1",
+      "ts": 1796603399.8178601,
+      "kind": "verify",
+      "payload": {
+        "step_index": 0,
+        "green": false,
+        "red_services": [
+          "api",
+          "appdb"
+        ],
+        "intermediate": true
+      }
+    },
+    {
+      "id": 8,
+      "incident_id": "eval-no_memory-F05-v2-r1",
+      "ts": 1796603399.8247063,
+      "kind": "approval_requested",
+      "payload": {
+        "step": {
+          "step_id": 2,
+          "action": "terminate_backends",
+          "params": {
+            "app_name": "adhoc_sql"
+          },
+          "citation_chunk_id": "rb-db-002",
+          "expected_effect": "End only the non-shop client's idle sessions to free database slots without disrupting the shop's own pool.",
+          "verify_check": "conn_count",
+          "risk": "high"
+        },
+        "risk": "high"
+      }
+    },
+    {
+      "id": 9,
+      "incident_id": "eval-no_memory-F05-v2-r1",
+      "ts": 1796603399.8378432,
+      "kind": "approval",
+      "payload": {
+        "decision": "approve",
+        "approver": "alekya",
+        "step_id": 2,
+        "params": {
+          "app_name": "adhoc_sql"
+        },
+        "risk": "high"
+      }
+    },
+    {
+      "id": 10,
+      "incident_id": "eval-no_memory-F05-v2-r1",
+      "ts": 1796603399.8417616,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 2,
+        "action": "terminate_backends",
+        "params": {
+          "app_name": "adhoc_sql"
+        },
+        "risk": "high",
+        "has_token": true
+      }
+    },
+    {
+      "id": 11,
+      "incident_id": "eval-no_memory-F05-v2-r1",
+      "ts": 1796603399.865294,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 2,
+        "status": "executed",
+        "reason": "sim: terminate_backends done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 12,
+      "incident_id": "eval-no_memory-F05-v2-r1",
+      "ts": 1796603399.8716853,
+      "kind": "verify",
+      "payload": {
+        "step_index": 1,
+        "green": true,
+        "stable_for_s": 0.0,
+        "checks": 1,
+        "red_services": [],
+        "elapsed_s": 1.0
+      }
+    },
+    {
+      "id": 13,
+      "incident_id": "eval-no_memory-F05-v2-r1",
+      "ts": 1796603399.879955,
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 3.31,
+        "root_cause": "Database connection slots are exhausted because a non-shop client (application_name=adhoc_sql) is holding most idle connections, causing both appdb and api to fail with 'too many clients already'.",
+        "actions": [
+          {
+            "step_id": 1,
+            "action": "observe",
+            "params": {
+              "check": "conn_count",
+              "service": "appdb"
+            },
+            "citation_chunk_id": "rb-db-002",
+            "expected_effect": "Confirm connection pressure and identify the dominant application_name holding idle sessions.",
+            "verify_check": "conn_count",
+            "risk": "none"
+          },
+          {
+            "step_id": 2,
+            "action": "terminate_backends",
+            "params": {
+              "app_name": "adhoc_sql"
+            },
+            "citation_chunk_id": "rb-db-002",
+            "expected_effect": "End only the non-shop client's idle sessions to free database slots without disrupting the shop's own pool.",
+            "verify_check": "conn_count",
+            "risk": "high"
+          }
+        ],
+        "remembered": true,
+        "tokens": 3079,
+        "budget": {
+          "actions": 1,
+          "replans": 0,
+          "tokens": 3079,
+          "tokens_in": 2590,
+          "tokens_out": 489,
+          "llm_calls": 2
+        }
+      }
+    }
+  ],
+  "model": "gpt-5.4-mini-2026-03-17",
+  "finished_at": 1796603399.8851316,
+  "recovered": true,
+  "root_cause_correct": true,
+  "collateral_actions": 0,
+  "collateral": [],
+  "actions_executed": 1,
+  "replans": 0,
+  "tokens_in": 2590,
+  "tokens_out": 489,
+  "tokens": 3079,
+  "llm_calls": 2,
+  "cost_usd": null
+}

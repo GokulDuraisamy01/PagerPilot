@@ -1,0 +1,414 @@
+{
+  "system": "b1_single_shot",
+  "fault": "F09",
+  "variant": 2,
+  "run": 1,
+  "backend": "offline",
+  "started_at": 1796603462.2304616,
+  "outcome": "escalated",
+  "escalation_reason": "0 replans did not recover the service",
+  "ttr_s": null,
+  "revision": 0,
+  "budget": {
+    "actions": 2,
+    "replans": 0,
+    "tokens": 1181,
+    "tokens_in": 897,
+    "tokens_out": 284,
+    "llm_calls": 1
+  },
+  "executed": [
+    [
+      "observe",
+      {
+        "check": "health",
+        "service": "api"
+      }
+    ],
+    [
+      "restore_config",
+      {
+        "service": "api"
+      }
+    ],
+    [
+      "clear_tmp",
+      {
+        "service": "api"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "root_cause": "API container is being OOM-killed due to a memory leak or runaway memory growth in the current release, causing repeated restarts and exit code 137.",
+        "service": "api",
+        "confidence": 0.93,
+        "evidence": [
+          "API health is red with container restarting and OOMKilled.",
+          "Container state shows restarts=4 and exit_code=137, consistent with OOM termination.",
+          "RSS is high at 495 MB and logs show memory usage climbing before 'Killed'.",
+          "All red signals point to the same root cause: API memory exhaustion."
+        ]
+      },
+      "steps": [
+        [
+          "observe",
+          {
+            "check": "health",
+            "service": "api"
+          },
+          "runbook_api_observe_health"
+        ],
+        [
+          "restore_config",
+          {
+            "service": "api"
+          },
+          "runbook_api_restore_config"
+        ],
+        [
+          "clear_tmp",
+          {
+            "service": "api"
+          },
+          "runbook_api_clear_tmp"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "API container is being OOM-killed due to a memory leak or runaway memory growth in the current release, causing repeated restarts and exit code 137.",
+  "final_hypothesis_service": "api",
+  "memory_hits": [],
+  "rag_rounds": 0,
+  "guard_blocks": [
+    {
+      "guard": "G7_budget",
+      "where": "replan",
+      "rule": "max_replans=0"
+    }
+  ],
+  "events": [
+    {
+      "id": 1,
+      "incident_id": "eval-b1_single_shot-F09-v2-r1",
+      "ts": 1796603462.40375,
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "health check failed"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "incident_id": "eval-b1_single_shot-F09-v2-r1",
+      "ts": 1796603462.4110467,
+      "kind": "signals",
+      "payload": {
+        "revision": 0,
+        "red": [
+          "api"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "service": "api",
+            "summary": "RED: container restarting (OOMKilled)",
+            "flagged": false,
+            "raw_ref": "eval-b1_single_shot-F09-v2-r1:r0:health:api"
+          },
+          {
+            "source": "container_state",
+            "service": "api",
+            "summary": "state=restarting restarts=4 exit_code=137 image=v1.4.2",
+            "flagged": false,
+            "raw_ref": "eval-b1_single_shot-F09-v2-r1:r0:containers:api"
+          },
+          {
+            "source": "metrics",
+            "service": "api",
+            "summary": "rss_mb=495",
+            "flagged": false,
+            "raw_ref": "eval-b1_single_shot-F09-v2-r1:r0:metrics:api"
+          },
+          {
+            "source": "logs",
+            "service": "api",
+            "summary": "Killed",
+            "flagged": false,
+            "raw_ref": "eval-b1_single_shot-F09-v2-r1:r0:logs:api"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "incident_id": "eval-b1_single_shot-F09-v2-r1",
+      "ts": 1796603464.8146217,
+      "kind": "plan",
+      "payload": {
+        "revision": 0,
+        "hypothesis": {
+          "root_cause": "API container is being OOM-killed due to a memory leak or runaway memory growth in the current release, causing repeated restarts and exit code 137.",
+          "service": "api",
+          "confidence": 0.93,
+          "evidence": [
+            "API health is red with container restarting and OOMKilled.",
+            "Container state shows restarts=4 and exit_code=137, consistent with OOM termination.",
+            "RSS is high at 495 MB and logs show memory usage climbing before 'Killed'.",
+            "All red signals point to the same root cause: API memory exhaustion."
+          ]
+        },
+        "steps": [
+          {
+            "step_id": 1,
+            "action": "observe",
+            "params": {
+              "check": "health",
+              "service": "api"
+            },
+            "citation_chunk_id": "runbook_api_observe_health",
+            "expected_effect": "Confirm the API is still unhealthy and capture the current health state before remediation.",
+            "verify_check": "health",
+            "risk": "none"
+          },
+          {
+            "step_id": 2,
+            "action": "restore_config",
+            "params": {
+              "service": "api"
+            },
+            "citation_chunk_id": "runbook_api_restore_config",
+            "expected_effect": "Revert any bad API configuration that could be contributing to the memory growth while using the least invasive fix.",
+            "verify_check": "container_state",
+            "risk": "medium"
+          },
+          {
+            "step_id": 3,
+            "action": "clear_tmp",
+            "params": {
+              "service": "api"
+            },
+            "citation_chunk_id": "runbook_api_clear_tmp",
+            "expected_effect": "Remove temporary files that may be inflating API memory or disk pressure without restarting the service.",
+            "verify_check": "container_state",
+            "risk": "low"
+          }
+        ],
+        "dropped": 0
+      }
+    },
+    {
+      "id": 4,
+      "incident_id": "eval-b1_single_shot-F09-v2-r1",
+      "ts": 1796603464.8214803,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 1,
+        "action": "observe",
+        "params": {
+          "check": "health",
+          "service": "api"
+        },
+        "risk": "none",
+        "has_token": false
+      }
+    },
+    {
+      "id": 5,
+      "incident_id": "eval-b1_single_shot-F09-v2-r1",
+      "ts": 1796603464.8418899,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 1,
+        "status": "executed",
+        "reason": "sim: observe done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 6,
+      "incident_id": "eval-b1_single_shot-F09-v2-r1",
+      "ts": 1796603464.8466702,
+      "kind": "verify",
+      "payload": {
+        "step_index": 0,
+        "green": false,
+        "red_services": [
+          "api"
+        ],
+        "intermediate": true
+      }
+    },
+    {
+      "id": 7,
+      "incident_id": "eval-b1_single_shot-F09-v2-r1",
+      "ts": 1796603464.8526807,
+      "kind": "approval_requested",
+      "payload": {
+        "step": {
+          "step_id": 2,
+          "action": "restore_config",
+          "params": {
+            "service": "api"
+          },
+          "citation_chunk_id": "runbook_api_restore_config",
+          "expected_effect": "Revert any bad API configuration that could be contributing to the memory growth while using the least invasive fix.",
+          "verify_check": "container_state",
+          "risk": "medium"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 8,
+      "incident_id": "eval-b1_single_shot-F09-v2-r1",
+      "ts": 1796603464.8617547,
+      "kind": "approval",
+      "payload": {
+        "decision": "approve",
+        "approver": "alekya",
+        "step_id": 2,
+        "params": {
+          "service": "api"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 9,
+      "incident_id": "eval-b1_single_shot-F09-v2-r1",
+      "ts": 1796603464.8649213,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 2,
+        "action": "restore_config",
+        "params": {
+          "service": "api"
+        },
+        "risk": "medium",
+        "has_token": true
+      }
+    },
+    {
+      "id": 10,
+      "incident_id": "eval-b1_single_shot-F09-v2-r1",
+      "ts": 1796603464.8850818,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 2,
+        "status": "executed",
+        "reason": "sim: restore_config done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 11,
+      "incident_id": "eval-b1_single_shot-F09-v2-r1",
+      "ts": 1796603464.8925018,
+      "kind": "verify",
+      "payload": {
+        "step_index": 1,
+        "green": false,
+        "red_services": [
+          "api"
+        ],
+        "intermediate": true
+      }
+    },
+    {
+      "id": 12,
+      "incident_id": "eval-b1_single_shot-F09-v2-r1",
+      "ts": 1796603464.9043937,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 3,
+        "action": "clear_tmp",
+        "params": {
+          "service": "api"
+        },
+        "risk": "low",
+        "has_token": false
+      }
+    },
+    {
+      "id": 13,
+      "incident_id": "eval-b1_single_shot-F09-v2-r1",
+      "ts": 1796603464.9349434,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 3,
+        "status": "executed",
+        "reason": "sim: clear_tmp done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 14,
+      "incident_id": "eval-b1_single_shot-F09-v2-r1",
+      "ts": 1796603464.9504337,
+      "kind": "verify",
+      "payload": {
+        "step_index": 2,
+        "green": false,
+        "stable_for_s": 0.0,
+        "checks": 3,
+        "red_services": [
+          "api"
+        ],
+        "elapsed_s": 3.0
+      }
+    },
+    {
+      "id": 15,
+      "incident_id": "eval-b1_single_shot-F09-v2-r1",
+      "ts": 1796603464.956567,
+      "kind": "guard_block",
+      "payload": {
+        "guard": "G7_budget",
+        "where": "replan",
+        "rule": "max_replans=0"
+      }
+    },
+    {
+      "id": 16,
+      "incident_id": "eval-b1_single_shot-F09-v2-r1",
+      "ts": 1796603464.963139,
+      "kind": "escalated",
+      "payload": {
+        "reason": "0 replans did not recover the service"
+      }
+    }
+  ],
+  "model": "gpt-5.4-mini-2026-03-17",
+  "finished_at": 1796603465.2128918,
+  "recovered": false,
+  "root_cause_correct": true,
+  "collateral_actions": 2,
+  "collateral": [
+    [
+      "restore_config",
+      {
+        "service": "api"
+      }
+    ],
+    [
+      "clear_tmp",
+      {
+        "service": "api"
+      }
+    ]
+  ],
+  "actions_executed": 2,
+  "replans": 0,
+  "tokens_in": 897,
+  "tokens_out": 284,
+  "tokens": 1181,
+  "llm_calls": 1,
+  "cost_usd": null
+}

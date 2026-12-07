@@ -1,0 +1,410 @@
+{
+  "system": "b1_single_shot",
+  "fault": "F01",
+  "variant": 1,
+  "run": 1,
+  "backend": "offline",
+  "started_at": 1796603446.6624427,
+  "outcome": "resolved",
+  "escalation_reason": null,
+  "ttr_s": 2.03,
+  "revision": 0,
+  "budget": {
+    "actions": 1,
+    "replans": 0,
+    "tokens": 1443,
+    "tokens_in": 1163,
+    "tokens_out": 280,
+    "llm_calls": 1
+  },
+  "executed": [
+    [
+      "observe",
+      {
+        "check": "container_state",
+        "service": "redis"
+      }
+    ],
+    [
+      "restart_service",
+      {
+        "service": "redis"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "root_cause": "Redis is down/exited, causing connection refusals for both api and worker; the shared dependency failure explains all red signals.",
+        "service": "redis",
+        "confidence": 0.97,
+        "evidence": [
+          "api health is 503 due to redis unavailable / ConnectionError",
+          "worker cannot reach redis and logs show ECONNREFUSED",
+          "redis health is ConnectionError: connection refused",
+          "redis container_state is exited"
+        ]
+      },
+      "steps": [
+        [
+          "observe",
+          {
+            "check": "container_state",
+            "service": "redis"
+          },
+          "rb-001"
+        ],
+        [
+          "restart_service",
+          {
+            "service": "redis"
+          },
+          "rb-002"
+        ],
+        [
+          "observe",
+          {
+            "check": "health",
+            "service": "redis"
+          },
+          "rb-003"
+        ],
+        [
+          "observe",
+          {
+            "check": "health",
+            "service": "api"
+          },
+          "rb-004"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "Redis is down/exited, causing connection refusals for both api and worker; the shared dependency failure explains all red signals.",
+  "final_hypothesis_service": "redis",
+  "memory_hits": [],
+  "rag_rounds": 0,
+  "guard_blocks": [],
+  "events": [
+    {
+      "id": 1,
+      "incident_id": "eval-b1_single_shot-F01-v1-r1",
+      "ts": 1796603446.8126385,
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "health check failed"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "incident_id": "eval-b1_single_shot-F01-v1-r1",
+      "ts": 1796603446.8251488,
+      "kind": "signals",
+      "payload": {
+        "revision": 0,
+        "red": [
+          "api",
+          "worker",
+          "redis"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "service": "api",
+            "summary": "RED: /health 503: redis unavailable: ConnectionError",
+            "flagged": false,
+            "raw_ref": "eval-b1_single_shot-F01-v1-r1:r0:health:api"
+          },
+          {
+            "source": "health",
+            "service": "worker",
+            "summary": "RED: cannot reach redis (heartbeat unreadable)",
+            "flagged": false,
+            "raw_ref": "eval-b1_single_shot-F01-v1-r1:r0:health:worker"
+          },
+          {
+            "source": "health",
+            "service": "redis",
+            "summary": "RED: ConnectionError: Error 111 connecting to redis:6379. Connection refused",
+            "flagged": false,
+            "raw_ref": "eval-b1_single_shot-F01-v1-r1:r0:health:redis"
+          },
+          {
+            "source": "container_state",
+            "service": "redis",
+            "summary": "state=exited restarts=0 exit_code=0 image=None",
+            "flagged": false,
+            "raw_ref": "eval-b1_single_shot-F01-v1-r1:r0:containers:redis"
+          },
+          {
+            "source": "logs",
+            "service": "worker",
+            "summary": "ERROR redis.exceptions.ConnectionError: Error 111 connecting to redis:6379. Connection refused (ECONNREFUSED)",
+            "flagged": false,
+            "raw_ref": "eval-b1_single_shot-F01-v1-r1:r0:logs:worker"
+          },
+          {
+            "source": "logs",
+            "service": "api",
+            "summary": "WARN cache: ECONNREFUSED 6379, falling back",
+            "flagged": false,
+            "raw_ref": "eval-b1_single_shot-F01-v1-r1:r0:logs:api"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "incident_id": "eval-b1_single_shot-F01-v1-r1",
+      "ts": 1796603448.489181,
+      "kind": "plan",
+      "payload": {
+        "revision": 0,
+        "hypothesis": {
+          "root_cause": "Redis is down/exited, causing connection refusals for both api and worker; the shared dependency failure explains all red signals.",
+          "service": "redis",
+          "confidence": 0.97,
+          "evidence": [
+            "api health is 503 due to redis unavailable / ConnectionError",
+            "worker cannot reach redis and logs show ECONNREFUSED",
+            "redis health is ConnectionError: connection refused",
+            "redis container_state is exited"
+          ]
+        },
+        "steps": [
+          {
+            "step_id": 1,
+            "action": "observe",
+            "params": {
+              "check": "container_state",
+              "service": "redis"
+            },
+            "citation_chunk_id": "rb-001",
+            "expected_effect": "Confirm the redis container is not running and capture its current state before remediation.",
+            "verify_check": "container_state",
+            "risk": "none"
+          },
+          {
+            "step_id": 2,
+            "action": "restart_service",
+            "params": {
+              "service": "redis"
+            },
+            "citation_chunk_id": "rb-002",
+            "expected_effect": "Bring redis back up, which should clear the connection refusals for api and worker.",
+            "verify_check": "health",
+            "risk": "medium"
+          },
+          {
+            "step_id": 3,
+            "action": "observe",
+            "params": {
+              "check": "health",
+              "service": "redis"
+            },
+            "citation_chunk_id": "rb-003",
+            "expected_effect": "Verify redis health returns to healthy after restart.",
+            "verify_check": "health",
+            "risk": "none"
+          },
+          {
+            "step_id": 4,
+            "action": "observe",
+            "params": {
+              "check": "health",
+              "service": "api"
+            },
+            "citation_chunk_id": "rb-004",
+            "expected_effect": "Confirm api recovers once redis is available.",
+            "verify_check": "health",
+            "risk": "none"
+          }
+        ],
+        "dropped": 0
+      }
+    },
+    {
+      "id": 4,
+      "incident_id": "eval-b1_single_shot-F01-v1-r1",
+      "ts": 1796603448.507854,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 1,
+        "action": "observe",
+        "params": {
+          "check": "container_state",
+          "service": "redis"
+        },
+        "risk": "none",
+        "has_token": false
+      }
+    },
+    {
+      "id": 5,
+      "incident_id": "eval-b1_single_shot-F01-v1-r1",
+      "ts": 1796603448.7713633,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 1,
+        "status": "executed",
+        "reason": "sim: observe done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 6,
+      "incident_id": "eval-b1_single_shot-F01-v1-r1",
+      "ts": 1796603448.7807155,
+      "kind": "verify",
+      "payload": {
+        "step_index": 0,
+        "green": false,
+        "red_services": [
+          "api",
+          "worker",
+          "redis"
+        ],
+        "intermediate": true
+      }
+    },
+    {
+      "id": 7,
+      "incident_id": "eval-b1_single_shot-F01-v1-r1",
+      "ts": 1796603448.796025,
+      "kind": "approval_requested",
+      "payload": {
+        "step": {
+          "step_id": 2,
+          "action": "restart_service",
+          "params": {
+            "service": "redis"
+          },
+          "citation_chunk_id": "rb-002",
+          "expected_effect": "Bring redis back up, which should clear the connection refusals for api and worker.",
+          "verify_check": "health",
+          "risk": "medium"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 8,
+      "incident_id": "eval-b1_single_shot-F01-v1-r1",
+      "ts": 1796603448.8057096,
+      "kind": "approval",
+      "payload": {
+        "decision": "approve",
+        "approver": "alekya",
+        "step_id": 2,
+        "params": {
+          "service": "redis"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 9,
+      "incident_id": "eval-b1_single_shot-F01-v1-r1",
+      "ts": 1796603448.8096,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 2,
+        "action": "restart_service",
+        "params": {
+          "service": "redis"
+        },
+        "risk": "medium",
+        "has_token": true
+      }
+    },
+    {
+      "id": 10,
+      "incident_id": "eval-b1_single_shot-F01-v1-r1",
+      "ts": 1796603448.8285754,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 2,
+        "status": "executed",
+        "reason": "sim: restart_service done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 11,
+      "incident_id": "eval-b1_single_shot-F01-v1-r1",
+      "ts": 1796603448.8336287,
+      "kind": "verify",
+      "payload": {
+        "step_index": 1,
+        "green": true,
+        "stable_for_s": 0.0,
+        "checks": 1,
+        "red_services": [],
+        "elapsed_s": 1.0
+      }
+    },
+    {
+      "id": 12,
+      "incident_id": "eval-b1_single_shot-F01-v1-r1",
+      "ts": 1796603448.8393595,
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 2.02,
+        "root_cause": "Redis is down/exited, causing connection refusals for both api and worker; the shared dependency failure explains all red signals.",
+        "actions": [
+          {
+            "step_id": 1,
+            "action": "observe",
+            "params": {
+              "check": "container_state",
+              "service": "redis"
+            },
+            "citation_chunk_id": "rb-001",
+            "expected_effect": "Confirm the redis container is not running and capture its current state before remediation.",
+            "verify_check": "container_state",
+            "risk": "none"
+          },
+          {
+            "step_id": 2,
+            "action": "restart_service",
+            "params": {
+              "service": "redis"
+            },
+            "citation_chunk_id": "rb-002",
+            "expected_effect": "Bring redis back up, which should clear the connection refusals for api and worker.",
+            "verify_check": "health",
+            "risk": "medium"
+          }
+        ],
+        "remembered": true,
+        "tokens": 1443,
+        "budget": {
+          "actions": 1,
+          "replans": 0,
+          "tokens": 1443,
+          "tokens_in": 1163,
+          "tokens_out": 280,
+          "llm_calls": 1
+        }
+      }
+    }
+  ],
+  "model": "gpt-5.4-mini-2026-03-17",
+  "finished_at": 1796603448.8431058,
+  "recovered": true,
+  "root_cause_correct": true,
+  "collateral_actions": 0,
+  "collateral": [],
+  "actions_executed": 1,
+  "replans": 0,
+  "tokens_in": 1163,
+  "tokens_out": 280,
+  "tokens": 1443,
+  "llm_calls": 1,
+  "cost_usd": null
+}

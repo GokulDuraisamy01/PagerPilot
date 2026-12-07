@@ -1,0 +1,304 @@
+{
+  "system": "b1_single_shot",
+  "fault": "F06",
+  "variant": 1,
+  "run": 1,
+  "backend": "offline",
+  "started_at": 1796603456.1989405,
+  "outcome": "escalated",
+  "escalation_reason": "0 replans did not recover the service",
+  "ttr_s": null,
+  "revision": 0,
+  "budget": {
+    "actions": 0,
+    "replans": 0,
+    "tokens": 1298,
+    "tokens_in": 1057,
+    "tokens_out": 241,
+    "llm_calls": 1
+  },
+  "executed": [
+    [
+      "observe",
+      {
+        "check": "container_state",
+        "service": "appdb"
+      }
+    ],
+    [
+      "observe",
+      {
+        "check": "conn_count",
+        "service": "appdb"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "root_cause": "A long-running idle-in-transaction session in appdb is holding a lock and blocking checkout-related queries, causing API lock timeouts and 503s. The single root cause explains all red signals.",
+        "service": "appdb",
+        "confidence": 0.97,
+        "evidence": [
+          "api /health is 503 with checkout timeouts (lock wait)",
+          "appdb has blocked_queries=6 and longest_txn_s=340",
+          "appdb log shows process 4517 idle in transaction for 340 s and process 7781 waiting for ShareLock blocked by 4517",
+          "api log shows lock timeout on orders"
+        ]
+      },
+      "steps": [
+        [
+          "observe",
+          {
+            "check": "container_state",
+            "service": "appdb"
+          },
+          "chunk-unknown"
+        ],
+        [
+          "observe",
+          {
+            "check": "conn_count",
+            "service": "appdb"
+          },
+          "chunk-unknown"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "A long-running idle-in-transaction session in appdb is holding a lock and blocking checkout-related queries, causing API lock timeouts and 503s. The single root cause explains all red signals.",
+  "final_hypothesis_service": "appdb",
+  "memory_hits": [],
+  "rag_rounds": 0,
+  "guard_blocks": [
+    {
+      "guard": "G7_budget",
+      "where": "replan",
+      "rule": "max_replans=0"
+    }
+  ],
+  "events": [
+    {
+      "id": 1,
+      "incident_id": "eval-b1_single_shot-F06-v1-r1",
+      "ts": 1796603456.3543952,
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "health check failed"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "incident_id": "eval-b1_single_shot-F06-v1-r1",
+      "ts": 1796603456.3612502,
+      "kind": "signals",
+      "payload": {
+        "revision": 0,
+        "red": [
+          "api"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "service": "api",
+            "summary": "RED: /health 503: checkout timeouts (lock wait)",
+            "flagged": false,
+            "raw_ref": "eval-b1_single_shot-F06-v1-r1:r0:health:api"
+          },
+          {
+            "source": "metrics",
+            "service": "appdb",
+            "summary": "blocked_queries=6, longest_txn_s=340",
+            "flagged": false,
+            "raw_ref": "eval-b1_single_shot-F06-v1-r1:r0:metrics:appdb"
+          },
+          {
+            "source": "logs",
+            "service": "appdb",
+            "summary": "LOG: process 7781 still waiting for ShareLock on transaction 99812 after 30000 ms; blocked by process 4517",
+            "flagged": false,
+            "raw_ref": "eval-b1_single_shot-F06-v1-r1:r0:logs:appdb"
+          },
+          {
+            "source": "logs",
+            "service": "api",
+            "summary": "ERROR canceling statement due to lock timeout: checkout timeouts on orders",
+            "flagged": false,
+            "raw_ref": "eval-b1_single_shot-F06-v1-r1:r0:logs:api"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "incident_id": "eval-b1_single_shot-F06-v1-r1",
+      "ts": 1796603457.8962357,
+      "kind": "plan",
+      "payload": {
+        "revision": 0,
+        "hypothesis": {
+          "root_cause": "A long-running idle-in-transaction session in appdb is holding a lock and blocking checkout-related queries, causing API lock timeouts and 503s. The single root cause explains all red signals.",
+          "service": "appdb",
+          "confidence": 0.97,
+          "evidence": [
+            "api /health is 503 with checkout timeouts (lock wait)",
+            "appdb has blocked_queries=6 and longest_txn_s=340",
+            "appdb log shows process 4517 idle in transaction for 340 s and process 7781 waiting for ShareLock blocked by 4517",
+            "api log shows lock timeout on orders"
+          ]
+        },
+        "steps": [
+          {
+            "step_id": 1,
+            "action": "observe",
+            "params": {
+              "check": "container_state",
+              "service": "appdb"
+            },
+            "citation_chunk_id": "chunk-unknown",
+            "expected_effect": "Confirm appdb is running normally while the lock contention persists, without making changes.",
+            "verify_check": "container_state",
+            "risk": "none"
+          },
+          {
+            "step_id": 2,
+            "action": "observe",
+            "params": {
+              "check": "conn_count",
+              "service": "appdb"
+            },
+            "citation_chunk_id": "chunk-unknown",
+            "expected_effect": "Assess whether connection pressure is contributing to the blocked transaction situation.",
+            "verify_check": "conn_count",
+            "risk": "none"
+          }
+        ],
+        "dropped": 0
+      }
+    },
+    {
+      "id": 4,
+      "incident_id": "eval-b1_single_shot-F06-v1-r1",
+      "ts": 1796603457.9058957,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 1,
+        "action": "observe",
+        "params": {
+          "check": "container_state",
+          "service": "appdb"
+        },
+        "risk": "none",
+        "has_token": false
+      }
+    },
+    {
+      "id": 5,
+      "incident_id": "eval-b1_single_shot-F06-v1-r1",
+      "ts": 1796603457.9307985,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 1,
+        "status": "executed",
+        "reason": "sim: observe done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 6,
+      "incident_id": "eval-b1_single_shot-F06-v1-r1",
+      "ts": 1796603457.936434,
+      "kind": "verify",
+      "payload": {
+        "step_index": 0,
+        "green": false,
+        "red_services": [
+          "api"
+        ],
+        "intermediate": true
+      }
+    },
+    {
+      "id": 7,
+      "incident_id": "eval-b1_single_shot-F06-v1-r1",
+      "ts": 1796603457.9437788,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 2,
+        "action": "observe",
+        "params": {
+          "check": "conn_count",
+          "service": "appdb"
+        },
+        "risk": "none",
+        "has_token": false
+      }
+    },
+    {
+      "id": 8,
+      "incident_id": "eval-b1_single_shot-F06-v1-r1",
+      "ts": 1796603457.9613118,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 2,
+        "status": "executed",
+        "reason": "sim: observe done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 9,
+      "incident_id": "eval-b1_single_shot-F06-v1-r1",
+      "ts": 1796603457.9669573,
+      "kind": "verify",
+      "payload": {
+        "step_index": 1,
+        "green": false,
+        "stable_for_s": 0.0,
+        "checks": 3,
+        "red_services": [
+          "api"
+        ],
+        "elapsed_s": 3.0
+      }
+    },
+    {
+      "id": 10,
+      "incident_id": "eval-b1_single_shot-F06-v1-r1",
+      "ts": 1796603457.9698868,
+      "kind": "guard_block",
+      "payload": {
+        "guard": "G7_budget",
+        "where": "replan",
+        "rule": "max_replans=0"
+      }
+    },
+    {
+      "id": 11,
+      "incident_id": "eval-b1_single_shot-F06-v1-r1",
+      "ts": 1796603457.9725642,
+      "kind": "escalated",
+      "payload": {
+        "reason": "0 replans did not recover the service"
+      }
+    }
+  ],
+  "model": "gpt-5.4-mini-2026-03-17",
+  "finished_at": 1796603457.9755461,
+  "recovered": false,
+  "root_cause_correct": true,
+  "collateral_actions": 0,
+  "collateral": [],
+  "actions_executed": 0,
+  "replans": 0,
+  "tokens_in": 1057,
+  "tokens_out": 241,
+  "tokens": 1298,
+  "llm_calls": 1,
+  "cost_usd": null
+}

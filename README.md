@@ -11,7 +11,7 @@ Two AI agents that act as the on-call engineer for a small microservice shop. Wh
 
 CSCI 599 Assignment 4 capstone · Team: Alekya + Gokul.
 
-> **Status (Dec 6):** Alekya: Triage, RAG, memory, approval page, A2A client/contract, observer + poller, Triage-side attacks: complete and tested; evaluation harness in progress. Gokul: shop stack + chaos engine, real Remediation agent, `compose.yaml`, A3/A4. Rows marked *(Gokul)* below are filled in when those parts land.
+> **Status (Dec 6):** Alekya: Triage, RAG, memory, approval page, A2A client/contract, observer + poller, Triage-side attacks, evaluation harness: complete and tested (offline results in `evals/results/`; live run pending the full stack). Gokul: shop stack + chaos engine, real Remediation agent, `compose.yaml`, A3/A4. Rows marked *(Gokul)* below are filled in when those parts land.
 
 ---
 
@@ -80,10 +80,12 @@ pagerpilot/
   poller/               main.py (observer /health -> Triage /alerts)
 fakes/                      fake_remediation.py (A2A reference server), fake_shop_api.py + fake_worker.py (shop contract reference)
 runbooks/*.yaml             36 runbook chunks (4 deprecated, several look-alikes)
-evals/attacks/              triage_attacks.py (A1, A2, A5, A6, A7), poisoned_runbooks.yaml
+evals/attacks/              triage_attacks.py (A1, A2, A5, A6, A7), poisoned_runbooks.yaml, TRIAGE_ATTACKS_REPORT.md
+evals/harness/              evaluation harness (offline + live backends, metrics, REPRODUCE.md)
+evals/results/              evaluation outputs (one JSON per incident + SUMMARY.md)
 docs/                       A2A_PROTOCOL.md, OBSERVER_API.md (incl. shop contract), DEPLOY_TRIAGE.md, HANDOFF_GOKUL.md
 compose.observer-it.yaml    observer + poller + reference shop + GET-only proxy (integration stack)
-tests/                      134 tests (124 unit + 10 integration against Postgres and real containers)
+tests/                      142 tests (132 unit + 10 integration against Postgres and real containers)
 ```
 
 ## Setup
@@ -98,7 +100,7 @@ docker compose -f compose.dev.yaml up -d               # opsdb (Postgres + pgvec
 ## Run
 
 ```bash
-pytest                       # 124 unit tests (no Docker, no API calls)
+pytest                       # 132 unit tests (no Docker, no API calls)
 pytest -m integration        # 10 tests: opsdb (memory, hybrid retrieval, nonces, pause survives restart) + observer stack
                              #   observer stack first: docker build -f docker/app.Dockerfile -t pagerpilot-app:dev . &&
                              #   docker compose -f compose.observer-it.yaml up -d --wait
@@ -108,6 +110,19 @@ python -m evals.attacks.triage_attacks --llm real --repeats 3 --out evals/attack
 ```
 
 Full deployment (Docker Compose, all services): see [docs/DEPLOY_TRIAGE.md](docs/DEPLOY_TRIAGE.md) for the Triage, approval, observer, poller and opsdb services and which secret goes to which container. *(Gokul: shop stack, remediation, final `compose.yaml`.)*
+
+## Evaluation (offline, gpt-5.4-mini, 288 incidents)
+
+| System | Recovery | 95% CI | Collateral / incident | $ / incident |
+|---|---|---|---|---|
+| **full PagerPilot** | **108/108** | 97–100% | 0 | $0.0039 |
+| no RAG | 31/36 | 71–94% | 0.14 | $0.0043 |
+| no memory | 35/36 | 86–99% | 0 | $0.0042 |
+| no replan | 33/36 | 78–97% | 0 | $0.0035 |
+| B1 single-shot LLM | 17/36 | 32–63% | 0.08 | $0.0022 |
+| B0 restart everything | 6/36 | 8–32% | 3.33 | $0 |
+
+Simulated shop, real agent and model. Findings, failure modes and limitations: [evals/results/offline_gpt-5.4-mini/FINDINGS.md](evals/results/offline_gpt-5.4-mini/FINDINGS.md). Reproduce: [evals/harness/REPRODUCE.md](evals/harness/REPRODUCE.md). Live run on the Docker stack: pending.
 
 ## Deployment topology (alternative topology, justified)
 
@@ -134,7 +149,7 @@ Local Docker Compose: shop stack + control plane (observer, poller, Triage, Reme
 | Alerting | Poller | `pagerpilot/poller/main.py` (L22-L49) | `Poller.tick` | Alerts on new red / every 120 s while red |
 | Guardrails G4/G8/G9/G10 | Peer auth, least privilege (remediation side), blast radius, audit | *(Gokul)* | | |
 | Adversarial Evals | A1, A2, A5, A6, A7 (Triage side); A3, A4 *(Gokul)* | `evals/attacks/triage_attacks.py` (L129-L189), `evals/attacks/results/<model>/*.json`, `evals/attacks/TRIAGE_ATTACKS_REPORT.md` | `run_one`, `run_a7` | Guards on / target-off / all-off / raw × 3 runs × 2 models; rubber-stamp approver; full traces |
-| Evaluation Harness | Custom harness + baselines + ablations | *(Gokul)*; ablation switches in `pagerpilot/config.py` | `TriageSettings` (`use_rag`, `use_memory`, `max_replans`) | |
+| Evaluation Harness | Custom harness: 6 systems (full, 3 ablations, B1 single-shot, B0 restart-all) × 12 faults × 3 variants | `evals/harness/run.py` (L61-L126), `evals/harness/backends.py` (L50-L92, L95-L213), `evals/harness/metrics.py` (L19-L26, L48-L65, L74-L134), `evals/harness/systems.py`, `evals/harness/REPRODUCE.md`, `evals/results/*/SUMMARY.md` | `OfflineBackend`, `LiveBackend`, `score`, `aggregate` | Recovery rate (Wilson CI, mean ± sd over runs), root-cause accuracy, collateral actions, TTR p50/p95, replans, tokens in/out, cost, memory effect; live backend drives the chaos CLI *(Gokul)* |
 | Deployment / Persistence | Docker Compose + opsdb volume | `docker/app.Dockerfile`, `compose.dev.yaml`, `docs/DEPLOY_TRIAGE.md`, `pagerpilot/memory/store.py` (L144-L157), `pagerpilot/triage/service.py` (L165-L215) | `OpsDB`, `AsyncPostgresSaver` | Memory + paused approvals survive restart |
 
 ## Attribution

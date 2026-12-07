@@ -33,7 +33,11 @@ services:
       APPROVAL_UI_URL: ${APPROVAL_UI_URL}
       APPROVAL_WEBHOOK_URL: ${APPROVAL_WEBHOOK_URL}
       VERIFY_STABLE_S: ${VERIFY_STABLE_S:-60}
+      USE_RAG: ${USE_RAG:-true}            # ablation switches set by the eval harness (evals/harness/REPRODUCE.md)
+      USE_MEMORY: ${USE_MEMORY:-true}
+      MAX_REPLANS: ${MAX_REPLANS:-3}
       # NO APPROVAL_HMAC_SECRET here: Triage refuses to start if it can see it (G1).
+    ports: ["127.0.0.1:9300:9300"]       # host access for the eval harness only
     depends_on: { opsdb: { condition: service_healthy } }
     networks: [control]          # NOT on the shop network: reaches the shop only via observer (read) and remediation (A2A)
 
@@ -66,6 +70,7 @@ services:
       SHOP_API_URL: http://api:8000
       SHOP_REDIS_URL: redis://observer:${REDIS_OBSERVER_PW}@redis:6379/0     # read-only ACL user
       SHOP_DB_DSN: postgresql://observer:${PG_OBSERVER_PW}@appdb:5432/shop   # role with pg_monitor only
+    ports: ["127.0.0.1:9200:9200"]       # host access for the eval harness only
     networks: [shop, control]
 
   poller:

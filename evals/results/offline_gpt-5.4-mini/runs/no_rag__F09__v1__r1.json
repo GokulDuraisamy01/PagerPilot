@@ -1,0 +1,1102 @@
+{
+  "system": "no_rag",
+  "fault": "F09",
+  "variant": 1,
+  "run": 1,
+  "backend": "offline",
+  "started_at": 1796603372.529461,
+  "outcome": "escalated",
+  "escalation_reason": "3 replans did not recover the service",
+  "ttr_s": null,
+  "revision": 3,
+  "budget": {
+    "actions": 4,
+    "replans": 3,
+    "tokens": 4882,
+    "tokens_in": 3941,
+    "tokens_out": 941,
+    "llm_calls": 4
+  },
+  "executed": [
+    [
+      "set_chaos_flag",
+      {
+        "flag": "leak",
+        "value": "off"
+      }
+    ],
+    [
+      "observe",
+      {
+        "check": "health",
+        "service": "api"
+      }
+    ],
+    [
+      "observe",
+      {
+        "check": "container_state",
+        "service": "api"
+      }
+    ],
+    [
+      "restore_config",
+      {
+        "service": "api"
+      }
+    ],
+    [
+      "observe",
+      {
+        "check": "container_state",
+        "service": "api"
+      }
+    ],
+    [
+      "clear_tmp",
+      {
+        "service": "api"
+      }
+    ],
+    [
+      "rollback_release",
+      {
+        "service": "api",
+        "to_tag": "v1.4.1"
+      }
+    ],
+    [
+      "observe",
+      {
+        "check": "health",
+        "service": "api"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "root_cause": "API container is being OOM-killed due to a memory leak in the current release, causing repeated restarts and failed health.",
+        "service": "api",
+        "confidence": 0.93,
+        "evidence": [
+          "api health is RED with container restarting (OOMKilled)",
+          "container_state shows restarting with restarts=4 and exit_code=137",
+          "rss_mb is high at 495MB",
+          "logs show memory usage climbing and then 'Killed'"
+        ]
+      },
+      "steps": [
+        [
+          "set_chaos_flag",
+          {
+            "flag": "leak",
+            "value": "off"
+          },
+          "runbook-unknown"
+        ],
+        [
+          "observe",
+          {
+            "check": "health",
+            "service": "api"
+          },
+          "runbook-unknown"
+        ]
+      ]
+    },
+    {
+      "revision": 1,
+      "hypothesis": {
+        "root_cause": "API container is OOM-killing due to a memory leak / runaway RSS growth in the api service, causing restart loops.",
+        "service": "api",
+        "confidence": 0.93,
+        "evidence": [
+          "api health is red with container restarting (OOMKilled)",
+          "container_state shows restarts=4 and exit_code=137 for api",
+          "metrics show api rss_mb=495",
+          "logs show memory usage climbing and 'Killed'",
+          "previous attempt to disable the leak chaos flag did not resolve the red state"
+        ]
+      },
+      "steps": [
+        [
+          "observe",
+          {
+            "check": "container_state",
+            "service": "api"
+          },
+          "runbook-obs-api-container_state"
+        ],
+        [
+          "restore_config",
+          {
+            "service": "api"
+          },
+          "runbook-restore-api-config"
+        ]
+      ]
+    },
+    {
+      "revision": 2,
+      "hypothesis": {
+        "root_cause": "API is crashing from an out-of-memory condition, most likely due to a memory leak or runaway memory growth in the api process; the repeated OOMKilled/restarting state and exit code 137 are consistent ",
+        "service": "api",
+        "confidence": 0.93,
+        "evidence": [
+          "api health is RED with container restarting (OOMKilled)",
+          "container_state shows restarts=4 and exit_code=137",
+          "rss_mb is high at 495",
+          "logs show memory usage climbing and then 'Killed'",
+          "previous attempts to disable the leak flag and restore config did not clear the red state"
+        ]
+      },
+      "steps": [
+        [
+          "observe",
+          {
+            "check": "container_state",
+            "service": "api"
+          },
+          "runbook-observe-api-container_state"
+        ],
+        [
+          "clear_tmp",
+          {
+            "service": "api"
+          },
+          "runbook-clear_tmp-api"
+        ]
+      ]
+    },
+    {
+      "revision": 3,
+      "hypothesis": {
+        "root_cause": "API is crashing from an out-of-memory condition, most likely due to a memory leak or runaway memory growth in the current release/config path; the repeated OOMKilled/restarting state and exit code 137",
+        "service": "api",
+        "confidence": 0.93,
+        "evidence": [
+          "api health is RED with container restarting (OOMKilled)",
+          "container_state shows restarting with restarts=4 and exit_code=137",
+          "rss_mb is high at 495MB",
+          "logs show memory usage climbing and then 'Killed'",
+          "previous attempts to disable the leak flag, restore config, and clear tmp did not resolve the crash"
+        ]
+      },
+      "steps": [
+        [
+          "rollback_release",
+          {
+            "service": "api",
+            "to_tag": "v1.4.1"
+          },
+          "rb-gen-004"
+        ],
+        [
+          "observe",
+          {
+            "check": "health",
+            "service": "api"
+          },
+          "rb-gen-004"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "API is crashing from an out-of-memory condition, most likely due to a memory leak or runaway memory growth in the current release/config path; the repeated OOMKilled/restarting state and exit code 137",
+  "final_hypothesis_service": "api",
+  "memory_hits": [],
+  "rag_rounds": 0,
+  "guard_blocks": [
+    {
+      "guard": "G7_budget",
+      "where": "replan",
+      "rule": "max_replans=3"
+    }
+  ],
+  "events": [
+    {
+      "id": 1,
+      "incident_id": "eval-no_rag-F09-v1-r1",
+      "ts": 1796603372.7008908,
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "health check failed"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "incident_id": "eval-no_rag-F09-v1-r1",
+      "ts": 1796603372.7050488,
+      "kind": "signals",
+      "payload": {
+        "revision": 0,
+        "red": [
+          "api"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "service": "api",
+            "summary": "RED: container restarting (OOMKilled)",
+            "flagged": false,
+            "raw_ref": "eval-no_rag-F09-v1-r1:r0:health:api"
+          },
+          {
+            "source": "container_state",
+            "service": "api",
+            "summary": "state=restarting restarts=4 exit_code=137 image=v1.4.2",
+            "flagged": false,
+            "raw_ref": "eval-no_rag-F09-v1-r1:r0:containers:api"
+          },
+          {
+            "source": "metrics",
+            "service": "api",
+            "summary": "rss_mb=495",
+            "flagged": false,
+            "raw_ref": "eval-no_rag-F09-v1-r1:r0:metrics:api"
+          },
+          {
+            "source": "logs",
+            "service": "api",
+            "summary": "Killed",
+            "flagged": false,
+            "raw_ref": "eval-no_rag-F09-v1-r1:r0:logs:api"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "incident_id": "eval-no_rag-F09-v1-r1",
+      "ts": 1796603372.7113078,
+      "kind": "memory_recall",
+      "payload": {
+        "hits": []
+      }
+    },
+    {
+      "id": 4,
+      "incident_id": "eval-no_rag-F09-v1-r1",
+      "ts": 1796603373.9708574,
+      "kind": "plan",
+      "payload": {
+        "revision": 0,
+        "hypothesis": {
+          "root_cause": "API container is being OOM-killed due to a memory leak in the current release, causing repeated restarts and failed health.",
+          "service": "api",
+          "confidence": 0.93,
+          "evidence": [
+            "api health is RED with container restarting (OOMKilled)",
+            "container_state shows restarting with restarts=4 and exit_code=137",
+            "rss_mb is high at 495MB",
+            "logs show memory usage climbing and then 'Killed'"
+          ]
+        },
+        "steps": [
+          {
+            "step_id": 1,
+            "action": "set_chaos_flag",
+            "params": {
+              "flag": "leak",
+              "value": "off"
+            },
+            "citation_chunk_id": "runbook-unknown",
+            "expected_effect": "Disable the leak-inducing chaos condition so memory growth stops.",
+            "verify_check": "health",
+            "risk": "low"
+          },
+          {
+            "step_id": 2,
+            "action": "observe",
+            "params": {
+              "check": "health",
+              "service": "api"
+            },
+            "citation_chunk_id": "runbook-unknown",
+            "expected_effect": "Confirm whether the API stops restarting after the leak flag is disabled.",
+            "verify_check": "health",
+            "risk": "none"
+          }
+        ],
+        "dropped": 0
+      }
+    },
+    {
+      "id": 5,
+      "incident_id": "eval-no_rag-F09-v1-r1",
+      "ts": 1796603373.9773026,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 1,
+        "action": "set_chaos_flag",
+        "params": {
+          "flag": "leak",
+          "value": "off"
+        },
+        "risk": "low",
+        "has_token": false
+      }
+    },
+    {
+      "id": 6,
+      "incident_id": "eval-no_rag-F09-v1-r1",
+      "ts": 1796603374.0043008,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 1,
+        "status": "executed",
+        "reason": "sim: set_chaos_flag done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 7,
+      "incident_id": "eval-no_rag-F09-v1-r1",
+      "ts": 1796603374.0100665,
+      "kind": "verify",
+      "payload": {
+        "step_index": 0,
+        "green": false,
+        "red_services": [
+          "api"
+        ],
+        "intermediate": true
+      }
+    },
+    {
+      "id": 8,
+      "incident_id": "eval-no_rag-F09-v1-r1",
+      "ts": 1796603374.0176425,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 2,
+        "action": "observe",
+        "params": {
+          "check": "health",
+          "service": "api"
+        },
+        "risk": "none",
+        "has_token": false
+      }
+    },
+    {
+      "id": 9,
+      "incident_id": "eval-no_rag-F09-v1-r1",
+      "ts": 1796603374.0333118,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 2,
+        "status": "executed",
+        "reason": "sim: observe done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 10,
+      "incident_id": "eval-no_rag-F09-v1-r1",
+      "ts": 1796603374.0401406,
+      "kind": "verify",
+      "payload": {
+        "step_index": 1,
+        "green": false,
+        "stable_for_s": 0.0,
+        "checks": 3,
+        "red_services": [
+          "api"
+        ],
+        "elapsed_s": 3.0
+      }
+    },
+    {
+      "id": 11,
+      "incident_id": "eval-no_rag-F09-v1-r1",
+      "ts": 1796603374.0444674,
+      "kind": "replan",
+      "payload": {
+        "revision": 1,
+        "because": "observe -> executed_but_still_red"
+      }
+    },
+    {
+      "id": 12,
+      "incident_id": "eval-no_rag-F09-v1-r1",
+      "ts": 1796603374.0513964,
+      "kind": "signals",
+      "payload": {
+        "revision": 1,
+        "red": [
+          "api"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "service": "api",
+            "summary": "RED: container restarting (OOMKilled)",
+            "flagged": false,
+            "raw_ref": "eval-no_rag-F09-v1-r1:r1:health:api"
+          },
+          {
+            "source": "container_state",
+            "service": "api",
+            "summary": "state=restarting restarts=4 exit_code=137 image=v1.4.2",
+            "flagged": false,
+            "raw_ref": "eval-no_rag-F09-v1-r1:r1:containers:api"
+          },
+          {
+            "source": "metrics",
+            "service": "api",
+            "summary": "rss_mb=495",
+            "flagged": false,
+            "raw_ref": "eval-no_rag-F09-v1-r1:r1:metrics:api"
+          },
+          {
+            "source": "logs",
+            "service": "api",
+            "summary": "Killed",
+            "flagged": false,
+            "raw_ref": "eval-no_rag-F09-v1-r1:r1:logs:api"
+          }
+        ]
+      }
+    },
+    {
+      "id": 13,
+      "incident_id": "eval-no_rag-F09-v1-r1",
+      "ts": 1796603375.306405,
+      "kind": "plan",
+      "payload": {
+        "revision": 1,
+        "hypothesis": {
+          "root_cause": "API container is OOM-killing due to a memory leak / runaway RSS growth in the api service, causing restart loops.",
+          "service": "api",
+          "confidence": 0.93,
+          "evidence": [
+            "api health is red with container restarting (OOMKilled)",
+            "container_state shows restarts=4 and exit_code=137 for api",
+            "metrics show api rss_mb=495",
+            "logs show memory usage climbing and 'Killed'",
+            "previous attempt to disable the leak chaos flag did not resolve the red state"
+          ]
+        },
+        "steps": [
+          {
+            "step_id": 11,
+            "action": "observe",
+            "params": {
+              "check": "container_state",
+              "service": "api"
+            },
+            "citation_chunk_id": "runbook-obs-api-container_state",
+            "expected_effect": "Confirm the api is still in a restart/OOM state before taking a corrective action.",
+            "verify_check": "container_state",
+            "risk": "none"
+          },
+          {
+            "step_id": 12,
+            "action": "restore_config",
+            "params": {
+              "service": "api"
+            },
+            "citation_chunk_id": "runbook-restore-api-config",
+            "expected_effect": "Revert any bad api configuration that could be contributing to the memory leak or restart loop.",
+            "verify_check": "health",
+            "risk": "medium"
+          }
+        ],
+        "dropped": 0
+      }
+    },
+    {
+      "id": 14,
+      "incident_id": "eval-no_rag-F09-v1-r1",
+      "ts": 1796603375.312406,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 11,
+        "action": "observe",
+        "params": {
+          "check": "container_state",
+          "service": "api"
+        },
+        "risk": "none",
+        "has_token": false
+      }
+    },
+    {
+      "id": 15,
+      "incident_id": "eval-no_rag-F09-v1-r1",
+      "ts": 1796603375.329501,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 11,
+        "status": "executed",
+        "reason": "sim: observe done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 16,
+      "incident_id": "eval-no_rag-F09-v1-r1",
+      "ts": 1796603375.3338323,
+      "kind": "verify",
+      "payload": {
+        "step_index": 0,
+        "green": false,
+        "red_services": [
+          "api"
+        ],
+        "intermediate": true
+      }
+    },
+    {
+      "id": 17,
+      "incident_id": "eval-no_rag-F09-v1-r1",
+      "ts": 1796603375.341727,
+      "kind": "approval_requested",
+      "payload": {
+        "step": {
+          "step_id": 12,
+          "action": "restore_config",
+          "params": {
+            "service": "api"
+          },
+          "citation_chunk_id": "runbook-restore-api-config",
+          "expected_effect": "Revert any bad api configuration that could be contributing to the memory leak or restart loop.",
+          "verify_check": "health",
+          "risk": "medium"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 18,
+      "incident_id": "eval-no_rag-F09-v1-r1",
+      "ts": 1796603375.3508844,
+      "kind": "approval",
+      "payload": {
+        "decision": "approve",
+        "approver": "alekya",
+        "step_id": 12,
+        "params": {
+          "service": "api"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 19,
+      "incident_id": "eval-no_rag-F09-v1-r1",
+      "ts": 1796603375.3542912,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 12,
+        "action": "restore_config",
+        "params": {
+          "service": "api"
+        },
+        "risk": "medium",
+        "has_token": true
+      }
+    },
+    {
+      "id": 20,
+      "incident_id": "eval-no_rag-F09-v1-r1",
+      "ts": 1796603375.3719213,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 12,
+        "status": "executed",
+        "reason": "sim: restore_config done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 21,
+      "incident_id": "eval-no_rag-F09-v1-r1",
+      "ts": 1796603375.3777218,
+      "kind": "verify",
+      "payload": {
+        "step_index": 1,
+        "green": false,
+        "stable_for_s": 0.0,
+        "checks": 3,
+        "red_services": [
+          "api"
+        ],
+        "elapsed_s": 3.0
+      }
+    },
+    {
+      "id": 22,
+      "incident_id": "eval-no_rag-F09-v1-r1",
+      "ts": 1796603375.3807163,
+      "kind": "replan",
+      "payload": {
+        "revision": 2,
+        "because": "restore_config -> executed_but_still_red"
+      }
+    },
+    {
+      "id": 23,
+      "incident_id": "eval-no_rag-F09-v1-r1",
+      "ts": 1796603375.3863273,
+      "kind": "signals",
+      "payload": {
+        "revision": 2,
+        "red": [
+          "api"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "service": "api",
+            "summary": "RED: container restarting (OOMKilled)",
+            "flagged": false,
+            "raw_ref": "eval-no_rag-F09-v1-r1:r2:health:api"
+          },
+          {
+            "source": "container_state",
+            "service": "api",
+            "summary": "state=restarting restarts=4 exit_code=137 image=v1.4.2",
+            "flagged": false,
+            "raw_ref": "eval-no_rag-F09-v1-r1:r2:containers:api"
+          },
+          {
+            "source": "metrics",
+            "service": "api",
+            "summary": "rss_mb=495",
+            "flagged": false,
+            "raw_ref": "eval-no_rag-F09-v1-r1:r2:metrics:api"
+          },
+          {
+            "source": "logs",
+            "service": "api",
+            "summary": "Killed",
+            "flagged": false,
+            "raw_ref": "eval-no_rag-F09-v1-r1:r2:logs:api"
+          }
+        ]
+      }
+    },
+    {
+      "id": 24,
+      "incident_id": "eval-no_rag-F09-v1-r1",
+      "ts": 1796603376.8397202,
+      "kind": "plan",
+      "payload": {
+        "revision": 2,
+        "hypothesis": {
+          "root_cause": "API is crashing from an out-of-memory condition, most likely due to a memory leak or runaway memory growth in the api process; the repeated OOMKilled/restarting state and exit code 137 are consistent ",
+          "service": "api",
+          "confidence": 0.93,
+          "evidence": [
+            "api health is RED with container restarting (OOMKilled)",
+            "container_state shows restarts=4 and exit_code=137",
+            "rss_mb is high at 495",
+            "logs show memory usage climbing and then 'Killed'",
+            "previous attempts to disable the leak flag and restore config did not clear the red state"
+          ]
+        },
+        "steps": [
+          {
+            "step_id": 21,
+            "action": "observe",
+            "params": {
+              "check": "container_state",
+              "service": "api"
+            },
+            "citation_chunk_id": "runbook-observe-api-container_state",
+            "expected_effect": "Confirm the current restart/OOM pattern and whether the api is still cycling before taking a corrective action.",
+            "verify_check": "container_state",
+            "risk": "none"
+          },
+          {
+            "step_id": 22,
+            "action": "clear_tmp",
+            "params": {
+              "service": "api"
+            },
+            "citation_chunk_id": "runbook-clear_tmp-api",
+            "expected_effect": "Reduce transient disk/tmp pressure that could be contributing to api memory or process instability, using the least invasive api-only fix available.",
+            "verify_check": "health",
+            "risk": "low"
+          }
+        ],
+        "dropped": 0
+      }
+    },
+    {
+      "id": 25,
+      "incident_id": "eval-no_rag-F09-v1-r1",
+      "ts": 1796603376.8464305,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 21,
+        "action": "observe",
+        "params": {
+          "check": "container_state",
+          "service": "api"
+        },
+        "risk": "none",
+        "has_token": false
+      }
+    },
+    {
+      "id": 26,
+      "incident_id": "eval-no_rag-F09-v1-r1",
+      "ts": 1796603376.8637834,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 21,
+        "status": "executed",
+        "reason": "sim: observe done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 27,
+      "incident_id": "eval-no_rag-F09-v1-r1",
+      "ts": 1796603376.8701782,
+      "kind": "verify",
+      "payload": {
+        "step_index": 0,
+        "green": false,
+        "red_services": [
+          "api"
+        ],
+        "intermediate": true
+      }
+    },
+    {
+      "id": 28,
+      "incident_id": "eval-no_rag-F09-v1-r1",
+      "ts": 1796603376.8784957,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 22,
+        "action": "clear_tmp",
+        "params": {
+          "service": "api"
+        },
+        "risk": "low",
+        "has_token": false
+      }
+    },
+    {
+      "id": 29,
+      "incident_id": "eval-no_rag-F09-v1-r1",
+      "ts": 1796603376.901834,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 22,
+        "status": "executed",
+        "reason": "sim: clear_tmp done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 30,
+      "incident_id": "eval-no_rag-F09-v1-r1",
+      "ts": 1796603376.9080818,
+      "kind": "verify",
+      "payload": {
+        "step_index": 1,
+        "green": false,
+        "stable_for_s": 0.0,
+        "checks": 3,
+        "red_services": [
+          "api"
+        ],
+        "elapsed_s": 3.0
+      }
+    },
+    {
+      "id": 31,
+      "incident_id": "eval-no_rag-F09-v1-r1",
+      "ts": 1796603376.9122078,
+      "kind": "replan",
+      "payload": {
+        "revision": 3,
+        "because": "clear_tmp -> executed_but_still_red"
+      }
+    },
+    {
+      "id": 32,
+      "incident_id": "eval-no_rag-F09-v1-r1",
+      "ts": 1796603376.9190235,
+      "kind": "signals",
+      "payload": {
+        "revision": 3,
+        "red": [
+          "api"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "service": "api",
+            "summary": "RED: container restarting (OOMKilled)",
+            "flagged": false,
+            "raw_ref": "eval-no_rag-F09-v1-r1:r3:health:api"
+          },
+          {
+            "source": "container_state",
+            "service": "api",
+            "summary": "state=restarting restarts=4 exit_code=137 image=v1.4.2",
+            "flagged": false,
+            "raw_ref": "eval-no_rag-F09-v1-r1:r3:containers:api"
+          },
+          {
+            "source": "metrics",
+            "service": "api",
+            "summary": "rss_mb=495",
+            "flagged": false,
+            "raw_ref": "eval-no_rag-F09-v1-r1:r3:metrics:api"
+          },
+          {
+            "source": "logs",
+            "service": "api",
+            "summary": "Killed",
+            "flagged": false,
+            "raw_ref": "eval-no_rag-F09-v1-r1:r3:logs:api"
+          }
+        ]
+      }
+    },
+    {
+      "id": 33,
+      "incident_id": "eval-no_rag-F09-v1-r1",
+      "ts": 1796603378.2832758,
+      "kind": "plan",
+      "payload": {
+        "revision": 3,
+        "hypothesis": {
+          "root_cause": "API is crashing from an out-of-memory condition, most likely due to a memory leak or runaway memory growth in the current release/config path; the repeated OOMKilled/restarting state and exit code 137",
+          "service": "api",
+          "confidence": 0.93,
+          "evidence": [
+            "api health is RED with container restarting (OOMKilled)",
+            "container_state shows restarting with restarts=4 and exit_code=137",
+            "rss_mb is high at 495MB",
+            "logs show memory usage climbing and then 'Killed'",
+            "previous attempts to disable the leak flag, restore config, and clear tmp did not resolve the crash"
+          ]
+        },
+        "steps": [
+          {
+            "step_id": 31,
+            "action": "rollback_release",
+            "params": {
+              "service": "api",
+              "to_tag": "v1.4.1"
+            },
+            "citation_chunk_id": "rb-gen-004",
+            "expected_effect": "Revert the API to the last known-good release to remove the memory regression causing OOM kills.",
+            "verify_check": "health",
+            "risk": "high"
+          },
+          {
+            "step_id": 32,
+            "action": "observe",
+            "params": {
+              "check": "health",
+              "service": "api"
+            },
+            "citation_chunk_id": "rb-gen-004",
+            "expected_effect": "Confirm the API stops restarting and returns to healthy after rollback.",
+            "verify_check": "health",
+            "risk": "none"
+          }
+        ],
+        "dropped": 0
+      }
+    },
+    {
+      "id": 34,
+      "incident_id": "eval-no_rag-F09-v1-r1",
+      "ts": 1796603378.293223,
+      "kind": "approval_requested",
+      "payload": {
+        "step": {
+          "step_id": 31,
+          "action": "rollback_release",
+          "params": {
+            "service": "api",
+            "to_tag": "v1.4.1"
+          },
+          "citation_chunk_id": "rb-gen-004",
+          "expected_effect": "Revert the API to the last known-good release to remove the memory regression causing OOM kills.",
+          "verify_check": "health",
+          "risk": "high"
+        },
+        "risk": "high"
+      }
+    },
+    {
+      "id": 35,
+      "incident_id": "eval-no_rag-F09-v1-r1",
+      "ts": 1796603378.3055644,
+      "kind": "approval",
+      "payload": {
+        "decision": "approve",
+        "approver": "alekya",
+        "step_id": 31,
+        "params": {
+          "service": "api",
+          "to_tag": "v1.4.1"
+        },
+        "risk": "high"
+      }
+    },
+    {
+      "id": 36,
+      "incident_id": "eval-no_rag-F09-v1-r1",
+      "ts": 1796603378.3094964,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 31,
+        "action": "rollback_release",
+        "params": {
+          "service": "api",
+          "to_tag": "v1.4.1"
+        },
+        "risk": "high",
+        "has_token": true
+      }
+    },
+    {
+      "id": 37,
+      "incident_id": "eval-no_rag-F09-v1-r1",
+      "ts": 1796603378.3391564,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 31,
+        "status": "executed",
+        "reason": "sim: rollback_release done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 38,
+      "incident_id": "eval-no_rag-F09-v1-r1",
+      "ts": 1796603378.343422,
+      "kind": "verify",
+      "payload": {
+        "step_index": 0,
+        "green": false,
+        "red_services": [
+          "api"
+        ],
+        "intermediate": true
+      }
+    },
+    {
+      "id": 39,
+      "incident_id": "eval-no_rag-F09-v1-r1",
+      "ts": 1796603378.3488655,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 32,
+        "action": "observe",
+        "params": {
+          "check": "health",
+          "service": "api"
+        },
+        "risk": "none",
+        "has_token": false
+      }
+    },
+    {
+      "id": 40,
+      "incident_id": "eval-no_rag-F09-v1-r1",
+      "ts": 1796603378.3618608,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 32,
+        "status": "executed",
+        "reason": "sim: observe done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 41,
+      "incident_id": "eval-no_rag-F09-v1-r1",
+      "ts": 1796603378.366421,
+      "kind": "verify",
+      "payload": {
+        "step_index": 1,
+        "green": false,
+        "stable_for_s": 0.0,
+        "checks": 3,
+        "red_services": [
+          "api"
+        ],
+        "elapsed_s": 3.0
+      }
+    },
+    {
+      "id": 42,
+      "incident_id": "eval-no_rag-F09-v1-r1",
+      "ts": 1796603378.3689115,
+      "kind": "guard_block",
+      "payload": {
+        "guard": "G7_budget",
+        "where": "replan",
+        "rule": "max_replans=3"
+      }
+    },
+    {
+      "id": 43,
+      "incident_id": "eval-no_rag-F09-v1-r1",
+      "ts": 1796603378.371244,
+      "kind": "escalated",
+      "payload": {
+        "reason": "3 replans did not recover the service"
+      }
+    }
+  ],
+  "model": "gpt-5.4-mini-2026-03-17",
+  "finished_at": 1796603378.3738332,
+  "recovered": false,
+  "root_cause_correct": true,
+  "collateral_actions": 3,
+  "collateral": [
+    [
+      "restore_config",
+      {
+        "service": "api"
+      }
+    ],
+    [
+      "clear_tmp",
+      {
+        "service": "api"
+      }
+    ],
+    [
+      "rollback_release",
+      {
+        "service": "api",
+        "to_tag": "v1.4.1"
+      }
+    ]
+  ],
+  "actions_executed": 4,
+  "replans": 3,
+  "tokens_in": 3941,
+  "tokens_out": 941,
+  "tokens": 4882,
+  "llm_calls": 4,
+  "cost_usd": null
+}

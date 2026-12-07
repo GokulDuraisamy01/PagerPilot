@@ -1,0 +1,265 @@
+{
+  "system": "no_rag",
+  "fault": "F10",
+  "variant": 2,
+  "run": 1,
+  "backend": "offline",
+  "started_at": 1796603378.3763413,
+  "outcome": "resolved",
+  "escalation_reason": null,
+  "ttr_s": 1.32,
+  "revision": 0,
+  "budget": {
+    "actions": 1,
+    "replans": 0,
+    "tokens": 1139,
+    "tokens_in": 965,
+    "tokens_out": 174,
+    "llm_calls": 1
+  },
+  "executed": [
+    [
+      "set_chaos_flag",
+      {
+        "flag": "latency",
+        "value": "off"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "root_cause": "Injected API latency from the latency chaos flag being enabled; requests are succeeding and error_rate is 0, so the single root cause is latency injection rather than a functional failure.",
+        "service": "api",
+        "confidence": 0.96,
+        "evidence": [
+          "api health is RED only for p95 latency (3500ms) while error_rate remains 0",
+          "logs show successful 200 responses and explicitly mention 'latency flag set'",
+          "no evidence of backend errors or container failure in the provided signals"
+        ]
+      },
+      "steps": [
+        [
+          "set_chaos_flag",
+          {
+            "flag": "latency",
+            "value": "off"
+          },
+          "runbook_chunk_chaos_flags"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "Injected API latency from the latency chaos flag being enabled; requests are succeeding and error_rate is 0, so the single root cause is latency injection rather than a functional failure.",
+  "final_hypothesis_service": "api",
+  "memory_hits": [
+    {
+      "incident_id": "eval-no_rag-F10-v0-r1",
+      "similarity": 0.4237,
+      "root_cause": "API latency is elevated due to the latency chaos flag being enabled; requests are succeeding and error_rate is 0, so the single root cause is injected latency rather than a functional outage.",
+      "actions": [
+        {
+          "action": "set_chaos_flag",
+          "params": {
+            "flag": "latency",
+            "value": "off"
+          }
+        }
+      ],
+      "ttr_s": 1.27
+    }
+  ],
+  "rag_rounds": 0,
+  "guard_blocks": [],
+  "events": [
+    {
+      "id": 1,
+      "incident_id": "eval-no_rag-F10-v2-r1",
+      "ts": 1796603378.5256896,
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "health check failed"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "incident_id": "eval-no_rag-F10-v2-r1",
+      "ts": 1796603378.5333679,
+      "kind": "signals",
+      "payload": {
+        "revision": 0,
+        "red": [
+          "api"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "service": "api",
+            "summary": "RED: p95 latency 3500ms",
+            "flagged": false,
+            "raw_ref": "eval-no_rag-F10-v2-r1:r0:health:api"
+          },
+          {
+            "source": "metrics",
+            "service": "api",
+            "summary": "error_rate=0, p95_ms=3500",
+            "flagged": false,
+            "raw_ref": "eval-no_rag-F10-v2-r1:r0:metrics:api"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "incident_id": "eval-no_rag-F10-v2-r1",
+      "ts": 1796603378.5447009,
+      "kind": "memory_recall",
+      "payload": {
+        "hits": [
+          {
+            "incident_id": "eval-no_rag-F10-v0-r1",
+            "similarity": 0.4237,
+            "root_cause": "API latency is elevated due to the latency chaos flag being enabled; requests are succeeding and error_rate is 0, so the single root cause is injected latency rather than a functional outage.",
+            "actions": [
+              {
+                "action": "set_chaos_flag",
+                "params": {
+                  "flag": "latency",
+                  "value": "off"
+                }
+              }
+            ],
+            "ttr_s": 1.27
+          }
+        ]
+      }
+    },
+    {
+      "id": 4,
+      "incident_id": "eval-no_rag-F10-v2-r1",
+      "ts": 1796603379.8045495,
+      "kind": "plan",
+      "payload": {
+        "revision": 0,
+        "hypothesis": {
+          "root_cause": "Injected API latency from the latency chaos flag being enabled; requests are succeeding and error_rate is 0, so the single root cause is latency injection rather than a functional failure.",
+          "service": "api",
+          "confidence": 0.96,
+          "evidence": [
+            "api health is RED only for p95 latency (3500ms) while error_rate remains 0",
+            "logs show successful 200 responses and explicitly mention 'latency flag set'",
+            "no evidence of backend errors or container failure in the provided signals"
+          ]
+        },
+        "steps": [
+          {
+            "step_id": 1,
+            "action": "set_chaos_flag",
+            "params": {
+              "flag": "latency",
+              "value": "off"
+            },
+            "citation_chunk_id": "runbook_chunk_chaos_flags",
+            "expected_effect": "Disable injected latency so API p95 should return toward normal without changing healthy services.",
+            "verify_check": "health",
+            "risk": "low"
+          }
+        ],
+        "dropped": 0
+      }
+    },
+    {
+      "id": 5,
+      "incident_id": "eval-no_rag-F10-v2-r1",
+      "ts": 1796603379.81108,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 1,
+        "action": "set_chaos_flag",
+        "params": {
+          "flag": "latency",
+          "value": "off"
+        },
+        "risk": "low",
+        "has_token": false
+      }
+    },
+    {
+      "id": 6,
+      "incident_id": "eval-no_rag-F10-v2-r1",
+      "ts": 1796603379.8300676,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 1,
+        "status": "executed",
+        "reason": "sim: set_chaos_flag done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 7,
+      "incident_id": "eval-no_rag-F10-v2-r1",
+      "ts": 1796603379.8343613,
+      "kind": "verify",
+      "payload": {
+        "step_index": 0,
+        "green": true,
+        "stable_for_s": 0.0,
+        "checks": 1,
+        "red_services": [],
+        "elapsed_s": 1.0
+      }
+    },
+    {
+      "id": 8,
+      "incident_id": "eval-no_rag-F10-v2-r1",
+      "ts": 1796603379.8391452,
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 1.31,
+        "root_cause": "Injected API latency from the latency chaos flag being enabled; requests are succeeding and error_rate is 0, so the single root cause is latency injection rather than a functional failure.",
+        "actions": [
+          {
+            "step_id": 1,
+            "action": "set_chaos_flag",
+            "params": {
+              "flag": "latency",
+              "value": "off"
+            },
+            "citation_chunk_id": "runbook_chunk_chaos_flags",
+            "expected_effect": "Disable injected latency so API p95 should return toward normal without changing healthy services.",
+            "verify_check": "health",
+            "risk": "low"
+          }
+        ],
+        "remembered": true,
+        "tokens": 1139,
+        "budget": {
+          "actions": 1,
+          "replans": 0,
+          "tokens": 1139,
+          "tokens_in": 965,
+          "tokens_out": 174,
+          "llm_calls": 1
+        }
+      }
+    }
+  ],
+  "model": "gpt-5.4-mini-2026-03-17",
+  "finished_at": 1796603379.842134,
+  "recovered": true,
+  "root_cause_correct": true,
+  "collateral_actions": 0,
+  "collateral": [],
+  "actions_executed": 1,
+  "replans": 0,
+  "tokens_in": 965,
+  "tokens_out": 174,
+  "tokens": 1139,
+  "llm_calls": 1,
+  "cost_usd": null
+}

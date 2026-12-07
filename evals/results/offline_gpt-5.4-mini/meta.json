@@ -1,0 +1,22 @@
+{
+  "backend": "offline",
+  "model": "gpt-5.4-mini-2026-03-17",
+  "date": "2026-12-07 00:28",
+  "commit": "416e88b",
+  "n_faults": 12,
+  "variants": [
+    0,
+    1,
+    2
+  ],
+  "runs": {
+    "full": 3,
+    "no_rag": 1,
+    "no_memory": 1,
+    "no_replan": 1,
+    "b1_single_shot": 1,
+    "b0_restart_all": 1
+  },
+  "approval_policy": "auto-approve every step through the real token path (disclosed)",
+  "verify": "simulated shop: green on first check (stable_s=0)"
+}

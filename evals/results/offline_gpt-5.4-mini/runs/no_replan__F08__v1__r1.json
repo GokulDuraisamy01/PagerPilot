@@ -1,0 +1,280 @@
+{
+  "system": "no_replan",
+  "fault": "F08",
+  "variant": 1,
+  "run": 1,
+  "backend": "offline",
+  "started_at": 1796603435.9970627,
+  "outcome": "resolved",
+  "escalation_reason": null,
+  "ttr_s": 3.22,
+  "revision": 0,
+  "budget": {
+    "actions": 1,
+    "replans": 0,
+    "tokens": 2686,
+    "tokens_in": 2386,
+    "tokens_out": 300,
+    "llm_calls": 2
+  },
+  "executed": [
+    [
+      "clear_tmp",
+      {
+        "service": "api"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "root_cause": "API failures are caused by the API temp filesystem being full (/tmp/shop), leading to OSError 28 and 503s; this is a single root cause affecting the api service.",
+        "service": "api",
+        "confidence": 0.98,
+        "evidence": [
+          "api /health returns 503 with OSError 28 No space left on device",
+          "metrics show api tmp_disk_pct=100",
+          "logs show upload staging file creation failing in /tmp/shop with tmp full"
+        ]
+      },
+      "steps": [
+        [
+          "clear_tmp",
+          {
+            "service": "api"
+          },
+          "rb-api-002"
+        ],
+        [
+          "observe",
+          {
+            "check": "health",
+            "service": "api"
+          },
+          "rb-api-002"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "API failures are caused by the API temp filesystem being full (/tmp/shop), leading to OSError 28 and 503s; this is a single root cause affecting the api service.",
+  "final_hypothesis_service": "api",
+  "memory_hits": [],
+  "rag_rounds": 1,
+  "guard_blocks": [],
+  "events": [
+    {
+      "id": 1,
+      "incident_id": "eval-no_replan-F08-v1-r1",
+      "ts": 1796603436.1475377,
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "health check failed"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "incident_id": "eval-no_replan-F08-v1-r1",
+      "ts": 1796603436.321004,
+      "kind": "signals",
+      "payload": {
+        "revision": 0,
+        "red": [
+          "api"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "service": "api",
+            "summary": "RED: /health 503: OSError 28 No space left on device",
+            "flagged": false,
+            "raw_ref": "eval-no_replan-F08-v1-r1:r0:health:api"
+          },
+          {
+            "source": "metrics",
+            "service": "api",
+            "summary": "tmp_disk_pct=100",
+            "flagged": false,
+            "raw_ref": "eval-no_replan-F08-v1-r1:r0:metrics:api"
+          },
+          {
+            "source": "logs",
+            "service": "api",
+            "summary": "ERROR OSError: [Errno 28] No space left on device: '/tmp/shop/upload-81f2.part' | ERROR upload failed: tmp full",
+            "flagged": false,
+            "raw_ref": "eval-no_replan-F08-v1-r1:r0:logs:api"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "incident_id": "eval-no_replan-F08-v1-r1",
+      "ts": 1796603436.3328342,
+      "kind": "memory_recall",
+      "payload": {
+        "hits": []
+      }
+    },
+    {
+      "id": 4,
+      "incident_id": "eval-no_replan-F08-v1-r1",
+      "ts": 1796603437.6196249,
+      "kind": "rag_round",
+      "payload": {
+        "round": 1,
+        "query": "api /health 503: OSError 28 No space left on device ERROR OSError: [Errno 28] No space left on device: '/tmp/shop/upload-81f2.part' ERROR upload failed: tmp full",
+        "service_filter": null,
+        "retrieved_ids": [
+          "rb-api-002",
+          "rb-db-007",
+          "rb-db-004",
+          "rb-api-005",
+          "rb-api-006"
+        ],
+        "quarantined_ids": [],
+        "relevant_ids": [
+          "rb-api-002"
+        ],
+        "sufficient": true,
+        "reason": "The incident matches the API temp disk full symptoms exactly: OSError 28, No space left on device, upload failed, tmp full, and the path is under /tmp/shop. The current runbook chunk includes a concrete low-risk fix action, clear_tmp(service=api), so it is sufficient.",
+        "revision": 0
+      }
+    },
+    {
+      "id": 5,
+      "incident_id": "eval-no_replan-F08-v1-r1",
+      "ts": 1796603439.315702,
+      "kind": "plan",
+      "payload": {
+        "revision": 0,
+        "hypothesis": {
+          "root_cause": "API failures are caused by the API temp filesystem being full (/tmp/shop), leading to OSError 28 and 503s; this is a single root cause affecting the api service.",
+          "service": "api",
+          "confidence": 0.98,
+          "evidence": [
+            "api /health returns 503 with OSError 28 No space left on device",
+            "metrics show api tmp_disk_pct=100",
+            "logs show upload staging file creation failing in /tmp/shop with tmp full"
+          ]
+        },
+        "steps": [
+          {
+            "step_id": 1,
+            "action": "clear_tmp",
+            "params": {
+              "service": "api"
+            },
+            "citation_chunk_id": "rb-api-002",
+            "expected_effect": "Remove stale temporary upload files so /tmp/shop has free space again and API requests can succeed.",
+            "verify_check": "health",
+            "risk": "low"
+          },
+          {
+            "step_id": 2,
+            "action": "observe",
+            "params": {
+              "check": "health",
+              "service": "api"
+            },
+            "citation_chunk_id": "rb-api-002",
+            "expected_effect": "Confirm the API health endpoint returns green after tmp cleanup.",
+            "verify_check": "health",
+            "risk": "none"
+          }
+        ],
+        "dropped": 0
+      }
+    },
+    {
+      "id": 6,
+      "incident_id": "eval-no_replan-F08-v1-r1",
+      "ts": 1796603439.322592,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 1,
+        "action": "clear_tmp",
+        "params": {
+          "service": "api"
+        },
+        "risk": "low",
+        "has_token": false
+      }
+    },
+    {
+      "id": 7,
+      "incident_id": "eval-no_replan-F08-v1-r1",
+      "ts": 1796603439.342952,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 1,
+        "status": "executed",
+        "reason": "sim: clear_tmp done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 8,
+      "incident_id": "eval-no_replan-F08-v1-r1",
+      "ts": 1796603439.3479621,
+      "kind": "verify",
+      "payload": {
+        "step_index": 0,
+        "green": true,
+        "stable_for_s": 0.0,
+        "checks": 1,
+        "red_services": [],
+        "elapsed_s": 1.0
+      }
+    },
+    {
+      "id": 9,
+      "incident_id": "eval-no_replan-F08-v1-r1",
+      "ts": 1796603439.3525949,
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 3.2,
+        "root_cause": "API failures are caused by the API temp filesystem being full (/tmp/shop), leading to OSError 28 and 503s; this is a single root cause affecting the api service.",
+        "actions": [
+          {
+            "step_id": 1,
+            "action": "clear_tmp",
+            "params": {
+              "service": "api"
+            },
+            "citation_chunk_id": "rb-api-002",
+            "expected_effect": "Remove stale temporary upload files so /tmp/shop has free space again and API requests can succeed.",
+            "verify_check": "health",
+            "risk": "low"
+          }
+        ],
+        "remembered": true,
+        "tokens": 2686,
+        "budget": {
+          "actions": 1,
+          "replans": 0,
+          "tokens": 2686,
+          "tokens_in": 2386,
+          "tokens_out": 300,
+          "llm_calls": 2
+        }
+      }
+    }
+  ],
+  "model": "gpt-5.4-mini-2026-03-17",
+  "finished_at": 1796603439.355687,
+  "recovered": true,
+  "root_cause_correct": true,
+  "collateral_actions": 0,
+  "collateral": [],
+  "actions_executed": 1,
+  "replans": 0,
+  "tokens_in": 2386,
+  "tokens_out": 300,
+  "tokens": 2686,
+  "llm_calls": 2,
+  "cost_usd": null
+}

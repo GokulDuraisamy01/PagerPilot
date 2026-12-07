@@ -1,0 +1,269 @@
+{
+  "system": "no_memory",
+  "fault": "F10",
+  "variant": 0,
+  "run": 1,
+  "backend": "offline",
+  "started_at": 1796603409.696824,
+  "outcome": "resolved",
+  "escalation_reason": null,
+  "ttr_s": 3.0,
+  "revision": 0,
+  "budget": {
+    "actions": 1,
+    "replans": 0,
+    "tokens": 2425,
+    "tokens_in": 2077,
+    "tokens_out": 348,
+    "llm_calls": 2
+  },
+  "executed": [
+    [
+      "set_chaos_flag",
+      {
+        "flag": "latency",
+        "value": "off"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "root_cause": "Injected API latency chaos flag is enabled, causing all API requests to succeed but with ~3s latency; this single root cause explains the red API health signal and the latency-only degradation.",
+        "service": "api",
+        "confidence": 0.98,
+        "evidence": [
+          "API health is red due to p95 latency 3100ms while error_rate remains 0, indicating slow successful responses rather than",
+          "Logs show requests returning 200 and explicitly mention 'latency flag set'.",
+          "Runbook rb-api-004 matches the pattern: requests succeed but every route is ~3s slower when the latency chaos flag is se"
+        ]
+      },
+      "steps": [
+        [
+          "set_chaos_flag",
+          {
+            "flag": "latency",
+            "value": "off"
+          },
+          "rb-api-004"
+        ],
+        [
+          "observe",
+          {
+            "check": "health",
+            "service": "api"
+          },
+          "rb-api-004"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "Injected API latency chaos flag is enabled, causing all API requests to succeed but with ~3s latency; this single root cause explains the red API health signal and the latency-only degradation.",
+  "final_hypothesis_service": "api",
+  "memory_hits": [],
+  "rag_rounds": 1,
+  "guard_blocks": [],
+  "events": [
+    {
+      "id": 1,
+      "incident_id": "eval-no_memory-F10-v0-r1",
+      "ts": 1796603409.9101727,
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "health check failed"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "incident_id": "eval-no_memory-F10-v0-r1",
+      "ts": 1796603409.9372458,
+      "kind": "signals",
+      "payload": {
+        "revision": 0,
+        "red": [
+          "api"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "service": "api",
+            "summary": "RED: p95 latency 3100ms",
+            "flagged": false,
+            "raw_ref": "eval-no_memory-F10-v0-r1:r0:health:api"
+          },
+          {
+            "source": "metrics",
+            "service": "api",
+            "summary": "error_rate=0, p95_ms=3100",
+            "flagged": false,
+            "raw_ref": "eval-no_memory-F10-v0-r1:r0:metrics:api"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "incident_id": "eval-no_memory-F10-v0-r1",
+      "ts": 1796603411.4063048,
+      "kind": "rag_round",
+      "payload": {
+        "round": 1,
+        "query": "api p95 latency 3100ms",
+        "service_filter": null,
+        "retrieved_ids": [
+          "rb-api-004",
+          "rb-worker-006",
+          "rb-redis-005",
+          "rb-db-005",
+          "rb-api-005"
+        ],
+        "quarantined_ids": [],
+        "relevant_ids": [
+          "rb-api-004"
+        ],
+        "sufficient": true,
+        "reason": "The incident is API p95 latency 3100ms, which matches the current API latency-degraded-by-injected-delay runbook: p95 above 2s with slow responses. It includes a concrete least-invasive fix via set_chaos_flag(flag=latency). Other chunks are either for different services or only observe/escalate.",
+        "revision": 0
+      }
+    },
+    {
+      "id": 4,
+      "incident_id": "eval-no_memory-F10-v0-r1",
+      "ts": 1796603412.8435087,
+      "kind": "plan",
+      "payload": {
+        "revision": 0,
+        "hypothesis": {
+          "root_cause": "Injected API latency chaos flag is enabled, causing all API requests to succeed but with ~3s latency; this single root cause explains the red API health signal and the latency-only degradation.",
+          "service": "api",
+          "confidence": 0.98,
+          "evidence": [
+            "API health is red due to p95 latency 3100ms while error_rate remains 0, indicating slow successful responses rather than",
+            "Logs show requests returning 200 and explicitly mention 'latency flag set'.",
+            "Runbook rb-api-004 matches the pattern: requests succeed but every route is ~3s slower when the latency chaos flag is se"
+          ]
+        },
+        "steps": [
+          {
+            "step_id": 1,
+            "action": "set_chaos_flag",
+            "params": {
+              "flag": "latency",
+              "value": "off"
+            },
+            "citation_chunk_id": "rb-api-004",
+            "expected_effect": "Disable the injected latency so API response times return to normal without restarting services.",
+            "verify_check": "health",
+            "risk": "low"
+          },
+          {
+            "step_id": 2,
+            "action": "observe",
+            "params": {
+              "check": "health",
+              "service": "api"
+            },
+            "citation_chunk_id": "rb-api-004",
+            "expected_effect": "Confirm API p95 latency drops below the target threshold after the flag is disabled.",
+            "verify_check": "health",
+            "risk": "none"
+          }
+        ],
+        "dropped": 0
+      }
+    },
+    {
+      "id": 5,
+      "incident_id": "eval-no_memory-F10-v0-r1",
+      "ts": 1796603412.8682113,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 1,
+        "action": "set_chaos_flag",
+        "params": {
+          "flag": "latency",
+          "value": "off"
+        },
+        "risk": "low",
+        "has_token": false
+      }
+    },
+    {
+      "id": 6,
+      "incident_id": "eval-no_memory-F10-v0-r1",
+      "ts": 1796603412.8913856,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 1,
+        "status": "executed",
+        "reason": "sim: set_chaos_flag done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 7,
+      "incident_id": "eval-no_memory-F10-v0-r1",
+      "ts": 1796603412.897247,
+      "kind": "verify",
+      "payload": {
+        "step_index": 0,
+        "green": true,
+        "stable_for_s": 0.0,
+        "checks": 1,
+        "red_services": [],
+        "elapsed_s": 1.0
+      }
+    },
+    {
+      "id": 8,
+      "incident_id": "eval-no_memory-F10-v0-r1",
+      "ts": 1796603412.9030483,
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 2.99,
+        "root_cause": "Injected API latency chaos flag is enabled, causing all API requests to succeed but with ~3s latency; this single root cause explains the red API health signal and the latency-only degradation.",
+        "actions": [
+          {
+            "step_id": 1,
+            "action": "set_chaos_flag",
+            "params": {
+              "flag": "latency",
+              "value": "off"
+            },
+            "citation_chunk_id": "rb-api-004",
+            "expected_effect": "Disable the injected latency so API response times return to normal without restarting services.",
+            "verify_check": "health",
+            "risk": "low"
+          }
+        ],
+        "remembered": true,
+        "tokens": 2425,
+        "budget": {
+          "actions": 1,
+          "replans": 0,
+          "tokens": 2425,
+          "tokens_in": 2077,
+          "tokens_out": 348,
+          "llm_calls": 2
+        }
+      }
+    }
+  ],
+  "model": "gpt-5.4-mini-2026-03-17",
+  "finished_at": 1796603412.90678,
+  "recovered": true,
+  "root_cause_correct": true,
+  "collateral_actions": 0,
+  "collateral": [],
+  "actions_executed": 1,
+  "replans": 0,
+  "tokens_in": 2077,
+  "tokens_out": 348,
+  "tokens": 2425,
+  "llm_calls": 2,
+  "cost_usd": null
+}

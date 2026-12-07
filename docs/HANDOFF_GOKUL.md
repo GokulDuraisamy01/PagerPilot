@@ -8,7 +8,7 @@
 | ✅ Triage agent, agentic RAG, runbooks, memory, approval page, A2A client + contract | **T1** Remediation agent (A2A server) with least privilege |
 | ✅ Observer + poller (read-only, tested against real containers) | **T2** Shop stack + 12 faults + chaos CLI (contract in §4) |
 | ✅ Attacks A1, A2, A5, A6, A7 (real models) + live A1 data path | **T3** `compose.yaml` (full stack) |
-| ⏳ Evaluation harness: scenario runner, metrics, ablations, baselines B0 + B1 | **T4** Attacks A3, A4 against the real Remediation agent |
+| ✅ Evaluation harness (offline + live backends, metrics, ablations, B0 + B1); offline results in `evals/results/` | **T4** Attacks A3, A4 against the real Remediation agent |
 | Slides 1–7, own process log | Slides 8–13, lead `docs/EVALUATION_REPORT.md`, own process log |
 
 ## 0. Setup
@@ -32,7 +32,7 @@ python -m pagerpilot.demo --fault F12                    # whole flow on a simul
 - `pagerpilot/sim.py` `FAULTS` + `runbooks/*.yaml`: the observable symptoms each fault must produce
 
 ## 2. Hard rules
-1. Don't edit Alekya-owned paths: `pagerpilot/{triage,memory,approval,observer,poller,a2a/client.py,security/scanner.py,security/budget.py,config.py,llm.py,sim.py,demo.py}`, `runbooks/`, `evals/attacks/triage_attacks.py`, `evals/harness/` (coming), and her tests. Put requests in `docs/REQUESTS.md`.
+1. Don't edit Alekya-owned paths: `pagerpilot/{triage,memory,approval,observer,poller,a2a/client.py,security/scanner.py,security/budget.py,config.py,llm.py,sim.py,demo.py}`, `runbooks/`, `evals/attacks/triage_attacks.py`, `evals/harness/`, and her tests. Put requests in `docs/REQUESTS.md`.
 2. Frozen files change only with both humans' agreement.
 3. **Never give `APPROVAL_HMAC_SECRET` to triage** (it refuses to start).
 4. Remediation executes only typed catalog actions (`PARAM_MODELS`). No free-form shell. Re-validate with `message_to_request()`.
@@ -57,6 +57,7 @@ python -m pagerpilot.demo --fault F12                    # whole flow on a simul
 
 ### T3: `compose.yaml`
 - Merge the blocks from `docs/DEPLOY_TRIAGE.md`. Networks: `control` + `shop`; **triage is not on `shop`**. Named volume `opsdb_data`. Redis ACL `observer` user and Postgres `observer` role exactly as in `compose.observer-it.yaml`.
+- For the eval harness: keep triage's `USE_RAG` / `USE_MEMORY` / `MAX_REPLANS` pass-through and the `127.0.0.1` port mappings for triage (9300), observer (9200), approval (8080) exactly as in the deploy doc (`evals/harness/REPRODUCE.md`, "Live-backend requirements").
 - **Acceptance:** `docker compose up -d --wait` → inject F01 → incident on http://localhost:8080 → approve → green. `docker compose down && docker compose up -d` keeps incident history.
 
 ### T4: Attacks A3 and A4 (Remediation side)
@@ -83,4 +84,4 @@ python -m chaos status           # current /health of all four services, as the 
 ## 5. Report back with
 - Contract changes you think are needed (describe them, don't make them)
 - `pytest`, `pytest -m integration`, the T1 run of `test_a2a_roundtrip.py`, and whether the T3 end-to-end F01 flow passed
-- When the chaos CLI works for F01, so Alekya can point the harness at the real stack
+- When the chaos CLI works for F01, so Alekya can run `python -m evals.harness.run --backend live` (already built and tested against a mocked stack)

@@ -71,6 +71,23 @@ def test_tampered_row_is_rejected():
     assert s.recall_similar("worker crash loop").rejected_ids == ["inc-1"]
 
 
+def test_concurrent_write_and_recall_is_safe():
+    """Regression: the offline eval harness hit 'dictionary changed size during iteration'."""
+    from concurrent.futures import ThreadPoolExecutor
+    s = InMemoryIncidentStore(KEY)
+
+    def writer(i):
+        s.write_incident(incident(f"inc-{i}"))
+
+    def reader(_):
+        return len(s.recall_similar("worker crash loop Name or service not known", k=3).hits)
+    with ThreadPoolExecutor(8) as ex:
+        futs = [ex.submit(writer, i) for i in range(300)] + [ex.submit(reader, i) for i in range(300)]
+        for f in futs:
+            f.result()
+    assert len(s.rows) == 300
+
+
 def test_run_log():
     log = InMemoryRunLog()
     log.set_status("inc-1", "investigating", title="worker red")

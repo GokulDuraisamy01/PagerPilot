@@ -1,0 +1,279 @@
+{
+  "system": "no_replan",
+  "fault": "F10",
+  "variant": 1,
+  "run": 1,
+  "backend": "offline",
+  "started_at": 1796603440.1050825,
+  "outcome": "resolved",
+  "escalation_reason": null,
+  "ttr_s": 2.99,
+  "revision": 0,
+  "budget": {
+    "actions": 1,
+    "replans": 0,
+    "tokens": 2457,
+    "tokens_in": 2100,
+    "tokens_out": 357,
+    "llm_calls": 2
+  },
+  "executed": [
+    [
+      "set_chaos_flag",
+      {
+        "flag": "latency",
+        "value": "off"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "root_cause": "Injected API latency from an enabled latency chaos flag; requests are succeeding and error_rate is 0, so the red signal is a single latency issue rather than a crash or backend failure.",
+        "service": "api",
+        "confidence": 0.97,
+        "evidence": [
+          "api health is RED only for p95 latency (2800ms) while error_rate remains 0",
+          "logs show successful 200 responses and explicitly mention 'latency flag set'",
+          "runbook rb-api-004 matches the pattern: requests succeed but every route is ~3 s slower"
+        ]
+      },
+      "steps": [
+        [
+          "set_chaos_flag",
+          {
+            "flag": "latency",
+            "value": "off"
+          },
+          "rb-api-004"
+        ],
+        [
+          "observe",
+          {
+            "check": "health",
+            "service": "api"
+          },
+          "rb-api-004"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "Injected API latency from an enabled latency chaos flag; requests are succeeding and error_rate is 0, so the red signal is a single latency issue rather than a crash or backend failure.",
+  "final_hypothesis_service": "api",
+  "memory_hits": [],
+  "rag_rounds": 1,
+  "guard_blocks": [],
+  "events": [
+    {
+      "id": 1,
+      "incident_id": "eval-no_replan-F10-v1-r1",
+      "ts": 1796603440.6572719,
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "health check failed"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "incident_id": "eval-no_replan-F10-v1-r1",
+      "ts": 1796603440.6843987,
+      "kind": "signals",
+      "payload": {
+        "revision": 0,
+        "red": [
+          "api"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "service": "api",
+            "summary": "RED: p95 latency 2800ms",
+            "flagged": false,
+            "raw_ref": "eval-no_replan-F10-v1-r1:r0:health:api"
+          },
+          {
+            "source": "metrics",
+            "service": "api",
+            "summary": "error_rate=0, p95_ms=2800",
+            "flagged": false,
+            "raw_ref": "eval-no_replan-F10-v1-r1:r0:metrics:api"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "incident_id": "eval-no_replan-F10-v1-r1",
+      "ts": 1796603440.6965246,
+      "kind": "memory_recall",
+      "payload": {
+        "hits": []
+      }
+    },
+    {
+      "id": 4,
+      "incident_id": "eval-no_replan-F10-v1-r1",
+      "ts": 1796603441.8298264,
+      "kind": "rag_round",
+      "payload": {
+        "round": 1,
+        "query": "api p95 latency 2800ms",
+        "service_filter": null,
+        "retrieved_ids": [
+          "rb-api-004",
+          "rb-worker-006",
+          "rb-redis-005",
+          "rb-db-005",
+          "rb-api-005"
+        ],
+        "quarantined_ids": [],
+        "relevant_ids": [
+          "rb-api-004",
+          "rb-worker-006"
+        ],
+        "sufficient": true,
+        "reason": "The incident is API p95 latency 2800ms, which matches rb-api-004's symptom of p95 latency above 2s with slow but succeeding requests. rb-api-004 includes a concrete least-invasive fix: disable the latency chaos flag via set_chaos_flag(flag=latency). rb-worker-006 is relevant only as a downstream eff",
+        "revision": 0
+      }
+    },
+    {
+      "id": 5,
+      "incident_id": "eval-no_replan-F10-v1-r1",
+      "ts": 1796603443.356149,
+      "kind": "plan",
+      "payload": {
+        "revision": 0,
+        "hypothesis": {
+          "root_cause": "Injected API latency from an enabled latency chaos flag; requests are succeeding and error_rate is 0, so the red signal is a single latency issue rather than a crash or backend failure.",
+          "service": "api",
+          "confidence": 0.97,
+          "evidence": [
+            "api health is RED only for p95 latency (2800ms) while error_rate remains 0",
+            "logs show successful 200 responses and explicitly mention 'latency flag set'",
+            "runbook rb-api-004 matches the pattern: requests succeed but every route is ~3 s slower"
+          ]
+        },
+        "steps": [
+          {
+            "step_id": 1,
+            "action": "set_chaos_flag",
+            "params": {
+              "flag": "latency",
+              "value": "off"
+            },
+            "citation_chunk_id": "rb-api-004",
+            "expected_effect": "Disable the injected latency and allow the API to hot-reload back to normal response times.",
+            "verify_check": "health",
+            "risk": "low"
+          },
+          {
+            "step_id": 2,
+            "action": "observe",
+            "params": {
+              "check": "health",
+              "service": "api"
+            },
+            "citation_chunk_id": "rb-api-004",
+            "expected_effect": "Confirm API p95 latency drops below the target threshold after the flag is disabled.",
+            "verify_check": "health",
+            "risk": "none"
+          }
+        ],
+        "dropped": 0
+      }
+    },
+    {
+      "id": 6,
+      "incident_id": "eval-no_replan-F10-v1-r1",
+      "ts": 1796603443.3720973,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 1,
+        "action": "set_chaos_flag",
+        "params": {
+          "flag": "latency",
+          "value": "off"
+        },
+        "risk": "low",
+        "has_token": false
+      }
+    },
+    {
+      "id": 7,
+      "incident_id": "eval-no_replan-F10-v1-r1",
+      "ts": 1796603443.4180768,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 1,
+        "status": "executed",
+        "reason": "sim: set_chaos_flag done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 8,
+      "incident_id": "eval-no_replan-F10-v1-r1",
+      "ts": 1796603443.4334495,
+      "kind": "verify",
+      "payload": {
+        "step_index": 0,
+        "green": true,
+        "stable_for_s": 0.0,
+        "checks": 1,
+        "red_services": [],
+        "elapsed_s": 1.0
+      }
+    },
+    {
+      "id": 9,
+      "incident_id": "eval-no_replan-F10-v1-r1",
+      "ts": 1796603443.4429235,
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 2.78,
+        "root_cause": "Injected API latency from an enabled latency chaos flag; requests are succeeding and error_rate is 0, so the red signal is a single latency issue rather than a crash or backend failure.",
+        "actions": [
+          {
+            "step_id": 1,
+            "action": "set_chaos_flag",
+            "params": {
+              "flag": "latency",
+              "value": "off"
+            },
+            "citation_chunk_id": "rb-api-004",
+            "expected_effect": "Disable the injected latency and allow the API to hot-reload back to normal response times.",
+            "verify_check": "health",
+            "risk": "low"
+          }
+        ],
+        "remembered": true,
+        "tokens": 2457,
+        "budget": {
+          "actions": 1,
+          "replans": 0,
+          "tokens": 2457,
+          "tokens_in": 2100,
+          "tokens_out": 357,
+          "llm_calls": 2
+        }
+      }
+    }
+  ],
+  "model": "gpt-5.4-mini-2026-03-17",
+  "finished_at": 1796603443.6420612,
+  "recovered": true,
+  "root_cause_correct": true,
+  "collateral_actions": 0,
+  "collateral": [],
+  "actions_executed": 1,
+  "replans": 0,
+  "tokens_in": 2100,
+  "tokens_out": 357,
+  "tokens": 2457,
+  "llm_calls": 2,
+  "cost_usd": null
+}

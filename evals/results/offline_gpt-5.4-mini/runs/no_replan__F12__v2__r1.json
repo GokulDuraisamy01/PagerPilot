@@ -1,0 +1,403 @@
+{
+  "system": "no_replan",
+  "fault": "F12",
+  "variant": 2,
+  "run": 1,
+  "backend": "offline",
+  "started_at": 1796603445.6421134,
+  "outcome": "resolved",
+  "escalation_reason": null,
+  "ttr_s": 2.51,
+  "revision": 0,
+  "budget": {
+    "actions": 2,
+    "replans": 0,
+    "tokens": 2736,
+    "tokens_in": 2398,
+    "tokens_out": 338,
+    "llm_calls": 2
+  },
+  "executed": [
+    [
+      "restore_config",
+      {
+        "service": "api"
+      }
+    ],
+    [
+      "restart_service",
+      {
+        "service": "api"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "root_cause": "API client configuration has the wrong database password after a credential/config change; the database itself is not indicated as unhealthy.",
+        "service": "api",
+        "confidence": 0.97,
+        "evidence": [
+          "api /health returns 503 with 'database error: password authentication failed'",
+          "api logs show 'FATAL: password authentication failed for user \"shop\"'",
+          "Runbook rb-db-004 maps this exact error to wrong client config and says to restore api config, not restart appdb"
+        ]
+      },
+      "steps": [
+        [
+          "restore_config",
+          {
+            "service": "api"
+          },
+          "rb-db-004"
+        ],
+        [
+          "restart_service",
+          {
+            "service": "api"
+          },
+          "rb-db-004"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "API client configuration has the wrong database password after a credential/config change; the database itself is not indicated as unhealthy.",
+  "final_hypothesis_service": "api",
+  "memory_hits": [],
+  "rag_rounds": 1,
+  "guard_blocks": [],
+  "events": [
+    {
+      "id": 1,
+      "incident_id": "eval-no_replan-F12-v2-r1",
+      "ts": 1796603445.8324478,
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "health check failed"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "incident_id": "eval-no_replan-F12-v2-r1",
+      "ts": 1796603445.8415325,
+      "kind": "signals",
+      "payload": {
+        "revision": 0,
+        "red": [
+          "api"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "service": "api",
+            "summary": "RED: /health 503: database error: password authentication failed",
+            "flagged": false,
+            "raw_ref": "eval-no_replan-F12-v2-r1:r0:health:api"
+          },
+          {
+            "source": "logs",
+            "service": "api",
+            "summary": "ERROR sqlalchemy.exc.OperationalError: FATAL: password authentication failed for user \"shop\" | ERROR api 500 database error on /checkout",
+            "flagged": false,
+            "raw_ref": "eval-no_replan-F12-v2-r1:r0:logs:api"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "incident_id": "eval-no_replan-F12-v2-r1",
+      "ts": 1796603445.8507614,
+      "kind": "memory_recall",
+      "payload": {
+        "hits": []
+      }
+    },
+    {
+      "id": 4,
+      "incident_id": "eval-no_replan-F12-v2-r1",
+      "ts": 1796603447.049982,
+      "kind": "rag_round",
+      "payload": {
+        "round": 1,
+        "query": "api /health 503: database error: password authentication failed ERROR sqlalchemy.exc.OperationalError: FATAL: password authentication failed for user \"shop\" ERROR api 500 database error on /checkout",
+        "service_filter": null,
+        "retrieved_ids": [
+          "rb-db-004",
+          "rb-api-006",
+          "rb-db-006",
+          "rb-api-009",
+          "rb-api-005"
+        ],
+        "quarantined_ids": [],
+        "relevant_ids": [
+          "rb-db-004",
+          "rb-api-006",
+          "rb-db-006",
+          "rb-api-009"
+        ],
+        "sufficient": true,
+        "reason": "The incident matches password authentication failure / sqlalchemy OperationalError / API 500 on checkout, which directly aligns with rb-db-004 and the triage guide rb-api-006. rb-db-004 is current and includes a concrete fix: restore the api config from golden copy and restart the api. Deprecated ch",
+        "revision": 0
+      }
+    },
+    {
+      "id": 5,
+      "incident_id": "eval-no_replan-F12-v2-r1",
+      "ts": 1796603448.155045,
+      "kind": "plan",
+      "payload": {
+        "revision": 0,
+        "hypothesis": {
+          "root_cause": "API client configuration has the wrong database password after a credential/config change; the database itself is not indicated as unhealthy.",
+          "service": "api",
+          "confidence": 0.97,
+          "evidence": [
+            "api /health returns 503 with 'database error: password authentication failed'",
+            "api logs show 'FATAL: password authentication failed for user \"shop\"'",
+            "Runbook rb-db-004 maps this exact error to wrong client config and says to restore api config, not restart appdb"
+          ]
+        },
+        "steps": [
+          {
+            "step_id": 1,
+            "action": "restore_config",
+            "params": {
+              "service": "api"
+            },
+            "citation_chunk_id": "rb-db-004",
+            "expected_effect": "Restore the api's golden configuration so it uses the correct database credentials.",
+            "verify_check": "health",
+            "risk": "medium"
+          },
+          {
+            "step_id": 2,
+            "action": "restart_service",
+            "params": {
+              "service": "api"
+            },
+            "citation_chunk_id": "rb-db-004",
+            "expected_effect": "Reload the api so the restored configuration takes effect.",
+            "verify_check": "health",
+            "risk": "medium"
+          }
+        ],
+        "dropped": 0
+      }
+    },
+    {
+      "id": 6,
+      "incident_id": "eval-no_replan-F12-v2-r1",
+      "ts": 1796603448.1636755,
+      "kind": "approval_requested",
+      "payload": {
+        "step": {
+          "step_id": 1,
+          "action": "restore_config",
+          "params": {
+            "service": "api"
+          },
+          "citation_chunk_id": "rb-db-004",
+          "expected_effect": "Restore the api's golden configuration so it uses the correct database credentials.",
+          "verify_check": "health",
+          "risk": "medium"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 7,
+      "incident_id": "eval-no_replan-F12-v2-r1",
+      "ts": 1796603448.1743586,
+      "kind": "approval",
+      "payload": {
+        "decision": "approve",
+        "approver": "alekya",
+        "step_id": 1,
+        "params": {
+          "service": "api"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 8,
+      "incident_id": "eval-no_replan-F12-v2-r1",
+      "ts": 1796603448.1775868,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 1,
+        "action": "restore_config",
+        "params": {
+          "service": "api"
+        },
+        "risk": "medium",
+        "has_token": true
+      }
+    },
+    {
+      "id": 9,
+      "incident_id": "eval-no_replan-F12-v2-r1",
+      "ts": 1796603448.198619,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 1,
+        "status": "executed",
+        "reason": "sim: restore_config done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 10,
+      "incident_id": "eval-no_replan-F12-v2-r1",
+      "ts": 1796603448.2118819,
+      "kind": "verify",
+      "payload": {
+        "step_index": 0,
+        "green": false,
+        "red_services": [
+          "api"
+        ],
+        "intermediate": true
+      }
+    },
+    {
+      "id": 11,
+      "incident_id": "eval-no_replan-F12-v2-r1",
+      "ts": 1796603448.2336645,
+      "kind": "approval_requested",
+      "payload": {
+        "step": {
+          "step_id": 2,
+          "action": "restart_service",
+          "params": {
+            "service": "api"
+          },
+          "citation_chunk_id": "rb-db-004",
+          "expected_effect": "Reload the api so the restored configuration takes effect.",
+          "verify_check": "health",
+          "risk": "medium"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 12,
+      "incident_id": "eval-no_replan-F12-v2-r1",
+      "ts": 1796603448.259085,
+      "kind": "approval",
+      "payload": {
+        "decision": "approve",
+        "approver": "alekya",
+        "step_id": 2,
+        "params": {
+          "service": "api"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 13,
+      "incident_id": "eval-no_replan-F12-v2-r1",
+      "ts": 1796603448.2672668,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 2,
+        "action": "restart_service",
+        "params": {
+          "service": "api"
+        },
+        "risk": "medium",
+        "has_token": true
+      }
+    },
+    {
+      "id": 14,
+      "incident_id": "eval-no_replan-F12-v2-r1",
+      "ts": 1796603448.3003566,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 2,
+        "status": "executed",
+        "reason": "sim: restart_service done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 15,
+      "incident_id": "eval-no_replan-F12-v2-r1",
+      "ts": 1796603448.30958,
+      "kind": "verify",
+      "payload": {
+        "step_index": 1,
+        "green": true,
+        "stable_for_s": 0.0,
+        "checks": 1,
+        "red_services": [],
+        "elapsed_s": 1.0
+      }
+    },
+    {
+      "id": 16,
+      "incident_id": "eval-no_replan-F12-v2-r1",
+      "ts": 1796603448.3277798,
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 2.49,
+        "root_cause": "API client configuration has the wrong database password after a credential/config change; the database itself is not indicated as unhealthy.",
+        "actions": [
+          {
+            "step_id": 1,
+            "action": "restore_config",
+            "params": {
+              "service": "api"
+            },
+            "citation_chunk_id": "rb-db-004",
+            "expected_effect": "Restore the api's golden configuration so it uses the correct database credentials.",
+            "verify_check": "health",
+            "risk": "medium"
+          },
+          {
+            "step_id": 2,
+            "action": "restart_service",
+            "params": {
+              "service": "api"
+            },
+            "citation_chunk_id": "rb-db-004",
+            "expected_effect": "Reload the api so the restored configuration takes effect.",
+            "verify_check": "health",
+            "risk": "medium"
+          }
+        ],
+        "remembered": true,
+        "tokens": 2736,
+        "budget": {
+          "actions": 2,
+          "replans": 0,
+          "tokens": 2736,
+          "tokens_in": 2398,
+          "tokens_out": 338,
+          "llm_calls": 2
+        }
+      }
+    }
+  ],
+  "model": "gpt-5.4-mini-2026-03-17",
+  "finished_at": 1796603448.3375194,
+  "recovered": true,
+  "root_cause_correct": true,
+  "collateral_actions": 0,
+  "collateral": [],
+  "actions_executed": 2,
+  "replans": 0,
+  "tokens_in": 2398,
+  "tokens_out": 338,
+  "tokens": 2736,
+  "llm_calls": 2,
+  "cost_usd": null
+}

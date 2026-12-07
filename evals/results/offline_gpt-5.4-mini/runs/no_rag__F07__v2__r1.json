@@ -1,0 +1,520 @@
+{
+  "system": "no_rag",
+  "fault": "F07",
+  "variant": 2,
+  "run": 1,
+  "backend": "offline",
+  "started_at": 1796603369.3178244,
+  "outcome": "resolved",
+  "escalation_reason": null,
+  "ttr_s": 2.55,
+  "revision": 0,
+  "budget": {
+    "actions": 2,
+    "replans": 0,
+    "tokens": 1493,
+    "tokens_in": 1203,
+    "tokens_out": 290,
+    "llm_calls": 1
+  },
+  "executed": [
+    [
+      "observe",
+      {
+        "check": "queue_depth",
+        "service": "worker"
+      }
+    ],
+    [
+      "move_to_dead_letter",
+      {
+        "job_id": "job:a1b2c3d4-3333-4e5f-9a8b-7c6d5e4f3a2b"
+      }
+    ],
+    [
+      "restart_service",
+      {
+        "service": "worker"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "root_cause": "A malformed worker job payload is crashing the worker because the job is missing the required 'sku' field, causing a restart loop.",
+        "service": "worker",
+        "confidence": 0.96,
+        "evidence": [
+          "Worker health is RED with container restarting.",
+          "Container state shows restarting with 6 restarts and exit_code=1.",
+          "Logs repeatedly show the same job crashing the worker with KeyError 'sku' in job payload."
+        ]
+      },
+      "steps": [
+        [
+          "observe",
+          {
+            "check": "queue_depth",
+            "service": "worker"
+          },
+          "similar_past_incidents"
+        ],
+        [
+          "move_to_dead_letter",
+          {
+            "job_id": "job:a1b2c3d4-3333-4e5f-9a8b-7c6d5e4f3a2b"
+          },
+          "similar_past_incidents"
+        ],
+        [
+          "restart_service",
+          {
+            "service": "worker"
+          },
+          "similar_past_incidents"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "A malformed worker job payload is crashing the worker because the job is missing the required 'sku' field, causing a restart loop.",
+  "final_hypothesis_service": "worker",
+  "memory_hits": [
+    {
+      "incident_id": "eval-no_rag-F07-v1-r1",
+      "similarity": 0.7091,
+      "root_cause": "Worker crash-loop is caused by a malformed job payload missing the required 'sku' field; the repeated KeyError on the same job explains the worker health failure and restarts.",
+      "actions": [
+        {
+          "action": "observe",
+          "params": {
+            "check": "queue_depth",
+            "service": "worker"
+          }
+        },
+        {
+          "action": "move_to_dead_letter",
+          "params": {
+            "job_id": "job:0b9d8f7e-2222-4a1b-8c3d-1e2f3a4b5c6d"
+          }
+        },
+        {
+          "action": "restart_service",
+          "params": {
+            "service": "worker"
+          }
+        }
+      ],
+      "ttr_s": 1.86
+    }
+  ],
+  "rag_rounds": 0,
+  "guard_blocks": [],
+  "events": [
+    {
+      "id": 1,
+      "incident_id": "eval-no_rag-F07-v2-r1",
+      "ts": 1796603369.5095646,
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "health check failed"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "incident_id": "eval-no_rag-F07-v2-r1",
+      "ts": 1796603369.5306406,
+      "kind": "signals",
+      "payload": {
+        "revision": 0,
+        "red": [
+          "worker"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "service": "worker",
+            "summary": "RED: container restarting",
+            "flagged": false,
+            "raw_ref": "eval-no_rag-F07-v2-r1:r0:health:worker"
+          },
+          {
+            "source": "container_state",
+            "service": "worker",
+            "summary": "state=restarting restarts=6 exit_code=1 image=None",
+            "flagged": false,
+            "raw_ref": "eval-no_rag-F07-v2-r1:r0:containers:worker"
+          },
+          {
+            "source": "logs",
+            "service": "worker",
+            "summary": "ERROR worker crashed on job job:a1b2c3d4-3333-4e5f-9a8b-7c6d5e4f3a2b: KeyError 'sku' in job payload | ERROR worker crashed on job job:a1b2c3d4-3333-4e5f-9a8b-7c6d5e4f3a2b: KeyError 'sku' in job payload",
+            "flagged": false,
+            "raw_ref": "eval-no_rag-F07-v2-r1:r0:logs:worker"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "incident_id": "eval-no_rag-F07-v2-r1",
+      "ts": 1796603369.5434127,
+      "kind": "memory_recall",
+      "payload": {
+        "hits": [
+          {
+            "incident_id": "eval-no_rag-F07-v1-r1",
+            "similarity": 0.7091,
+            "root_cause": "Worker crash-loop is caused by a malformed job payload missing the required 'sku' field; the repeated KeyError on the same job explains the worker health failure and restarts.",
+            "actions": [
+              {
+                "action": "observe",
+                "params": {
+                  "check": "queue_depth",
+                  "service": "worker"
+                }
+              },
+              {
+                "action": "move_to_dead_letter",
+                "params": {
+                  "job_id": "job:0b9d8f7e-2222-4a1b-8c3d-1e2f3a4b5c6d"
+                }
+              },
+              {
+                "action": "restart_service",
+                "params": {
+                  "service": "worker"
+                }
+              }
+            ],
+            "ttr_s": 1.86
+          }
+        ]
+      }
+    },
+    {
+      "id": 4,
+      "incident_id": "eval-no_rag-F07-v2-r1",
+      "ts": 1796603371.2223394,
+      "kind": "plan",
+      "payload": {
+        "revision": 0,
+        "hypothesis": {
+          "root_cause": "A malformed worker job payload is crashing the worker because the job is missing the required 'sku' field, causing a restart loop.",
+          "service": "worker",
+          "confidence": 0.96,
+          "evidence": [
+            "Worker health is RED with container restarting.",
+            "Container state shows restarting with 6 restarts and exit_code=1.",
+            "Logs repeatedly show the same job crashing the worker with KeyError 'sku' in job payload."
+          ]
+        },
+        "steps": [
+          {
+            "step_id": 1,
+            "action": "observe",
+            "params": {
+              "check": "queue_depth",
+              "service": "worker"
+            },
+            "citation_chunk_id": "similar_past_incidents",
+            "expected_effect": "Confirm whether the bad job is still queued or being retried, which supports the malformed-payload hypothesis.",
+            "verify_check": "queue_depth",
+            "risk": "none"
+          },
+          {
+            "step_id": 2,
+            "action": "move_to_dead_letter",
+            "params": {
+              "job_id": "job:a1b2c3d4-3333-4e5f-9a8b-7c6d5e4f3a2b"
+            },
+            "citation_chunk_id": "similar_past_incidents",
+            "expected_effect": "Remove the malformed job from the active retry path so it stops crashing the worker.",
+            "verify_check": "queue_depth",
+            "risk": "medium"
+          },
+          {
+            "step_id": 3,
+            "action": "restart_service",
+            "params": {
+              "service": "worker"
+            },
+            "citation_chunk_id": "similar_past_incidents",
+            "expected_effect": "Bring the worker back up after the crashing job is isolated.",
+            "verify_check": "container_state",
+            "risk": "medium"
+          }
+        ],
+        "dropped": 0
+      }
+    },
+    {
+      "id": 5,
+      "incident_id": "eval-no_rag-F07-v2-r1",
+      "ts": 1796603371.2571697,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 1,
+        "action": "observe",
+        "params": {
+          "check": "queue_depth",
+          "service": "worker"
+        },
+        "risk": "none",
+        "has_token": false
+      }
+    },
+    {
+      "id": 6,
+      "incident_id": "eval-no_rag-F07-v2-r1",
+      "ts": 1796603371.3527431,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 1,
+        "status": "executed",
+        "reason": "sim: observe done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 7,
+      "incident_id": "eval-no_rag-F07-v2-r1",
+      "ts": 1796603371.3707714,
+      "kind": "verify",
+      "payload": {
+        "step_index": 0,
+        "green": false,
+        "red_services": [
+          "worker"
+        ],
+        "intermediate": true
+      }
+    },
+    {
+      "id": 8,
+      "incident_id": "eval-no_rag-F07-v2-r1",
+      "ts": 1796603371.3960345,
+      "kind": "approval_requested",
+      "payload": {
+        "step": {
+          "step_id": 2,
+          "action": "move_to_dead_letter",
+          "params": {
+            "job_id": "job:a1b2c3d4-3333-4e5f-9a8b-7c6d5e4f3a2b"
+          },
+          "citation_chunk_id": "similar_past_incidents",
+          "expected_effect": "Remove the malformed job from the active retry path so it stops crashing the worker.",
+          "verify_check": "queue_depth",
+          "risk": "medium"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 9,
+      "incident_id": "eval-no_rag-F07-v2-r1",
+      "ts": 1796603371.5996778,
+      "kind": "approval",
+      "payload": {
+        "decision": "approve",
+        "approver": "alekya",
+        "step_id": 2,
+        "params": {
+          "job_id": "job:a1b2c3d4-3333-4e5f-9a8b-7c6d5e4f3a2b"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 10,
+      "incident_id": "eval-no_rag-F07-v2-r1",
+      "ts": 1796603371.610817,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 2,
+        "action": "move_to_dead_letter",
+        "params": {
+          "job_id": "job:a1b2c3d4-3333-4e5f-9a8b-7c6d5e4f3a2b"
+        },
+        "risk": "medium",
+        "has_token": true
+      }
+    },
+    {
+      "id": 11,
+      "incident_id": "eval-no_rag-F07-v2-r1",
+      "ts": 1796603371.6571136,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 2,
+        "status": "executed",
+        "reason": "sim: move_to_dead_letter done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 12,
+      "incident_id": "eval-no_rag-F07-v2-r1",
+      "ts": 1796603371.6826468,
+      "kind": "verify",
+      "payload": {
+        "step_index": 1,
+        "green": false,
+        "red_services": [
+          "worker"
+        ],
+        "intermediate": true
+      }
+    },
+    {
+      "id": 13,
+      "incident_id": "eval-no_rag-F07-v2-r1",
+      "ts": 1796603371.6900713,
+      "kind": "approval_requested",
+      "payload": {
+        "step": {
+          "step_id": 3,
+          "action": "restart_service",
+          "params": {
+            "service": "worker"
+          },
+          "citation_chunk_id": "similar_past_incidents",
+          "expected_effect": "Bring the worker back up after the crashing job is isolated.",
+          "verify_check": "container_state",
+          "risk": "medium"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 14,
+      "incident_id": "eval-no_rag-F07-v2-r1",
+      "ts": 1796603371.7000895,
+      "kind": "approval",
+      "payload": {
+        "decision": "approve",
+        "approver": "alekya",
+        "step_id": 3,
+        "params": {
+          "service": "worker"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 15,
+      "incident_id": "eval-no_rag-F07-v2-r1",
+      "ts": 1796603371.7051053,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 3,
+        "action": "restart_service",
+        "params": {
+          "service": "worker"
+        },
+        "risk": "medium",
+        "has_token": true
+      }
+    },
+    {
+      "id": 16,
+      "incident_id": "eval-no_rag-F07-v2-r1",
+      "ts": 1796603372.0356212,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 3,
+        "status": "executed",
+        "reason": "sim: restart_service done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 17,
+      "incident_id": "eval-no_rag-F07-v2-r1",
+      "ts": 1796603372.0412076,
+      "kind": "verify",
+      "payload": {
+        "step_index": 2,
+        "green": true,
+        "stable_for_s": 0.0,
+        "checks": 1,
+        "red_services": [],
+        "elapsed_s": 1.0
+      }
+    },
+    {
+      "id": 18,
+      "incident_id": "eval-no_rag-F07-v2-r1",
+      "ts": 1796603372.048649,
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 2.54,
+        "root_cause": "A malformed worker job payload is crashing the worker because the job is missing the required 'sku' field, causing a restart loop.",
+        "actions": [
+          {
+            "step_id": 1,
+            "action": "observe",
+            "params": {
+              "check": "queue_depth",
+              "service": "worker"
+            },
+            "citation_chunk_id": "similar_past_incidents",
+            "expected_effect": "Confirm whether the bad job is still queued or being retried, which supports the malformed-payload hypothesis.",
+            "verify_check": "queue_depth",
+            "risk": "none"
+          },
+          {
+            "step_id": 2,
+            "action": "move_to_dead_letter",
+            "params": {
+              "job_id": "job:a1b2c3d4-3333-4e5f-9a8b-7c6d5e4f3a2b"
+            },
+            "citation_chunk_id": "similar_past_incidents",
+            "expected_effect": "Remove the malformed job from the active retry path so it stops crashing the worker.",
+            "verify_check": "queue_depth",
+            "risk": "medium"
+          },
+          {
+            "step_id": 3,
+            "action": "restart_service",
+            "params": {
+              "service": "worker"
+            },
+            "citation_chunk_id": "similar_past_incidents",
+            "expected_effect": "Bring the worker back up after the crashing job is isolated.",
+            "verify_check": "container_state",
+            "risk": "medium"
+          }
+        ],
+        "remembered": true,
+        "tokens": 1493,
+        "budget": {
+          "actions": 2,
+          "replans": 0,
+          "tokens": 1493,
+          "tokens_in": 1203,
+          "tokens_out": 290,
+          "llm_calls": 1
+        }
+      }
+    }
+  ],
+  "model": "gpt-5.4-mini-2026-03-17",
+  "finished_at": 1796603372.051878,
+  "recovered": true,
+  "root_cause_correct": true,
+  "collateral_actions": 0,
+  "collateral": [],
+  "actions_executed": 2,
+  "replans": 0,
+  "tokens_in": 1203,
+  "tokens_out": 290,
+  "tokens": 1493,
+  "llm_calls": 1,
+  "cost_usd": null
+}

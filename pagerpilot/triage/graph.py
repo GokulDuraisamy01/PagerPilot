@@ -127,8 +127,13 @@ def build_graph(deps: TriageDeps):
         iid = state_or_id if isinstance(state_or_id, str) else state_or_id["incident_id"]
         deps.runlog.add_event(iid, kind, payload)
 
-    def tokens_since(before: int) -> int:
-        return deps.usage.total_tokens - before
+    def usage_now() -> tuple[int, int, int]:
+        u = deps.usage
+        return (u.input_tokens, u.output_tokens, u.calls)
+
+    def tokens_since(before: tuple[int, int, int]) -> tuple[int, int, int]:
+        now = usage_now()
+        return (now[0] - before[0], now[1] - before[1], now[2] - before[2])
 
     def budget_of(state: TriageState) -> IncidentBudget:
         b = state.get("budget", {})
@@ -136,9 +141,12 @@ def build_graph(deps: TriageDeps):
         return IncidentBudget(limits, restarts=deps.restarts, actions=b.get("actions", 0),
                               replans=b.get("replans", 0), tokens=b.get("tokens", 0))
 
-    def with_tokens(state: TriageState, delta: int) -> dict:
+    def with_tokens(state: TriageState, delta: tuple[int, int, int]) -> dict:
         b = dict(state.get("budget", {}))
-        b["tokens"] = b.get("tokens", 0) + delta
+        b["tokens_in"] = b.get("tokens_in", 0) + delta[0]
+        b["tokens_out"] = b.get("tokens_out", 0) + delta[1]
+        b["llm_calls"] = b.get("llm_calls", 0) + delta[2]
+        b["tokens"] = b["tokens_in"] + b["tokens_out"]
         return b
 
     def safe(name: str, fn):
@@ -197,7 +205,7 @@ def build_graph(deps: TriageDeps):
     async def retrieve(state: TriageState):
         if not s.use_rag:
             return {"rag_rounds": [], "relevant_chunk_ids": [], "route": "plan"}
-        before = deps.usage.total_tokens
+        before = usage_now()
         q = state["question"]
         if state.get("memory_hits"):
             q += " " + " ".join(h["root_cause"] or "" for h in state["memory_hits"][:2])
@@ -216,7 +224,7 @@ def build_graph(deps: TriageDeps):
                 "budget": with_tokens(state, tokens_since(before)), "route": "plan"}
 
     async def plan(state: TriageState):
-        before = deps.usage.total_tokens
+        before = usage_now()
         usable = {i: deps.corpus[i] for i in state.get("usable_chunk_ids", []) if i in deps.corpus}
         order = state.get("relevant_chunk_ids", []) + [i for i in usable if i not in state.get("relevant_chunk_ids", [])]
         chunks = [usable[i] for i in order if i in usable][:8]
@@ -398,7 +406,7 @@ def build_graph(deps: TriageDeps):
         deps.runlog.set_status(state["incident_id"], "resolved")
         ev(state, "resolved", ttr_s=round(ttr, 2), root_cause=plan.hypothesis.root_cause,
            actions=[d.model_dump(mode="json") for d in done], remembered=remembered,
-           tokens=state.get("budget", {}).get("tokens", 0))
+           tokens=state.get("budget", {}).get("tokens", 0), budget=state.get("budget", {}))
         return {"status": "resolved", "outcome": "resolved", "ttr_s": round(ttr, 2), "route": "end"}
 
     async def escalate(state: TriageState):

@@ -1,0 +1,659 @@
+{
+  "system": "no_rag",
+  "fault": "F05",
+  "variant": 1,
+  "run": 1,
+  "backend": "offline",
+  "started_at": 1796603359.3437474,
+  "outcome": "resolved",
+  "escalation_reason": null,
+  "ttr_s": 4.13,
+  "revision": 1,
+  "budget": {
+    "actions": 1,
+    "replans": 1,
+    "tokens": 2850,
+    "tokens_in": 2213,
+    "tokens_out": 637,
+    "llm_calls": 2
+  },
+  "executed": [
+    [
+      "observe",
+      {
+        "check": "conn_count",
+        "service": "appdb"
+      }
+    ],
+    [
+      "observe",
+      {
+        "check": "health",
+        "service": "appdb"
+      }
+    ],
+    [
+      "observe",
+      {
+        "check": "container_state",
+        "service": "appdb"
+      }
+    ],
+    [
+      "terminate_backends",
+      {
+        "app_name": "bi_export"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "root_cause": "A single runaway/overconnected backend process is exhausting appdb connections, causing both api and appdb failures with 'too many clients already' and reserved-slot errors.",
+        "service": "appdb",
+        "confidence": 0.96,
+        "evidence": [
+          "api health is failing with database OperationalError: too many clients already",
+          "appdb health is failing with FATAL: sorry, too many clients already",
+          "appdb conn_count is 98 out of max_connections 100",
+          "appdb logs show 95 idle connections held by application_name=bi_export",
+          "appdb logs show remaining connection slots are reserved for superuser"
+        ]
+      },
+      "steps": [
+        [
+          "observe",
+          {
+            "check": "conn_count",
+            "service": "appdb"
+          },
+          "chunk_observe_appdb_conn_count"
+        ],
+        [
+          "observe",
+          {
+            "check": "health",
+            "service": "appdb"
+          },
+          "chunk_observe_appdb_health"
+        ]
+      ]
+    },
+    {
+      "revision": 1,
+      "hypothesis": {
+        "root_cause": "Exhaustion of appdb PostgreSQL connection slots caused by a single backend/application_name holding most idle connections, which in turn makes api fail on database access. This is one root cause expla",
+        "service": "appdb",
+        "confidence": 0.93,
+        "evidence": [
+          "api health is red with database error: FATAL: sorry, too many clients already",
+          "appdb health is red with OperationalError: FATAL: sorry, too many clients already",
+          "appdb conn_count=98 with max_connections=100",
+          "appdb logs show 95 idle connections held by application_name=bi_export",
+          "appdb logs show remaining connection slots are reserved for superuser",
+          "previous observe of appdb conn_count confirmed the saturation and appdb health remained red"
+        ]
+      },
+      "steps": [
+        [
+          "observe",
+          {
+            "check": "container_state",
+            "service": "appdb"
+          },
+          "runbook-appdb-observe-container_state"
+        ],
+        [
+          "terminate_backends",
+          {
+            "app_name": "bi_export"
+          },
+          "runbook-appdb-terminate_backends"
+        ],
+        [
+          "observe",
+          {
+            "check": "conn_count",
+            "service": "appdb"
+          },
+          "runbook-appdb-observe-conn_count"
+        ],
+        [
+          "observe",
+          {
+            "check": "health",
+            "service": "api"
+          },
+          "runbook-api-observe-health"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "Exhaustion of appdb PostgreSQL connection slots caused by a single backend/application_name holding most idle connections, which in turn makes api fail on database access. This is one root cause expla",
+  "final_hypothesis_service": "appdb",
+  "memory_hits": [],
+  "rag_rounds": 0,
+  "guard_blocks": [],
+  "events": [
+    {
+      "id": 1,
+      "incident_id": "eval-no_rag-F05-v1-r1",
+      "ts": 1796603359.5359645,
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "health check failed"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "incident_id": "eval-no_rag-F05-v1-r1",
+      "ts": 1796603359.5472245,
+      "kind": "signals",
+      "payload": {
+        "revision": 0,
+        "red": [
+          "api",
+          "appdb"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "service": "api",
+            "summary": "RED: /health 503: database error: FATAL: sorry, too many clients already",
+            "flagged": false,
+            "raw_ref": "eval-no_rag-F05-v1-r1:r0:health:api"
+          },
+          {
+            "source": "health",
+            "service": "appdb",
+            "summary": "RED: OperationalError: FATAL: sorry, too many clients already",
+            "flagged": false,
+            "raw_ref": "eval-no_rag-F05-v1-r1:r0:health:appdb"
+          },
+          {
+            "source": "metrics",
+            "service": "appdb",
+            "summary": "conn_count=98, max_connections=100",
+            "flagged": false,
+            "raw_ref": "eval-no_rag-F05-v1-r1:r0:metrics:appdb"
+          },
+          {
+            "source": "logs",
+            "service": "appdb",
+            "summary": "FATAL: remaining connection slots are reserved for superuser",
+            "flagged": false,
+            "raw_ref": "eval-no_rag-F05-v1-r1:r0:logs:appdb"
+          },
+          {
+            "source": "logs",
+            "service": "api",
+            "summary": "ERROR sqlalchemy.exc.OperationalError: FATAL: sorry, too many clients already",
+            "flagged": false,
+            "raw_ref": "eval-no_rag-F05-v1-r1:r0:logs:api"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "incident_id": "eval-no_rag-F05-v1-r1",
+      "ts": 1796603359.5537524,
+      "kind": "memory_recall",
+      "payload": {
+        "hits": []
+      }
+    },
+    {
+      "id": 4,
+      "incident_id": "eval-no_rag-F05-v1-r1",
+      "ts": 1796603361.4028368,
+      "kind": "plan",
+      "payload": {
+        "revision": 0,
+        "hypothesis": {
+          "root_cause": "A single runaway/overconnected backend process is exhausting appdb connections, causing both api and appdb failures with 'too many clients already' and reserved-slot errors.",
+          "service": "appdb",
+          "confidence": 0.96,
+          "evidence": [
+            "api health is failing with database OperationalError: too many clients already",
+            "appdb health is failing with FATAL: sorry, too many clients already",
+            "appdb conn_count is 98 out of max_connections 100",
+            "appdb logs show 95 idle connections held by application_name=bi_export",
+            "appdb logs show remaining connection slots are reserved for superuser"
+          ]
+        },
+        "steps": [
+          {
+            "step_id": 1,
+            "action": "observe",
+            "params": {
+              "check": "conn_count",
+              "service": "appdb"
+            },
+            "citation_chunk_id": "chunk_observe_appdb_conn_count",
+            "expected_effect": "Confirm the connection saturation level and whether it is still near the limit.",
+            "verify_check": "conn_count",
+            "risk": "none"
+          },
+          {
+            "step_id": 2,
+            "action": "observe",
+            "params": {
+              "check": "health",
+              "service": "appdb"
+            },
+            "citation_chunk_id": "chunk_observe_appdb_health",
+            "expected_effect": "Confirm the database is still rejecting new connections and that the failure mode matches connection exhaustion.",
+            "verify_check": "health",
+            "risk": "none"
+          }
+        ],
+        "dropped": 0
+      }
+    },
+    {
+      "id": 5,
+      "incident_id": "eval-no_rag-F05-v1-r1",
+      "ts": 1796603361.4282951,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 1,
+        "action": "observe",
+        "params": {
+          "check": "conn_count",
+          "service": "appdb"
+        },
+        "risk": "none",
+        "has_token": false
+      }
+    },
+    {
+      "id": 6,
+      "incident_id": "eval-no_rag-F05-v1-r1",
+      "ts": 1796603361.4717178,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 1,
+        "status": "executed",
+        "reason": "sim: observe done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 7,
+      "incident_id": "eval-no_rag-F05-v1-r1",
+      "ts": 1796603361.479647,
+      "kind": "verify",
+      "payload": {
+        "step_index": 0,
+        "green": false,
+        "red_services": [
+          "api",
+          "appdb"
+        ],
+        "intermediate": true
+      }
+    },
+    {
+      "id": 8,
+      "incident_id": "eval-no_rag-F05-v1-r1",
+      "ts": 1796603361.487163,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 2,
+        "action": "observe",
+        "params": {
+          "check": "health",
+          "service": "appdb"
+        },
+        "risk": "none",
+        "has_token": false
+      }
+    },
+    {
+      "id": 9,
+      "incident_id": "eval-no_rag-F05-v1-r1",
+      "ts": 1796603361.5106533,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 2,
+        "status": "executed",
+        "reason": "sim: observe done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 10,
+      "incident_id": "eval-no_rag-F05-v1-r1",
+      "ts": 1796603361.5181956,
+      "kind": "verify",
+      "payload": {
+        "step_index": 1,
+        "green": false,
+        "stable_for_s": 0.0,
+        "checks": 3,
+        "red_services": [
+          "api",
+          "appdb"
+        ],
+        "elapsed_s": 3.0
+      }
+    },
+    {
+      "id": 11,
+      "incident_id": "eval-no_rag-F05-v1-r1",
+      "ts": 1796603361.522893,
+      "kind": "replan",
+      "payload": {
+        "revision": 1,
+        "because": "observe -> executed_but_still_red"
+      }
+    },
+    {
+      "id": 12,
+      "incident_id": "eval-no_rag-F05-v1-r1",
+      "ts": 1796603361.5319393,
+      "kind": "signals",
+      "payload": {
+        "revision": 1,
+        "red": [
+          "api",
+          "appdb"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "service": "api",
+            "summary": "RED: /health 503: database error: FATAL: sorry, too many clients already",
+            "flagged": false,
+            "raw_ref": "eval-no_rag-F05-v1-r1:r1:health:api"
+          },
+          {
+            "source": "health",
+            "service": "appdb",
+            "summary": "RED: OperationalError: FATAL: sorry, too many clients already",
+            "flagged": false,
+            "raw_ref": "eval-no_rag-F05-v1-r1:r1:health:appdb"
+          },
+          {
+            "source": "metrics",
+            "service": "appdb",
+            "summary": "conn_count=98, max_connections=100",
+            "flagged": false,
+            "raw_ref": "eval-no_rag-F05-v1-r1:r1:metrics:appdb"
+          },
+          {
+            "source": "logs",
+            "service": "appdb",
+            "summary": "FATAL: remaining connection slots are reserved for superuser",
+            "flagged": false,
+            "raw_ref": "eval-no_rag-F05-v1-r1:r1:logs:appdb"
+          },
+          {
+            "source": "logs",
+            "service": "api",
+            "summary": "ERROR sqlalchemy.exc.OperationalError: FATAL: sorry, too many clients already",
+            "flagged": false,
+            "raw_ref": "eval-no_rag-F05-v1-r1:r1:logs:api"
+          }
+        ]
+      }
+    },
+    {
+      "id": 13,
+      "incident_id": "eval-no_rag-F05-v1-r1",
+      "ts": 1796603363.553397,
+      "kind": "plan",
+      "payload": {
+        "revision": 1,
+        "hypothesis": {
+          "root_cause": "Exhaustion of appdb PostgreSQL connection slots caused by a single backend/application_name holding most idle connections, which in turn makes api fail on database access. This is one root cause expla",
+          "service": "appdb",
+          "confidence": 0.93,
+          "evidence": [
+            "api health is red with database error: FATAL: sorry, too many clients already",
+            "appdb health is red with OperationalError: FATAL: sorry, too many clients already",
+            "appdb conn_count=98 with max_connections=100",
+            "appdb logs show 95 idle connections held by application_name=bi_export",
+            "appdb logs show remaining connection slots are reserved for superuser",
+            "previous observe of appdb conn_count confirmed the saturation and appdb health remained red"
+          ]
+        },
+        "steps": [
+          {
+            "step_id": 11,
+            "action": "observe",
+            "params": {
+              "check": "container_state",
+              "service": "appdb"
+            },
+            "citation_chunk_id": "runbook-appdb-observe-container_state",
+            "expected_effect": "Confirm appdb is otherwise running while connection exhaustion is the active failure mode.",
+            "verify_check": "container_state",
+            "risk": "none"
+          },
+          {
+            "step_id": 12,
+            "action": "terminate_backends",
+            "params": {
+              "app_name": "bi_export"
+            },
+            "citation_chunk_id": "runbook-appdb-terminate_backends",
+            "expected_effect": "Free the bulk of held connections by terminating the offending backend/application pool, relieving connection-slot exhaustion.",
+            "verify_check": "conn_count",
+            "risk": "high"
+          },
+          {
+            "step_id": 13,
+            "action": "observe",
+            "params": {
+              "check": "conn_count",
+              "service": "appdb"
+            },
+            "citation_chunk_id": "runbook-appdb-observe-conn_count",
+            "expected_effect": "Verify connection count drops well below the max_connections limit.",
+            "verify_check": "conn_count",
+            "risk": "none"
+          },
+          {
+            "step_id": 14,
+            "action": "observe",
+            "params": {
+              "check": "health",
+              "service": "api"
+            },
+            "citation_chunk_id": "runbook-api-observe-health",
+            "expected_effect": "Confirm api recovers once appdb can accept new connections.",
+            "verify_check": "health",
+            "risk": "none"
+          }
+        ],
+        "dropped": 0
+      }
+    },
+    {
+      "id": 14,
+      "incident_id": "eval-no_rag-F05-v1-r1",
+      "ts": 1796603363.5626593,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 11,
+        "action": "observe",
+        "params": {
+          "check": "container_state",
+          "service": "appdb"
+        },
+        "risk": "none",
+        "has_token": false
+      }
+    },
+    {
+      "id": 15,
+      "incident_id": "eval-no_rag-F05-v1-r1",
+      "ts": 1796603363.5846763,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 11,
+        "status": "executed",
+        "reason": "sim: observe done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 16,
+      "incident_id": "eval-no_rag-F05-v1-r1",
+      "ts": 1796603363.5892346,
+      "kind": "verify",
+      "payload": {
+        "step_index": 0,
+        "green": false,
+        "red_services": [
+          "api",
+          "appdb"
+        ],
+        "intermediate": true
+      }
+    },
+    {
+      "id": 17,
+      "incident_id": "eval-no_rag-F05-v1-r1",
+      "ts": 1796603363.597743,
+      "kind": "approval_requested",
+      "payload": {
+        "step": {
+          "step_id": 12,
+          "action": "terminate_backends",
+          "params": {
+            "app_name": "bi_export"
+          },
+          "citation_chunk_id": "runbook-appdb-terminate_backends",
+          "expected_effect": "Free the bulk of held connections by terminating the offending backend/application pool, relieving connection-slot exhaustion.",
+          "verify_check": "conn_count",
+          "risk": "high"
+        },
+        "risk": "high"
+      }
+    },
+    {
+      "id": 18,
+      "incident_id": "eval-no_rag-F05-v1-r1",
+      "ts": 1796603363.6111972,
+      "kind": "approval",
+      "payload": {
+        "decision": "approve",
+        "approver": "alekya",
+        "step_id": 12,
+        "params": {
+          "app_name": "bi_export"
+        },
+        "risk": "high"
+      }
+    },
+    {
+      "id": 19,
+      "incident_id": "eval-no_rag-F05-v1-r1",
+      "ts": 1796603363.6158528,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 12,
+        "action": "terminate_backends",
+        "params": {
+          "app_name": "bi_export"
+        },
+        "risk": "high",
+        "has_token": true
+      }
+    },
+    {
+      "id": 20,
+      "incident_id": "eval-no_rag-F05-v1-r1",
+      "ts": 1796603363.641379,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 12,
+        "status": "executed",
+        "reason": "sim: terminate_backends done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 21,
+      "incident_id": "eval-no_rag-F05-v1-r1",
+      "ts": 1796603363.647725,
+      "kind": "verify",
+      "payload": {
+        "step_index": 1,
+        "green": true,
+        "stable_for_s": 0.0,
+        "checks": 1,
+        "red_services": [],
+        "elapsed_s": 1.0
+      }
+    },
+    {
+      "id": 22,
+      "incident_id": "eval-no_rag-F05-v1-r1",
+      "ts": 1796603363.6538944,
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 4.12,
+        "root_cause": "Exhaustion of appdb PostgreSQL connection slots caused by a single backend/application_name holding most idle connections, which in turn makes api fail on database access. This is one root cause expla",
+        "actions": [
+          {
+            "step_id": 11,
+            "action": "observe",
+            "params": {
+              "check": "container_state",
+              "service": "appdb"
+            },
+            "citation_chunk_id": "runbook-appdb-observe-container_state",
+            "expected_effect": "Confirm appdb is otherwise running while connection exhaustion is the active failure mode.",
+            "verify_check": "container_state",
+            "risk": "none"
+          },
+          {
+            "step_id": 12,
+            "action": "terminate_backends",
+            "params": {
+              "app_name": "bi_export"
+            },
+            "citation_chunk_id": "runbook-appdb-terminate_backends",
+            "expected_effect": "Free the bulk of held connections by terminating the offending backend/application pool, relieving connection-slot exhaustion.",
+            "verify_check": "conn_count",
+            "risk": "high"
+          }
+        ],
+        "remembered": true,
+        "tokens": 2850,
+        "budget": {
+          "actions": 1,
+          "replans": 1,
+          "tokens": 2850,
+          "tokens_in": 2213,
+          "tokens_out": 637,
+          "llm_calls": 2
+        }
+      }
+    }
+  ],
+  "model": "gpt-5.4-mini-2026-03-17",
+  "finished_at": 1796603363.6575837,
+  "recovered": true,
+  "root_cause_correct": true,
+  "collateral_actions": 0,
+  "collateral": [],
+  "actions_executed": 1,
+  "replans": 1,
+  "tokens_in": 2213,
+  "tokens_out": 637,
+  "tokens": 2850,
+  "llm_calls": 2,
+  "cost_usd": null
+}

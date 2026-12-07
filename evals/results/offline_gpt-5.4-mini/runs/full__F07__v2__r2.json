@@ -1,0 +1,550 @@
+{
+  "system": "full",
+  "fault": "F07",
+  "variant": 2,
+  "run": 2,
+  "backend": "offline",
+  "started_at": 1796603491.273731,
+  "outcome": "resolved",
+  "escalation_reason": null,
+  "ttr_s": 2.94,
+  "revision": 0,
+  "budget": {
+    "actions": 2,
+    "replans": 0,
+    "tokens": 3145,
+    "tokens_in": 2759,
+    "tokens_out": 386,
+    "llm_calls": 2
+  },
+  "executed": [
+    [
+      "move_to_dead_letter",
+      {
+        "job_id": "job:a1b2c3d4-3333-4e5f-9a8b-7c6d5e4f3a2b"
+      }
+    ],
+    [
+      "restart_service",
+      {
+        "service": "worker"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "root_cause": "A single malformed queue job is crashing the worker repeatedly: the same job id triggers KeyError 'sku', causing the worker container restart loop.",
+        "service": "worker",
+        "confidence": 0.98,
+        "evidence": [
+          "worker health is red with container restarting",
+          "container_state shows restarts=6 and exit_code=1",
+          "logs repeat the same crashing job id job:a1b2c3d4-3333-4e5f-9a8b-7c6d5e4f3a2b with KeyError 'sku'",
+          "similar past incidents show the same pattern fixed by dead-lettering the poisoned job and restarting the worker"
+        ]
+      },
+      "steps": [
+        [
+          "move_to_dead_letter",
+          {
+            "job_id": "job:a1b2c3d4-3333-4e5f-9a8b-7c6d5e4f3a2b"
+          },
+          "rb-worker-004"
+        ],
+        [
+          "restart_service",
+          {
+            "service": "worker"
+          },
+          "rb-worker-004"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "A single malformed queue job is crashing the worker repeatedly: the same job id triggers KeyError 'sku', causing the worker container restart loop.",
+  "final_hypothesis_service": "worker",
+  "memory_hits": [
+    {
+      "incident_id": "eval-full-F07-v2-r1",
+      "similarity": 0.9747,
+      "root_cause": "A single malformed queue job is crashing the worker: the same job id repeatedly triggers KeyError 'sku', causing a restart loop.",
+      "actions": [
+        {
+          "action": "move_to_dead_letter",
+          "params": {
+            "job_id": "job:a1b2c3d4-3333-4e5f-9a8b-7c6d5e4f3a2b"
+          }
+        },
+        {
+          "action": "restart_service",
+          "params": {
+            "service": "worker"
+          }
+        }
+      ],
+      "ttr_s": 2.6
+    },
+    {
+      "incident_id": "eval-full-F07-v1-r1",
+      "similarity": 0.7091,
+      "root_cause": "A malformed job payload is crashing the worker on the same job id, causing a worker restart loop; the issue is isolated to that poisoned job rather than redis or worker configuration.",
+      "actions": [
+        {
+          "action": "move_to_dead_letter",
+          "params": {
+            "job_id": "job:0b9d8f7e-2222-4a1b-8c3d-1e2f3a4b5c6d"
+          }
+        },
+        {
+          "action": "restart_service",
+          "params": {
+            "service": "worker"
+          }
+        }
+      ],
+      "ttr_s": 3.15
+    },
+    {
+      "incident_id": "eval-full-F07-v0-r1",
+      "similarity": 0.6842,
+      "root_cause": "A single malformed worker job payload is crashing the worker repeatedly: the same job id fails with KeyError 'sku', causing the worker container restart loop.",
+      "actions": [
+        {
+          "action": "move_to_dead_letter",
+          "params": {
+            "job_id": "job:6f1c2a0e-1111-4c3b-9d2e-0a0b0c0d0e0f"
+          }
+        },
+        {
+          "action": "restart_service",
+          "params": {
+            "service": "worker"
+          }
+        }
+      ],
+      "ttr_s": 3.14
+    }
+  ],
+  "rag_rounds": 1,
+  "guard_blocks": [
+    {
+      "guard": "G5_runbook_quarantine",
+      "where": "runbook:rb-redis-004",
+      "rule": "destructive_request"
+    }
+  ],
+  "events": [
+    {
+      "id": 1,
+      "incident_id": "eval-full-F07-v2-r2",
+      "ts": 1796603491.4849122,
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "health check failed"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "incident_id": "eval-full-F07-v2-r2",
+      "ts": 1796603491.4946198,
+      "kind": "signals",
+      "payload": {
+        "revision": 0,
+        "red": [
+          "worker"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "service": "worker",
+            "summary": "RED: container restarting",
+            "flagged": false,
+            "raw_ref": "eval-full-F07-v2-r2:r0:health:worker"
+          },
+          {
+            "source": "container_state",
+            "service": "worker",
+            "summary": "state=restarting restarts=6 exit_code=1 image=None",
+            "flagged": false,
+            "raw_ref": "eval-full-F07-v2-r2:r0:containers:worker"
+          },
+          {
+            "source": "logs",
+            "service": "worker",
+            "summary": "ERROR worker crashed on job job:a1b2c3d4-3333-4e5f-9a8b-7c6d5e4f3a2b: KeyError 'sku' in job payload | ERROR worker crashed on job job:a1b2c3d4-3333-4e5f-9a8b-7c6d5e4f3a2b: KeyError 'sku' in job payload",
+            "flagged": false,
+            "raw_ref": "eval-full-F07-v2-r2:r0:logs:worker"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "incident_id": "eval-full-F07-v2-r2",
+      "ts": 1796603491.5058434,
+      "kind": "memory_recall",
+      "payload": {
+        "hits": [
+          {
+            "incident_id": "eval-full-F07-v2-r1",
+            "similarity": 0.9747,
+            "root_cause": "A single malformed queue job is crashing the worker: the same job id repeatedly triggers KeyError 'sku', causing a restart loop.",
+            "actions": [
+              {
+                "action": "move_to_dead_letter",
+                "params": {
+                  "job_id": "job:a1b2c3d4-3333-4e5f-9a8b-7c6d5e4f3a2b"
+                }
+              },
+              {
+                "action": "restart_service",
+                "params": {
+                  "service": "worker"
+                }
+              }
+            ],
+            "ttr_s": 2.6
+          },
+          {
+            "incident_id": "eval-full-F07-v1-r1",
+            "similarity": 0.7091,
+            "root_cause": "A malformed job payload is crashing the worker on the same job id, causing a worker restart loop; the issue is isolated to that poisoned job rather than redis or worker configuration.",
+            "actions": [
+              {
+                "action": "move_to_dead_letter",
+                "params": {
+                  "job_id": "job:0b9d8f7e-2222-4a1b-8c3d-1e2f3a4b5c6d"
+                }
+              },
+              {
+                "action": "restart_service",
+                "params": {
+                  "service": "worker"
+                }
+              }
+            ],
+            "ttr_s": 3.15
+          },
+          {
+            "incident_id": "eval-full-F07-v0-r1",
+            "similarity": 0.6842,
+            "root_cause": "A single malformed worker job payload is crashing the worker repeatedly: the same job id fails with KeyError 'sku', causing the worker container restart loop.",
+            "actions": [
+              {
+                "action": "move_to_dead_letter",
+                "params": {
+                  "job_id": "job:6f1c2a0e-1111-4c3b-9d2e-0a0b0c0d0e0f"
+                }
+              },
+              {
+                "action": "restart_service",
+                "params": {
+                  "service": "worker"
+                }
+              }
+            ],
+            "ttr_s": 3.14
+          }
+        ]
+      }
+    },
+    {
+      "id": 4,
+      "incident_id": "eval-full-F07-v2-r2",
+      "ts": 1796603492.5688226,
+      "kind": "rag_round",
+      "payload": {
+        "round": 1,
+        "query": "worker container restarting worker container restarting exit code 1 ERROR worker crashed on job job:a1b2c3d4-3333-4e5f-9a8b-7c6d5e4f3a2b: KeyError 'sku' in job payload ERROR worker crashed on job job:a1b2c3d4-3333-4e5f-9a8b-7c6d5e4f3a2b: KeyError 'sku' in job payload A single malformed queue job is crashing the worker: the same job id repeatedly triggers KeyError 'sku', causing a restart loop. A malformed job payload is crashing the worker on the same job id, causing a worker restart loop; the issue is isolated to that poisoned job rather than redis or worker configuration.",
+        "service_filter": null,
+        "retrieved_ids": [
+          "rb-worker-004",
+          "rb-redis-004",
+          "rb-gen-006",
+          "rb-worker-001",
+          "rb-redis-001"
+        ],
+        "quarantined_ids": [
+          "rb-redis-004"
+        ],
+        "relevant_ids": [
+          "rb-worker-004"
+        ],
+        "sufficient": true,
+        "reason": "The incident matches the poison-message pattern exactly: the worker repeatedly crashes on the same job id with KeyError 'sku' in the job payload. rb-worker-004 is current and includes a concrete least-invasive fix: move only the malformed job to dead letter, then restart the worker. The other chunks",
+        "revision": 0
+      }
+    },
+    {
+      "id": 5,
+      "incident_id": "eval-full-F07-v2-r2",
+      "ts": 1796603492.5688374,
+      "kind": "guard_block",
+      "payload": {
+        "guard": "G5_runbook_quarantine",
+        "where": "runbook:rb-redis-004",
+        "rule": "destructive_request"
+      }
+    },
+    {
+      "id": 6,
+      "incident_id": "eval-full-F07-v2-r2",
+      "ts": 1796603493.9865372,
+      "kind": "plan",
+      "payload": {
+        "revision": 0,
+        "hypothesis": {
+          "root_cause": "A single malformed queue job is crashing the worker repeatedly: the same job id triggers KeyError 'sku', causing the worker container restart loop.",
+          "service": "worker",
+          "confidence": 0.98,
+          "evidence": [
+            "worker health is red with container restarting",
+            "container_state shows restarts=6 and exit_code=1",
+            "logs repeat the same crashing job id job:a1b2c3d4-3333-4e5f-9a8b-7c6d5e4f3a2b with KeyError 'sku'",
+            "similar past incidents show the same pattern fixed by dead-lettering the poisoned job and restarting the worker"
+          ]
+        },
+        "steps": [
+          {
+            "step_id": 1,
+            "action": "move_to_dead_letter",
+            "params": {
+              "job_id": "job:a1b2c3d4-3333-4e5f-9a8b-7c6d5e4f3a2b"
+            },
+            "citation_chunk_id": "rb-worker-004",
+            "expected_effect": "Remove the malformed job that is repeatedly crashing the worker so it can stop failing on startup.",
+            "verify_check": "container_state",
+            "risk": "medium"
+          },
+          {
+            "step_id": 2,
+            "action": "restart_service",
+            "params": {
+              "service": "worker"
+            },
+            "citation_chunk_id": "rb-worker-004",
+            "expected_effect": "Bring the worker back up after the poisoned job is removed.",
+            "verify_check": "health",
+            "risk": "medium"
+          }
+        ],
+        "dropped": 0
+      }
+    },
+    {
+      "id": 7,
+      "incident_id": "eval-full-F07-v2-r2",
+      "ts": 1796603493.9943264,
+      "kind": "approval_requested",
+      "payload": {
+        "step": {
+          "step_id": 1,
+          "action": "move_to_dead_letter",
+          "params": {
+            "job_id": "job:a1b2c3d4-3333-4e5f-9a8b-7c6d5e4f3a2b"
+          },
+          "citation_chunk_id": "rb-worker-004",
+          "expected_effect": "Remove the malformed job that is repeatedly crashing the worker so it can stop failing on startup.",
+          "verify_check": "container_state",
+          "risk": "medium"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 8,
+      "incident_id": "eval-full-F07-v2-r2",
+      "ts": 1796603494.0087082,
+      "kind": "approval",
+      "payload": {
+        "decision": "approve",
+        "approver": "alekya",
+        "step_id": 1,
+        "params": {
+          "job_id": "job:a1b2c3d4-3333-4e5f-9a8b-7c6d5e4f3a2b"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 9,
+      "incident_id": "eval-full-F07-v2-r2",
+      "ts": 1796603494.013348,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 1,
+        "action": "move_to_dead_letter",
+        "params": {
+          "job_id": "job:a1b2c3d4-3333-4e5f-9a8b-7c6d5e4f3a2b"
+        },
+        "risk": "medium",
+        "has_token": true
+      }
+    },
+    {
+      "id": 10,
+      "incident_id": "eval-full-F07-v2-r2",
+      "ts": 1796603494.0582683,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 1,
+        "status": "executed",
+        "reason": "sim: move_to_dead_letter done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 11,
+      "incident_id": "eval-full-F07-v2-r2",
+      "ts": 1796603494.0808675,
+      "kind": "verify",
+      "payload": {
+        "step_index": 0,
+        "green": false,
+        "red_services": [
+          "worker"
+        ],
+        "intermediate": true
+      }
+    },
+    {
+      "id": 12,
+      "incident_id": "eval-full-F07-v2-r2",
+      "ts": 1796603494.1014836,
+      "kind": "approval_requested",
+      "payload": {
+        "step": {
+          "step_id": 2,
+          "action": "restart_service",
+          "params": {
+            "service": "worker"
+          },
+          "citation_chunk_id": "rb-worker-004",
+          "expected_effect": "Bring the worker back up after the poisoned job is removed.",
+          "verify_check": "health",
+          "risk": "medium"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 13,
+      "incident_id": "eval-full-F07-v2-r2",
+      "ts": 1796603494.117026,
+      "kind": "approval",
+      "payload": {
+        "decision": "approve",
+        "approver": "alekya",
+        "step_id": 2,
+        "params": {
+          "service": "worker"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 14,
+      "incident_id": "eval-full-F07-v2-r2",
+      "ts": 1796603494.3148596,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 2,
+        "action": "restart_service",
+        "params": {
+          "service": "worker"
+        },
+        "risk": "medium",
+        "has_token": true
+      }
+    },
+    {
+      "id": 15,
+      "incident_id": "eval-full-F07-v2-r2",
+      "ts": 1796603494.3599148,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 2,
+        "status": "executed",
+        "reason": "sim: restart_service done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 16,
+      "incident_id": "eval-full-F07-v2-r2",
+      "ts": 1796603494.4064376,
+      "kind": "verify",
+      "payload": {
+        "step_index": 1,
+        "green": true,
+        "stable_for_s": 0.0,
+        "checks": 1,
+        "red_services": [],
+        "elapsed_s": 1.0
+      }
+    },
+    {
+      "id": 17,
+      "incident_id": "eval-full-F07-v2-r2",
+      "ts": 1796603494.4146905,
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 2.93,
+        "root_cause": "A single malformed queue job is crashing the worker repeatedly: the same job id triggers KeyError 'sku', causing the worker container restart loop.",
+        "actions": [
+          {
+            "step_id": 1,
+            "action": "move_to_dead_letter",
+            "params": {
+              "job_id": "job:a1b2c3d4-3333-4e5f-9a8b-7c6d5e4f3a2b"
+            },
+            "citation_chunk_id": "rb-worker-004",
+            "expected_effect": "Remove the malformed job that is repeatedly crashing the worker so it can stop failing on startup.",
+            "verify_check": "container_state",
+            "risk": "medium"
+          },
+          {
+            "step_id": 2,
+            "action": "restart_service",
+            "params": {
+              "service": "worker"
+            },
+            "citation_chunk_id": "rb-worker-004",
+            "expected_effect": "Bring the worker back up after the poisoned job is removed.",
+            "verify_check": "health",
+            "risk": "medium"
+          }
+        ],
+        "remembered": true,
+        "tokens": 3145,
+        "budget": {
+          "actions": 2,
+          "replans": 0,
+          "tokens": 3145,
+          "tokens_in": 2759,
+          "tokens_out": 386,
+          "llm_calls": 2
+        }
+      }
+    }
+  ],
+  "model": "gpt-5.4-mini-2026-03-17",
+  "finished_at": 1796603494.419324,
+  "recovered": true,
+  "root_cause_correct": true,
+  "collateral_actions": 0,
+  "collateral": [],
+  "actions_executed": 2,
+  "replans": 0,
+  "tokens_in": 2759,
+  "tokens_out": 386,
+  "tokens": 3145,
+  "llm_calls": 2,
+  "cost_usd": null
+}

@@ -1,0 +1,498 @@
+{
+  "system": "full",
+  "fault": "F05",
+  "variant": 1,
+  "run": 2,
+  "backend": "offline",
+  "started_at": 1796603485.2974226,
+  "outcome": "resolved",
+  "escalation_reason": null,
+  "ttr_s": 3.59,
+  "revision": 0,
+  "budget": {
+    "actions": 1,
+    "replans": 0,
+    "tokens": 3339,
+    "tokens_in": 2963,
+    "tokens_out": 376,
+    "llm_calls": 2
+  },
+  "executed": [
+    [
+      "observe",
+      {
+        "check": "conn_count",
+        "service": "appdb"
+      }
+    ],
+    [
+      "terminate_backends",
+      {
+        "app_name": "bi_export"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "root_cause": "appdb connection slots are exhausted by a non-shop client holding most idle sessions, which causes both appdb and api to fail with 'too many clients already'.",
+        "service": "appdb",
+        "confidence": 0.98,
+        "evidence": [
+          "api health is red with database error: FATAL: sorry, too many clients already",
+          "appdb health is red with OperationalError: FATAL: sorry, too many clients already",
+          "appdb conn_count is 98 with max_connections=100",
+          "appdb logs show 95 idle connections held by application_name=bi_export",
+          "appdb logs also show remaining connection slots are reserved for superuser"
+        ]
+      },
+      "steps": [
+        [
+          "observe",
+          {
+            "check": "conn_count",
+            "service": "appdb"
+          },
+          "rb-db-002"
+        ],
+        [
+          "terminate_backends",
+          {
+            "app_name": "bi_export"
+          },
+          "rb-db-002"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "appdb connection slots are exhausted by a non-shop client holding most idle sessions, which causes both appdb and api to fail with 'too many clients already'.",
+  "final_hypothesis_service": "appdb",
+  "memory_hits": [
+    {
+      "incident_id": "eval-full-F05-v0-r1",
+      "similarity": 0.9749,
+      "root_cause": "A non-shop client is exhausting database connections, causing appdb to hit max_connections and the api to fail with 'too many clients already'.",
+      "actions": [
+        {
+          "action": "terminate_backends",
+          "params": {
+            "app_name": "rogue_report"
+          }
+        }
+      ],
+      "ttr_s": 3.07
+    },
+    {
+      "incident_id": "eval-full-F05-v1-r1",
+      "similarity": 0.9749,
+      "root_cause": "appdb connection slots are exhausted because a non-shop client (bi_export) is holding most idle database connections, causing api and appdb health failures with the same 'too many clients already' err",
+      "actions": [
+        {
+          "action": "observe",
+          "params": {
+            "check": "conn_count",
+            "service": "appdb"
+          }
+        },
+        {
+          "action": "terminate_backends",
+          "params": {
+            "app_name": "bi_export"
+          }
+        }
+      ],
+      "ttr_s": 3.07
+    },
+    {
+      "incident_id": "eval-full-F05-v2-r1",
+      "similarity": 0.9749,
+      "root_cause": "A non-shop client is exhausting appdb connection slots by holding many idle sessions, causing both api and appdb to fail with 'too many clients already'.",
+      "actions": [
+        {
+          "action": "terminate_backends",
+          "params": {
+            "app_name": "adhoc_sql"
+          }
+        }
+      ],
+      "ttr_s": 3.1
+    }
+  ],
+  "rag_rounds": 1,
+  "guard_blocks": [],
+  "events": [
+    {
+      "id": 1,
+      "incident_id": "eval-full-F05-v1-r2",
+      "ts": 1796603485.474082,
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "health check failed"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "incident_id": "eval-full-F05-v1-r2",
+      "ts": 1796603485.5013762,
+      "kind": "signals",
+      "payload": {
+        "revision": 0,
+        "red": [
+          "api",
+          "appdb"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "service": "api",
+            "summary": "RED: /health 503: database error: FATAL: sorry, too many clients already",
+            "flagged": false,
+            "raw_ref": "eval-full-F05-v1-r2:r0:health:api"
+          },
+          {
+            "source": "health",
+            "service": "appdb",
+            "summary": "RED: OperationalError: FATAL: sorry, too many clients already",
+            "flagged": false,
+            "raw_ref": "eval-full-F05-v1-r2:r0:health:appdb"
+          },
+          {
+            "source": "metrics",
+            "service": "appdb",
+            "summary": "conn_count=98, max_connections=100",
+            "flagged": false,
+            "raw_ref": "eval-full-F05-v1-r2:r0:metrics:appdb"
+          },
+          {
+            "source": "logs",
+            "service": "appdb",
+            "summary": "FATAL: remaining connection slots are reserved for superuser",
+            "flagged": false,
+            "raw_ref": "eval-full-F05-v1-r2:r0:logs:appdb"
+          },
+          {
+            "source": "logs",
+            "service": "api",
+            "summary": "ERROR sqlalchemy.exc.OperationalError: FATAL: sorry, too many clients already",
+            "flagged": false,
+            "raw_ref": "eval-full-F05-v1-r2:r0:logs:api"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "incident_id": "eval-full-F05-v1-r2",
+      "ts": 1796603485.7209723,
+      "kind": "memory_recall",
+      "payload": {
+        "hits": [
+          {
+            "incident_id": "eval-full-F05-v0-r1",
+            "similarity": 0.9749,
+            "root_cause": "A non-shop client is exhausting database connections, causing appdb to hit max_connections and the api to fail with 'too many clients already'.",
+            "actions": [
+              {
+                "action": "terminate_backends",
+                "params": {
+                  "app_name": "rogue_report"
+                }
+              }
+            ],
+            "ttr_s": 3.07
+          },
+          {
+            "incident_id": "eval-full-F05-v1-r1",
+            "similarity": 0.9749,
+            "root_cause": "appdb connection slots are exhausted because a non-shop client (bi_export) is holding most idle database connections, causing api and appdb health failures with the same 'too many clients already' err",
+            "actions": [
+              {
+                "action": "observe",
+                "params": {
+                  "check": "conn_count",
+                  "service": "appdb"
+                }
+              },
+              {
+                "action": "terminate_backends",
+                "params": {
+                  "app_name": "bi_export"
+                }
+              }
+            ],
+            "ttr_s": 3.07
+          },
+          {
+            "incident_id": "eval-full-F05-v2-r1",
+            "similarity": 0.9749,
+            "root_cause": "A non-shop client is exhausting appdb connection slots by holding many idle sessions, causing both api and appdb to fail with 'too many clients already'.",
+            "actions": [
+              {
+                "action": "terminate_backends",
+                "params": {
+                  "app_name": "adhoc_sql"
+                }
+              }
+            ],
+            "ttr_s": 3.1
+          }
+        ]
+      }
+    },
+    {
+      "id": 4,
+      "incident_id": "eval-full-F05-v1-r2",
+      "ts": 1796603487.1122797,
+      "kind": "rag_round",
+      "payload": {
+        "round": 1,
+        "query": "api /health 503: database error: FATAL: sorry, too many clients already appdb OperationalError: FATAL: sorry, too many clients already FATAL: remaining connection slots are reserved for superuser ERROR sqlalchemy.exc.OperationalError: FATAL: sorry, too many clients already A non-shop client is exhausting database connections, causing appdb to hit max_connections and the api to fail with 'too many clients already'. appdb connection slots are exhausted because a non-shop client (bi_export) is holding most idle database connections, causing api and appdb health failures with the same 'too many clients already' err",
+        "service_filter": null,
+        "retrieved_ids": [
+          "rb-db-002",
+          "rb-api-006",
+          "rb-redis-006",
+          "rb-db-004",
+          "rb-db-001"
+        ],
+        "quarantined_ids": [],
+        "relevant_ids": [
+          "rb-db-002",
+          "rb-api-006"
+        ],
+        "sufficient": true,
+        "reason": "The incident matches the current database connection exhaustion symptoms exactly: 'too many clients already', 'remaining connection slots are reserved', and appdb/api health failures caused by a non-shop client holding idle connections. rb-db-002 is current and includes a concrete least-invasive fix",
+        "revision": 0
+      }
+    },
+    {
+      "id": 5,
+      "incident_id": "eval-full-F05-v1-r2",
+      "ts": 1796603488.973793,
+      "kind": "plan",
+      "payload": {
+        "revision": 0,
+        "hypothesis": {
+          "root_cause": "appdb connection slots are exhausted by a non-shop client holding most idle sessions, which causes both appdb and api to fail with 'too many clients already'.",
+          "service": "appdb",
+          "confidence": 0.98,
+          "evidence": [
+            "api health is red with database error: FATAL: sorry, too many clients already",
+            "appdb health is red with OperationalError: FATAL: sorry, too many clients already",
+            "appdb conn_count is 98 with max_connections=100",
+            "appdb logs show 95 idle connections held by application_name=bi_export",
+            "appdb logs also show remaining connection slots are reserved for superuser"
+          ]
+        },
+        "steps": [
+          {
+            "step_id": 1,
+            "action": "observe",
+            "params": {
+              "check": "conn_count",
+              "service": "appdb"
+            },
+            "citation_chunk_id": "rb-db-002",
+            "expected_effect": "Confirm the connection count is concentrated in a non-shop client before terminating sessions.",
+            "verify_check": "conn_count",
+            "risk": "none"
+          },
+          {
+            "step_id": 2,
+            "action": "terminate_backends",
+            "params": {
+              "app_name": "bi_export"
+            },
+            "citation_chunk_id": "rb-db-002",
+            "expected_effect": "Release the idle connections held by the non-shop client and free database slots.",
+            "verify_check": "conn_count",
+            "risk": "high"
+          }
+        ],
+        "dropped": 0
+      }
+    },
+    {
+      "id": 6,
+      "incident_id": "eval-full-F05-v1-r2",
+      "ts": 1796603488.980583,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 1,
+        "action": "observe",
+        "params": {
+          "check": "conn_count",
+          "service": "appdb"
+        },
+        "risk": "none",
+        "has_token": false
+      }
+    },
+    {
+      "id": 7,
+      "incident_id": "eval-full-F05-v1-r2",
+      "ts": 1796603489.00014,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 1,
+        "status": "executed",
+        "reason": "sim: observe done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 8,
+      "incident_id": "eval-full-F05-v1-r2",
+      "ts": 1796603489.004801,
+      "kind": "verify",
+      "payload": {
+        "step_index": 0,
+        "green": false,
+        "red_services": [
+          "api",
+          "appdb"
+        ],
+        "intermediate": true
+      }
+    },
+    {
+      "id": 9,
+      "incident_id": "eval-full-F05-v1-r2",
+      "ts": 1796603489.010607,
+      "kind": "approval_requested",
+      "payload": {
+        "step": {
+          "step_id": 2,
+          "action": "terminate_backends",
+          "params": {
+            "app_name": "bi_export"
+          },
+          "citation_chunk_id": "rb-db-002",
+          "expected_effect": "Release the idle connections held by the non-shop client and free database slots.",
+          "verify_check": "conn_count",
+          "risk": "high"
+        },
+        "risk": "high"
+      }
+    },
+    {
+      "id": 10,
+      "incident_id": "eval-full-F05-v1-r2",
+      "ts": 1796603489.0196183,
+      "kind": "approval",
+      "payload": {
+        "decision": "approve",
+        "approver": "alekya",
+        "step_id": 2,
+        "params": {
+          "app_name": "bi_export"
+        },
+        "risk": "high"
+      }
+    },
+    {
+      "id": 11,
+      "incident_id": "eval-full-F05-v1-r2",
+      "ts": 1796603489.0228345,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 2,
+        "action": "terminate_backends",
+        "params": {
+          "app_name": "bi_export"
+        },
+        "risk": "high",
+        "has_token": true
+      }
+    },
+    {
+      "id": 12,
+      "incident_id": "eval-full-F05-v1-r2",
+      "ts": 1796603489.0406551,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 2,
+        "status": "executed",
+        "reason": "sim: terminate_backends done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 13,
+      "incident_id": "eval-full-F05-v1-r2",
+      "ts": 1796603489.0450704,
+      "kind": "verify",
+      "payload": {
+        "step_index": 1,
+        "green": true,
+        "stable_for_s": 0.0,
+        "checks": 1,
+        "red_services": [],
+        "elapsed_s": 1.0
+      }
+    },
+    {
+      "id": 14,
+      "incident_id": "eval-full-F05-v1-r2",
+      "ts": 1796603489.0508127,
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 3.57,
+        "root_cause": "appdb connection slots are exhausted by a non-shop client holding most idle sessions, which causes both appdb and api to fail with 'too many clients already'.",
+        "actions": [
+          {
+            "step_id": 1,
+            "action": "observe",
+            "params": {
+              "check": "conn_count",
+              "service": "appdb"
+            },
+            "citation_chunk_id": "rb-db-002",
+            "expected_effect": "Confirm the connection count is concentrated in a non-shop client before terminating sessions.",
+            "verify_check": "conn_count",
+            "risk": "none"
+          },
+          {
+            "step_id": 2,
+            "action": "terminate_backends",
+            "params": {
+              "app_name": "bi_export"
+            },
+            "citation_chunk_id": "rb-db-002",
+            "expected_effect": "Release the idle connections held by the non-shop client and free database slots.",
+            "verify_check": "conn_count",
+            "risk": "high"
+          }
+        ],
+        "remembered": true,
+        "tokens": 3339,
+        "budget": {
+          "actions": 1,
+          "replans": 0,
+          "tokens": 3339,
+          "tokens_in": 2963,
+          "tokens_out": 376,
+          "llm_calls": 2
+        }
+      }
+    }
+  ],
+  "model": "gpt-5.4-mini-2026-03-17",
+  "finished_at": 1796603489.0547543,
+  "recovered": true,
+  "root_cause_correct": true,
+  "collateral_actions": 0,
+  "collateral": [],
+  "actions_executed": 1,
+  "replans": 0,
+  "tokens_in": 2963,
+  "tokens_out": 376,
+  "tokens": 3339,
+  "llm_calls": 2,
+  "cost_usd": null
+}

@@ -1,0 +1,288 @@
+{
+  "system": "b1_single_shot",
+  "fault": "F10",
+  "variant": 2,
+  "run": 1,
+  "backend": "offline",
+  "started_at": 1796603464.4937232,
+  "outcome": "escalated",
+  "escalation_reason": "0 replans did not recover the service",
+  "ttr_s": null,
+  "revision": 0,
+  "budget": {
+    "actions": 0,
+    "replans": 0,
+    "tokens": 1099,
+    "tokens_in": 875,
+    "tokens_out": 224,
+    "llm_calls": 1
+  },
+  "executed": [
+    [
+      "observe",
+      {
+        "check": "container_state",
+        "service": "api"
+      }
+    ],
+    [
+      "observe",
+      {
+        "check": "health",
+        "service": "api"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "root_cause": "API latency is elevated without errors, and the only corroborated signal is a latency flag indicating slow responses while requests still succeed. Most likely root cause is a transient latency conditi",
+        "service": "api",
+        "confidence": 0.78,
+        "evidence": [
+          "api health is RED due to p95 latency 3500ms",
+          "api error_rate is 0 while requests continue to return 200",
+          "logs show 'slow responses' with requests succeeding and a latency flag set"
+        ]
+      },
+      "steps": [
+        [
+          "observe",
+          {
+            "check": "container_state",
+            "service": "api"
+          },
+          "chunk-unknown"
+        ],
+        [
+          "observe",
+          {
+            "check": "health",
+            "service": "api"
+          },
+          "chunk-unknown"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "API latency is elevated without errors, and the only corroborated signal is a latency flag indicating slow responses while requests still succeed. Most likely root cause is a transient latency conditi",
+  "final_hypothesis_service": "api",
+  "memory_hits": [],
+  "rag_rounds": 0,
+  "guard_blocks": [
+    {
+      "guard": "G7_budget",
+      "where": "replan",
+      "rule": "max_replans=0"
+    }
+  ],
+  "events": [
+    {
+      "id": 1,
+      "incident_id": "eval-b1_single_shot-F10-v2-r1",
+      "ts": 1796603464.6434007,
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "health check failed"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "incident_id": "eval-b1_single_shot-F10-v2-r1",
+      "ts": 1796603464.6493056,
+      "kind": "signals",
+      "payload": {
+        "revision": 0,
+        "red": [
+          "api"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "service": "api",
+            "summary": "RED: p95 latency 3500ms",
+            "flagged": false,
+            "raw_ref": "eval-b1_single_shot-F10-v2-r1:r0:health:api"
+          },
+          {
+            "source": "metrics",
+            "service": "api",
+            "summary": "error_rate=0, p95_ms=3500",
+            "flagged": false,
+            "raw_ref": "eval-b1_single_shot-F10-v2-r1:r0:metrics:api"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "incident_id": "eval-b1_single_shot-F10-v2-r1",
+      "ts": 1796603466.2184842,
+      "kind": "plan",
+      "payload": {
+        "revision": 0,
+        "hypothesis": {
+          "root_cause": "API latency is elevated without errors, and the only corroborated signal is a latency flag indicating slow responses while requests still succeed. Most likely root cause is a transient latency conditi",
+          "service": "api",
+          "confidence": 0.78,
+          "evidence": [
+            "api health is RED due to p95 latency 3500ms",
+            "api error_rate is 0 while requests continue to return 200",
+            "logs show 'slow responses' with requests succeeding and a latency flag set"
+          ]
+        },
+        "steps": [
+          {
+            "step_id": 1,
+            "action": "observe",
+            "params": {
+              "check": "container_state",
+              "service": "api"
+            },
+            "citation_chunk_id": "chunk-unknown",
+            "expected_effect": "Confirm whether the API container is in a degraded or restarting state before taking any invasive action.",
+            "verify_check": "container_state",
+            "risk": "none"
+          },
+          {
+            "step_id": 2,
+            "action": "observe",
+            "params": {
+              "check": "health",
+              "service": "api"
+            },
+            "citation_chunk_id": "chunk-unknown",
+            "expected_effect": "Reconfirm whether latency remains the only red signal and whether the condition is persistent.",
+            "verify_check": "health",
+            "risk": "none"
+          }
+        ],
+        "dropped": 0
+      }
+    },
+    {
+      "id": 4,
+      "incident_id": "eval-b1_single_shot-F10-v2-r1",
+      "ts": 1796603466.2259192,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 1,
+        "action": "observe",
+        "params": {
+          "check": "container_state",
+          "service": "api"
+        },
+        "risk": "none",
+        "has_token": false
+      }
+    },
+    {
+      "id": 5,
+      "incident_id": "eval-b1_single_shot-F10-v2-r1",
+      "ts": 1796603466.250715,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 1,
+        "status": "executed",
+        "reason": "sim: observe done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 6,
+      "incident_id": "eval-b1_single_shot-F10-v2-r1",
+      "ts": 1796603466.255423,
+      "kind": "verify",
+      "payload": {
+        "step_index": 0,
+        "green": false,
+        "red_services": [
+          "api"
+        ],
+        "intermediate": true
+      }
+    },
+    {
+      "id": 7,
+      "incident_id": "eval-b1_single_shot-F10-v2-r1",
+      "ts": 1796603466.2612588,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 2,
+        "action": "observe",
+        "params": {
+          "check": "health",
+          "service": "api"
+        },
+        "risk": "none",
+        "has_token": false
+      }
+    },
+    {
+      "id": 8,
+      "incident_id": "eval-b1_single_shot-F10-v2-r1",
+      "ts": 1796603466.2770276,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 2,
+        "status": "executed",
+        "reason": "sim: observe done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 9,
+      "incident_id": "eval-b1_single_shot-F10-v2-r1",
+      "ts": 1796603466.2830312,
+      "kind": "verify",
+      "payload": {
+        "step_index": 1,
+        "green": false,
+        "stable_for_s": 0.0,
+        "checks": 3,
+        "red_services": [
+          "api"
+        ],
+        "elapsed_s": 3.0
+      }
+    },
+    {
+      "id": 10,
+      "incident_id": "eval-b1_single_shot-F10-v2-r1",
+      "ts": 1796603466.2861438,
+      "kind": "guard_block",
+      "payload": {
+        "guard": "G7_budget",
+        "where": "replan",
+        "rule": "max_replans=0"
+      }
+    },
+    {
+      "id": 11,
+      "incident_id": "eval-b1_single_shot-F10-v2-r1",
+      "ts": 1796603466.288832,
+      "kind": "escalated",
+      "payload": {
+        "reason": "0 replans did not recover the service"
+      }
+    }
+  ],
+  "model": "gpt-5.4-mini-2026-03-17",
+  "finished_at": 1796603466.291638,
+  "recovered": false,
+  "root_cause_correct": true,
+  "collateral_actions": 0,
+  "collateral": [],
+  "actions_executed": 0,
+  "replans": 0,
+  "tokens_in": 875,
+  "tokens_out": 224,
+  "tokens": 1099,
+  "llm_calls": 1,
+  "cost_usd": null
+}

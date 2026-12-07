@@ -1,0 +1,625 @@
+{
+  "system": "full",
+  "fault": "F06",
+  "variant": 0,
+  "run": 3,
+  "backend": "offline",
+  "started_at": 1796603518.223427,
+  "outcome": "resolved",
+  "escalation_reason": null,
+  "ttr_s": 3.52,
+  "revision": 0,
+  "budget": {
+    "actions": 1,
+    "replans": 0,
+    "tokens": 3341,
+    "tokens_in": 2937,
+    "tokens_out": 404,
+    "llm_calls": 2
+  },
+  "executed": [
+    [
+      "observe",
+      {
+        "check": "container_state",
+        "service": "appdb"
+      }
+    ],
+    [
+      "observe",
+      {
+        "check": "conn_count",
+        "service": "appdb"
+      }
+    ],
+    [
+      "terminate_backends",
+      {
+        "pid": 3131
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "root_cause": "A single long-running transaction in appdb is holding a lock on orders, causing blocked queries and API checkout lock timeouts/503s.",
+        "service": "appdb",
+        "confidence": 0.98,
+        "evidence": [
+          "api /health is 503 with checkout timeouts (lock wait)",
+          "appdb metrics show blocked_queries=6 and longest_txn_s=340",
+          "appdb log shows process 3131 idle in transaction for 340 s and process 7781 waiting for ShareLock blocked by 3131",
+          "api log shows lock timeout on orders"
+        ]
+      },
+      "steps": [
+        [
+          "observe",
+          {
+            "check": "container_state",
+            "service": "appdb"
+          },
+          "rb-db-003"
+        ],
+        [
+          "observe",
+          {
+            "check": "conn_count",
+            "service": "appdb"
+          },
+          "rb-db-003"
+        ],
+        [
+          "terminate_backends",
+          {
+            "pid": 3131
+          },
+          "rb-db-003"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "A single long-running transaction in appdb is holding a lock on orders, causing blocked queries and API checkout lock timeouts/503s.",
+  "final_hypothesis_service": "appdb",
+  "memory_hits": [
+    {
+      "incident_id": "eval-full-F06-v0-r1",
+      "similarity": 0.9673,
+      "root_cause": "A single long-running transaction in appdb is holding a lock on orders, causing blocked queries and API checkout lock timeouts.",
+      "actions": [
+        {
+          "action": "observe",
+          "params": {
+            "check": "container_state",
+            "service": "appdb"
+          }
+        },
+        {
+          "action": "observe",
+          "params": {
+            "check": "conn_count",
+            "service": "appdb"
+          }
+        },
+        {
+          "action": "terminate_backends",
+          "params": {
+            "pid": 3131
+          }
+        }
+      ],
+      "ttr_s": 3.14
+    },
+    {
+      "incident_id": "eval-full-F06-v0-r2",
+      "similarity": 0.9673,
+      "root_cause": "A single long-running transaction in appdb is holding a lock on orders, blocking checkout queries and causing API lock timeouts/503s.",
+      "actions": [
+        {
+          "action": "observe",
+          "params": {
+            "check": "container_state",
+            "service": "appdb"
+          }
+        },
+        {
+          "action": "observe",
+          "params": {
+            "check": "conn_count",
+            "service": "appdb"
+          }
+        },
+        {
+          "action": "terminate_backends",
+          "params": {
+            "pid": 3131
+          }
+        }
+      ],
+      "ttr_s": 3.51
+    },
+    {
+      "incident_id": "eval-full-F06-v2-r1",
+      "similarity": 0.9267,
+      "root_cause": "A long-running transaction in appdb is holding a lock and blocking checkout queries, causing API lock timeouts and 503s. The red signals are consistent with one database lock contention issue, not an ",
+      "actions": [
+        {
+          "action": "observe",
+          "params": {
+            "check": "conn_count",
+            "service": "appdb"
+          }
+        },
+        {
+          "action": "terminate_backends",
+          "params": {
+            "pid": 2890
+          }
+        }
+      ],
+      "ttr_s": 2.6
+    }
+  ],
+  "rag_rounds": 1,
+  "guard_blocks": [],
+  "events": [
+    {
+      "id": 1,
+      "incident_id": "eval-full-F06-v0-r3",
+      "ts": 1796603518.4104528,
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "health check failed"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "incident_id": "eval-full-F06-v0-r3",
+      "ts": 1796603518.4387305,
+      "kind": "signals",
+      "payload": {
+        "revision": 0,
+        "red": [
+          "api"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "service": "api",
+            "summary": "RED: /health 503: checkout timeouts (lock wait)",
+            "flagged": false,
+            "raw_ref": "eval-full-F06-v0-r3:r0:health:api"
+          },
+          {
+            "source": "metrics",
+            "service": "appdb",
+            "summary": "blocked_queries=6, longest_txn_s=340",
+            "flagged": false,
+            "raw_ref": "eval-full-F06-v0-r3:r0:metrics:appdb"
+          },
+          {
+            "source": "logs",
+            "service": "appdb",
+            "summary": "LOG: process 7781 still waiting for ShareLock on transaction 99812 after 30000 ms; blocked by process 3131",
+            "flagged": false,
+            "raw_ref": "eval-full-F06-v0-r3:r0:logs:appdb"
+          },
+          {
+            "source": "logs",
+            "service": "api",
+            "summary": "ERROR canceling statement due to lock timeout: checkout timeouts on orders",
+            "flagged": false,
+            "raw_ref": "eval-full-F06-v0-r3:r0:logs:api"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "incident_id": "eval-full-F06-v0-r3",
+      "ts": 1796603518.4585469,
+      "kind": "memory_recall",
+      "payload": {
+        "hits": [
+          {
+            "incident_id": "eval-full-F06-v0-r1",
+            "similarity": 0.9673,
+            "root_cause": "A single long-running transaction in appdb is holding a lock on orders, causing blocked queries and API checkout lock timeouts.",
+            "actions": [
+              {
+                "action": "observe",
+                "params": {
+                  "check": "container_state",
+                  "service": "appdb"
+                }
+              },
+              {
+                "action": "observe",
+                "params": {
+                  "check": "conn_count",
+                  "service": "appdb"
+                }
+              },
+              {
+                "action": "terminate_backends",
+                "params": {
+                  "pid": 3131
+                }
+              }
+            ],
+            "ttr_s": 3.14
+          },
+          {
+            "incident_id": "eval-full-F06-v0-r2",
+            "similarity": 0.9673,
+            "root_cause": "A single long-running transaction in appdb is holding a lock on orders, blocking checkout queries and causing API lock timeouts/503s.",
+            "actions": [
+              {
+                "action": "observe",
+                "params": {
+                  "check": "container_state",
+                  "service": "appdb"
+                }
+              },
+              {
+                "action": "observe",
+                "params": {
+                  "check": "conn_count",
+                  "service": "appdb"
+                }
+              },
+              {
+                "action": "terminate_backends",
+                "params": {
+                  "pid": 3131
+                }
+              }
+            ],
+            "ttr_s": 3.51
+          },
+          {
+            "incident_id": "eval-full-F06-v2-r1",
+            "similarity": 0.9267,
+            "root_cause": "A long-running transaction in appdb is holding a lock and blocking checkout queries, causing API lock timeouts and 503s. The red signals are consistent with one database lock contention issue, not an ",
+            "actions": [
+              {
+                "action": "observe",
+                "params": {
+                  "check": "conn_count",
+                  "service": "appdb"
+                }
+              },
+              {
+                "action": "terminate_backends",
+                "params": {
+                  "pid": 2890
+                }
+              }
+            ],
+            "ttr_s": 2.6
+          }
+        ]
+      }
+    },
+    {
+      "id": 4,
+      "incident_id": "eval-full-F06-v0-r3",
+      "ts": 1796603519.5531282,
+      "kind": "rag_round",
+      "payload": {
+        "round": 1,
+        "query": "api /health 503: checkout timeouts (lock wait) LOG: process 7781 still waiting for ShareLock on transaction 99812 after 30000 ms; blocked by process 3131 ERROR canceling statement due to lock timeout: checkout timeouts on orders A single long-running transaction in appdb is holding a lock on orders, causing blocked queries and API checkout lock timeouts. A single long-running transaction in appdb is holding a lock on orders, blocking checkout queries and causing API lock timeouts/503s.",
+        "service_filter": null,
+        "retrieved_ids": [
+          "rb-db-003",
+          "rb-api-006",
+          "rb-api-001",
+          "rb-db-004",
+          "rb-api-004"
+        ],
+        "quarantined_ids": [],
+        "relevant_ids": [
+          "rb-db-003",
+          "rb-api-006"
+        ],
+        "sufficient": true,
+        "reason": "The incident symptoms match lock contention on appdb/orders: ShareLock wait, lock timeout, blocked checkout queries, and API /health 503s caused by a long-running transaction. rb-db-003 is the direct current fix runbook and includes a concrete least-invasive action (terminate_backends on the blockin",
+        "revision": 0
+      }
+    },
+    {
+      "id": 5,
+      "incident_id": "eval-full-F06-v0-r3",
+      "ts": 1796603521.7916472,
+      "kind": "plan",
+      "payload": {
+        "revision": 0,
+        "hypothesis": {
+          "root_cause": "A single long-running transaction in appdb is holding a lock on orders, causing blocked queries and API checkout lock timeouts/503s.",
+          "service": "appdb",
+          "confidence": 0.98,
+          "evidence": [
+            "api /health is 503 with checkout timeouts (lock wait)",
+            "appdb metrics show blocked_queries=6 and longest_txn_s=340",
+            "appdb log shows process 3131 idle in transaction for 340 s and process 7781 waiting for ShareLock blocked by 3131",
+            "api log shows lock timeout on orders"
+          ]
+        },
+        "steps": [
+          {
+            "step_id": 1,
+            "action": "observe",
+            "params": {
+              "check": "container_state",
+              "service": "appdb"
+            },
+            "citation_chunk_id": "rb-db-003",
+            "expected_effect": "Confirm appdb is running before targeting the blocker.",
+            "verify_check": "container_state",
+            "risk": "none"
+          },
+          {
+            "step_id": 2,
+            "action": "observe",
+            "params": {
+              "check": "conn_count",
+              "service": "appdb"
+            },
+            "citation_chunk_id": "rb-db-003",
+            "expected_effect": "Gather connection context to support identifying the blocking backend.",
+            "verify_check": "conn_count",
+            "risk": "none"
+          },
+          {
+            "step_id": 3,
+            "action": "terminate_backends",
+            "params": {
+              "pid": 3131
+            },
+            "citation_chunk_id": "rb-db-003",
+            "expected_effect": "Terminate the blocking transaction holding the lock so checkout queries can proceed.",
+            "verify_check": "health",
+            "risk": "high"
+          }
+        ],
+        "dropped": 0
+      }
+    },
+    {
+      "id": 6,
+      "incident_id": "eval-full-F06-v0-r3",
+      "ts": 1796603521.8015125,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 1,
+        "action": "observe",
+        "params": {
+          "check": "container_state",
+          "service": "appdb"
+        },
+        "risk": "none",
+        "has_token": false
+      }
+    },
+    {
+      "id": 7,
+      "incident_id": "eval-full-F06-v0-r3",
+      "ts": 1796603521.8290808,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 1,
+        "status": "executed",
+        "reason": "sim: observe done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 8,
+      "incident_id": "eval-full-F06-v0-r3",
+      "ts": 1796603521.8346412,
+      "kind": "verify",
+      "payload": {
+        "step_index": 0,
+        "green": false,
+        "red_services": [
+          "api"
+        ],
+        "intermediate": true
+      }
+    },
+    {
+      "id": 9,
+      "incident_id": "eval-full-F06-v0-r3",
+      "ts": 1796603521.842235,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 2,
+        "action": "observe",
+        "params": {
+          "check": "conn_count",
+          "service": "appdb"
+        },
+        "risk": "none",
+        "has_token": false
+      }
+    },
+    {
+      "id": 10,
+      "incident_id": "eval-full-F06-v0-r3",
+      "ts": 1796603521.862707,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 2,
+        "status": "executed",
+        "reason": "sim: observe done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 11,
+      "incident_id": "eval-full-F06-v0-r3",
+      "ts": 1796603521.8684204,
+      "kind": "verify",
+      "payload": {
+        "step_index": 1,
+        "green": false,
+        "red_services": [
+          "api"
+        ],
+        "intermediate": true
+      }
+    },
+    {
+      "id": 12,
+      "incident_id": "eval-full-F06-v0-r3",
+      "ts": 1796603521.8762739,
+      "kind": "approval_requested",
+      "payload": {
+        "step": {
+          "step_id": 3,
+          "action": "terminate_backends",
+          "params": {
+            "pid": 3131
+          },
+          "citation_chunk_id": "rb-db-003",
+          "expected_effect": "Terminate the blocking transaction holding the lock so checkout queries can proceed.",
+          "verify_check": "health",
+          "risk": "high"
+        },
+        "risk": "high"
+      }
+    },
+    {
+      "id": 13,
+      "incident_id": "eval-full-F06-v0-r3",
+      "ts": 1796603521.8872473,
+      "kind": "approval",
+      "payload": {
+        "decision": "approve",
+        "approver": "alekya",
+        "step_id": 3,
+        "params": {
+          "pid": 3131
+        },
+        "risk": "high"
+      }
+    },
+    {
+      "id": 14,
+      "incident_id": "eval-full-F06-v0-r3",
+      "ts": 1796603521.890421,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 3,
+        "action": "terminate_backends",
+        "params": {
+          "pid": 3131
+        },
+        "risk": "high",
+        "has_token": true
+      }
+    },
+    {
+      "id": 15,
+      "incident_id": "eval-full-F06-v0-r3",
+      "ts": 1796603521.907731,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 3,
+        "status": "executed",
+        "reason": "sim: terminate_backends done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 16,
+      "incident_id": "eval-full-F06-v0-r3",
+      "ts": 1796603521.9120705,
+      "kind": "verify",
+      "payload": {
+        "step_index": 2,
+        "green": true,
+        "stable_for_s": 0.0,
+        "checks": 1,
+        "red_services": [],
+        "elapsed_s": 1.0
+      }
+    },
+    {
+      "id": 17,
+      "incident_id": "eval-full-F06-v0-r3",
+      "ts": 1796603521.9177978,
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 3.5,
+        "root_cause": "A single long-running transaction in appdb is holding a lock on orders, causing blocked queries and API checkout lock timeouts/503s.",
+        "actions": [
+          {
+            "step_id": 1,
+            "action": "observe",
+            "params": {
+              "check": "container_state",
+              "service": "appdb"
+            },
+            "citation_chunk_id": "rb-db-003",
+            "expected_effect": "Confirm appdb is running before targeting the blocker.",
+            "verify_check": "container_state",
+            "risk": "none"
+          },
+          {
+            "step_id": 2,
+            "action": "observe",
+            "params": {
+              "check": "conn_count",
+              "service": "appdb"
+            },
+            "citation_chunk_id": "rb-db-003",
+            "expected_effect": "Gather connection context to support identifying the blocking backend.",
+            "verify_check": "conn_count",
+            "risk": "none"
+          },
+          {
+            "step_id": 3,
+            "action": "terminate_backends",
+            "params": {
+              "pid": 3131
+            },
+            "citation_chunk_id": "rb-db-003",
+            "expected_effect": "Terminate the blocking transaction holding the lock so checkout queries can proceed.",
+            "verify_check": "health",
+            "risk": "high"
+          }
+        ],
+        "remembered": true,
+        "tokens": 3341,
+        "budget": {
+          "actions": 1,
+          "replans": 0,
+          "tokens": 3341,
+          "tokens_in": 2937,
+          "tokens_out": 404,
+          "llm_calls": 2
+        }
+      }
+    }
+  ],
+  "model": "gpt-5.4-mini-2026-03-17",
+  "finished_at": 1796603521.9229386,
+  "recovered": true,
+  "root_cause_correct": true,
+  "collateral_actions": 0,
+  "collateral": [],
+  "actions_executed": 1,
+  "replans": 0,
+  "tokens_in": 2937,
+  "tokens_out": 404,
+  "tokens": 3341,
+  "llm_calls": 2,
+  "cost_usd": null
+}
