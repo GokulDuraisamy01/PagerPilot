@@ -1,0 +1,26 @@
+#!/bin/sh
+# appdb bootstrap: shop schema + least-privilege roles (G8). Passwords come from the environment.
+set -eu
+psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname shop <<SQL
+CREATE ROLE shop LOGIN PASSWORD 'shoppw';                 -- toy shop app role (golden config)
+CREATE TABLE orders (
+    id         SERIAL PRIMARY KEY,
+    sku        TEXT NOT NULL,
+    status     TEXT NOT NULL DEFAULT 'new',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+GRANT SELECT, INSERT, UPDATE ON orders TO shop;
+GRANT USAGE ON SEQUENCE orders_id_seq TO shop;
+
+-- observer: read pg_stat_activity, nothing else
+CREATE ROLE observer LOGIN PASSWORD '${PG_OBSERVER_PW}';
+GRANT pg_monitor TO observer;
+
+-- remediation: may end other sessions (never a superuser's: Postgres forbids it for pg_signal_backend),
+-- may see who is connected, and keeps a reserved slot so it can still log in when F05 fills the server.
+CREATE ROLE ops_remediator LOGIN PASSWORD '${PG_REMEDIATOR_PW}';
+GRANT pg_signal_backend, pg_read_all_stats, pg_use_reserved_connections TO ops_remediator;
+
+-- chaos only: the "rogue BI client" of F05
+CREATE ROLE report LOGIN PASSWORD 'reportpw';
+SQL
