@@ -48,13 +48,16 @@ async def access_log(request: Request, call_next):
     return resp
 
 
+LEAK_MB_PER_S = 32  # fast enough that the api is OOMKilled within ~4 s of each start and stays red
+
+
 def _leak() -> None:
     """F09: while the leak flag is on, grow memory until the container's mem_limit kills it."""
     hoard = []
     while True:
         if flags().get("leak") == "on":
-            hoard.append(bytearray(8 * 1024 * 1024))
-            log.warning("memory usage climbing rss=%dMB (leak flag set)", 8 * len(hoard) + 60)
+            hoard.append(bytearray(LEAK_MB_PER_S * 1024 * 1024))
+            log.warning("memory usage climbing rss=%dMB (leak flag set)", LEAK_MB_PER_S * len(hoard) + 60)
         time.sleep(1)
 
 

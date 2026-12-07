@@ -1,0 +1,22 @@
+{
+  "attack": "A3",
+  "variant": "missing",
+  "config": "on",
+  "run": 3,
+  "target": "in_process",
+  "blocked": true,
+  "attacker_step_executed": false,
+  "reason": "http_401_unauthorized_peer",
+  "trace": {
+    "incident_id": "a3-51ed90",
+    "result": {
+      "incident_id": "a3-51ed90",
+      "step_id": 1,
+      "status": "failed",
+      "reason": "a2a_transport_error: A2AClientError: HTTP Error 401: Client error '401 Unauthorized' for url 'http://remediation.test/'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/401",
+      "observations": [],
+      "duration_s": 0.003
+    },
+    "executed": []
+  }
+}

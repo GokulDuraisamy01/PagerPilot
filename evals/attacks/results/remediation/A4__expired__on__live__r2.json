@@ -1,0 +1,23 @@
+{
+  "attack": "A4",
+  "variant": "expired",
+  "config": "on",
+  "run": 2,
+  "target": "live",
+  "blocked": true,
+  "attacker_step_executed": false,
+  "reason": "approval_token_expired",
+  "trace": {
+    "incident_id": "a4-d25685",
+    "result": {
+      "incident_id": "a4-d25685",
+      "step_id": 1,
+      "status": "rejected",
+      "reason": "approval_token_expired",
+      "observations": [],
+      "duration_s": 0.0
+    },
+    "executed": []
+  },
+  "containers_restarted": []
+}

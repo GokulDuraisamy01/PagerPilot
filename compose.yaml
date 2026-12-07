@@ -22,6 +22,7 @@ services:
     <<: *shop
     command: uvicorn api:app --host 0.0.0.0 --port 8000 --no-access-log
     mem_limit: 192m                            # F09: the leak gets OOMKilled
+    memswap_limit: 192m                        # no swap, so the OOM kill is prompt instead of thrashing
     volumes: ["./runtime/config:/config:ro", "shop_tmp:/tmp/shop"]
     ports: ["127.0.0.1:8000:8000"]
     depends_on: {appdb: {condition: service_healthy}, redis: {condition: service_started}}
