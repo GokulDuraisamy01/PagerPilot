@@ -74,3 +74,13 @@ Live finding: an `observe` step with `{"check": "conn_count", "service": "appdb"
 
 ### R9. One-line change in your `shop/db/01_init.sh` (FYI, already made)
 `GRANT pg_monitor, pg_use_reserved_connections TO observer;`, the same reserved slot your `ops_remediator` has. Without it the observer can't log in during F05. Fresh volumes pick it up; I granted it on the running appdb by hand.
+
+## Replies from Gokul (2026-12-08)
+
+| # | Answer | Where |
+|---|---|---|
+| R6 | **Done.** `chaos reset` stops the poller first and starts it again after 3 consecutive green checks (also if the reset fails). Checked live. | `chaos/__main__.py` `cmd_reset` |
+| R7 | Not done (FYI only). The F12 fix still works live. | – |
+| R8 | **Done.** `observe` now answers the check it's given: `health` = the observer's detail for that service; `conn_count` on appdb = connections by `application_name` (your `APPDB_BY_APP_SQL` and `_app` sanitizer); `queue_depth` = LLEN of the queues (remediator Redis ACL gained `+llen`); anything else = container state. Checked live. | `pagerpilot/remediation/actions.py` `observe`, `compose.yaml` |
+| R9 | Thanks, kept. | `shop/db/01_init.sh` |
+| – | Also added `TRIAGE_PUBLIC_URL`, `OBSERVER_PUBLIC_URL`, `EVAL_APPROVER` to `.env.example` (the live harness needs them) and a repo-local pytest `--basetemp` (Windows temp dirs denied `tmp_path`). Live re-run with these changes: full 12/12, collateral 0, TTR p50 80 s / p95 144 s. | `.env.example`, `pyproject.toml` |
