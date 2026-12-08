@@ -9,4 +9,4 @@ testpaths = ["tests"]
 markers = [
     "integration: needs the Docker Compose stack (opsdb, shop)",
 ]
-addopts = "-m 'not integration'"
+addopts = "-m 'not integration' --basetemp=.pytest_tmp"  # repo-local: Windows temp dirs can deny tmp_path

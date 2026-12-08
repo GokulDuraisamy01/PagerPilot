@@ -136,3 +136,19 @@ def test_restart_reports_container_state(shop):
     res = shop_runner(s)(_req("restart_service", {"service": "redis"}))
     assert res.status == "executed" and res.observations[0].source == "container_state"
     assert ("POST", "/containers/abc123def4567890/restart") in calls
+
+
+def test_observe_health_returns_observer_detail(shop, monkeypatch):
+    s, _, _, _ = shop
+    body = {"ts": 1, "services": [{"service": "appdb", "status": "red", "detail": "lock contention: held by pid 42"}]}
+    monkeypatch.setattr(act.httpx, "get", lambda url, timeout: httpx.Response(200, json=body,
+                                                                               request=httpx.Request("GET", url)))
+    res = shop_runner(s)(_req("observe", {"check": "health", "service": "appdb"}))
+    assert res.status == "executed" and res.observations[0].source == "health"
+    assert "lock contention" in res.observations[0].summary
+
+
+def test_observe_check_that_does_not_apply_falls_back_to_container_state(shop):
+    s, _, _, _ = shop
+    res = shop_runner(s)(_req("observe", {"check": "conn_count", "service": "redis"}))
+    assert res.status == "executed" and res.observations[0].source == "container_state"

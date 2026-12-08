@@ -61,6 +61,15 @@ def _wait_green() -> bool:
 
 
 def cmd_reset(_: argparse.Namespace) -> dict:
+    # R6: the poller would open an incident for the reset itself (everything red while recreated)
+    compose("stop", "poller", check=False)
+    try:
+        return _reset()
+    finally:
+        compose("start", "poller", check=False)
+
+
+def _reset() -> dict:
     t0 = time.monotonic()
     helpers = sh("docker", "ps", "-aq", "--filter", f"label={CHAOS_LABEL}").stdout.split()
     if helpers:

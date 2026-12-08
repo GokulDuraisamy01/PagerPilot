@@ -46,6 +46,7 @@ class ActionSettings:
     config_dir: Path
     golden_dir: Path
     tmp_dir: Path
+    observer_url: str = "http://observer:9200"
 
     @classmethod
     def from_env(cls) -> "ActionSettings":
@@ -53,7 +54,8 @@ class ActionSettings:
                    redis_url=os.environ["REMEDIATOR_REDIS_URL"], db_dsn=os.environ["REMEDIATOR_DB_DSN"],
                    config_dir=Path(os.getenv("CONFIG_DIR", "/config")),
                    golden_dir=Path(os.getenv("GOLDEN_DIR", "/golden")),
-                   tmp_dir=Path(os.getenv("SHOP_TMP", "/shop-tmp")))
+                   tmp_dir=Path(os.getenv("SHOP_TMP", "/shop-tmp")),
+                   observer_url=os.getenv("OBSERVER_URL", "http://observer:9200"))
 
 
 class ShopActions:
@@ -105,8 +107,41 @@ class ShopActions:
         return Outcome(f"worker replicas set to {replicas}")
 
     def observe(self, check: str, service: str) -> Outcome:
+        """Read-only. Returns what `check` asks for (R8), never free text from the shop unfiltered."""
+        if check == "health":
+            r = httpx.get(f"{self.s.observer_url}/health", timeout=5)
+            r.raise_for_status()
+            entry = next((x for x in r.json()["services"] if x["service"] == service), None)
+            if entry is None:
+                raise PreconditionFailed(f"observer reports nothing for {service}")
+            sig = Signal(source="health", service=service, summary=f"{service}: {entry['status']}: {entry['detail']}"[:300],
+                         raw_ref="observer:/health")
+            return Outcome(f"observed {service} health", (sig,))
+        if check == "conn_count" and service == "appdb":
+            return Outcome("observed appdb connections", (self._conn_count(),))
+        if check == "queue_depth" and service in ("redis", "worker"):
+            return Outcome("observed queue depth", (self._queue_depth(service),))
         c = self._container(service)
         return Outcome(f"observed {service} container", (self._state(service, c),))
+
+    def _conn_count(self) -> Signal:
+        import psycopg
+        from pagerpilot.observer.probes import APPDB_BY_APP_SQL, _app  # same view and sanitizer as the observer
+        with psycopg.connect(self.s.db_dsn, connect_timeout=3, autocommit=True,
+                             application_name="pagerpilot-remediation") as c:
+            total, max_conn = c.execute("SELECT count(*), current_setting('max_connections')::int "
+                                        "FROM pg_stat_activity WHERE backend_type = 'client backend'").fetchone()
+            by_app = c.execute(APPDB_BY_APP_SQL).fetchall()
+        apps = ", ".join(f"{_app(n)}={k}" for n, k in by_app) or "none"
+        return Signal(source="metrics", service="appdb", summary=f"appdb: {total}/{max_conn} connections; "
+                      f"by application_name: {apps}"[:300], raw_ref="pg_stat_activity")
+
+    def _queue_depth(self, service: str) -> Signal:
+        import redis
+        r = redis.Redis.from_url(self.s.redis_url, socket_timeout=3, socket_connect_timeout=2)
+        depth = {k: r.llen(k) for k in ("queue:orders", "queue:processing", "queue:dead")}
+        return Signal(source="metrics", service=service,
+                      summary="queue depth: " + ", ".join(f"{k}={v}" for k, v in depth.items()), raw_ref="redis:llen")
 
     # ------------------------------------------------------------------ files
     def restore_config(self, service: str) -> Outcome:

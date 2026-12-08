@@ -13,3 +13,4 @@ evals/results/*.json
 .idea/
 .vscode/
 runtime/
+.pytest_tmp/

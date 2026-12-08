@@ -47,7 +47,7 @@ services:
               "--user", "observer", "on", ">${REDIS_OBSERVER_PW:?set in .env}", "~*", "-@all",
               "+ping", "+info", "+llen", "+get",
               "--user", "remediator", "on", ">${REDIS_REMEDIATOR_PW:?set in .env}", "~queue:*", "-@all",
-              "+ping", "+lrange", "+lrem", "+rpush"]
+              "+ping", "+lrange", "+lrem", "+rpush", "+llen"]
     networks: [shop]
 
   appdb:
