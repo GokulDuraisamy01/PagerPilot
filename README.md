@@ -97,7 +97,7 @@ evals/harness/              evaluation harness (offline + live backends, metrics
 evals/results/              evaluation outputs (one JSON per incident + SUMMARY.md)
 docs/                       A2A_PROTOCOL.md, OBSERVER_API.md (incl. shop contract), DEPLOY_TRIAGE.md, HANDOFF_GOKUL.md
 compose.observer-it.yaml    observer + poller + reference shop + GET-only proxy (integration stack)
-tests/                      176 tests (166 unit + 10 integration against Postgres and real containers)
+tests/                      210 tests (193 unit + 17 integration against Postgres and real containers)
 ```
 
 ## Setup
