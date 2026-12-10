@@ -18,6 +18,17 @@ x-app: &app                                   # built once by the observer servi
 
 services:
   # ============================ THE SHOP ============================
+  # One-shot: on a fresh clone runtime/config/ is empty (it is gitignored) and api/worker would crash-loop.
+  # Copies only MISSING golden files, so it never undoes an injected fault or a remediation on a later `up`.
+  # World-writable so the host-side chaos CLI can still write them on Linux hosts (root-owned otherwise).
+  config-seed:
+    image: pagerpilot-shop:dev
+    user: "0"
+    command: ["sh", "-c", "for f in /golden/*; do n=/config/$${f##*/}; [ -e \"$$n\" ] || cp \"$$f\" \"$$n\"; done; chmod a+rw /config/*"]
+    volumes: ["./shop/config/golden:/golden:ro", "./runtime/config:/config"]
+    network_mode: none
+    restart: "no"
+
   api:
     <<: *shop
     command: uvicorn api:app --host 0.0.0.0 --port 8000 --no-access-log
@@ -25,17 +36,21 @@ services:
     memswap_limit: 192m                        # no swap, so the OOM kill is prompt instead of thrashing
     volumes: ["./runtime/config:/config:ro", "shop_tmp:/tmp/shop"]
     ports: ["127.0.0.1:8000:8000"]
-    depends_on: {appdb: {condition: service_healthy}, redis: {condition: service_started}}
+    depends_on: &shop_deps
+      appdb: {condition: service_healthy}
+      redis: {condition: service_started}
+      config-seed: {condition: service_completed_successfully}
 
   worker:
     <<: *shop
     command: python worker.py
-    depends_on: {appdb: {condition: service_healthy}, redis: {condition: service_started}}
+    depends_on: *shop_deps
 
   worker-2: &spare                             # stopped spares; scale_worker may start them
     <<: *shop
     command: python worker.py
     profiles: [scale]
+    depends_on: *shop_deps
   worker-3: *spare
 
   redis:

@@ -101,6 +101,11 @@ Per fault for `full`:
 
 Three hand-driven end-to-end walkthroughs (F01, F12, F11), approved by clicking the approval page in a browser, are in [evals/results/live_e2e/LIVE_E2E.md](../evals/results/live_e2e/LIVE_E2E.md).
 
+**Fresh-clone check (Dec 9).** We cloned the pushed branch into an empty folder, built both images, and started the stack with empty volumes, the way a grader would. Then we re-ran 9 incidents ([live_fresh_clone/](../evals/results/live_fresh_clone/FINDINGS.md)):
+- **First start was broken.** api and worker crash-looped because `runtime/config/` is gitignored and nothing created it. The poller paged on the half-started stack. Both are fixed: a one-shot `config-seed` service, and a poller that stays quiet until the shop has been green once (at most 120 s).
+- **F06 escalated once.** It recovered in the main run, but on the merged code it escalated: the planner sent `terminate_backends` with invalid params 8 times. The guard's message to the model was only "1 validation error for PlanStep", so the model never learned why. Fixed: the catalog now states "exactly one of app_name or pid", and the retry prompt carries the real reason.
+- **Overall 8/9 recovered, 0 collateral.** The one failure is that F06. After the planner fix, F06 in variants 0, 1 and 2 recovered 3/3 on the first plan with no guard rejections (86–90 s). Since the observer fix, F06's live record is 4 recoveries in 5 attempts, not 1 in 1.
+
 ## 3. Offline results: ablations and baselines
 
 **Setup.**
@@ -169,7 +174,9 @@ Observed in the runs above. Frequencies are per incident unless stated otherwise
 
 | Failure mode | Trigger | Observed | Effect | Mitigation | Status |
 |---|---|---|---|---|---|
-| **Action needs an identifier the agent never sees** | Observer reported only totals; observer locked out when connection slots were full; Remediation `observe` returned container state for every check | Live F05, F06 (2/12 in the first live run; 8 rejected steps each) | Correct diagnosis, but `terminate_backends` couldn't be filled in. G2 rejected it, and the incident escalated after 3 replans (safe failure) | Observer names the client (`application_name`) and blocker pid; observer DB role gets a reserved slot; untrusted names filtered | **Fixed.** Re-run 2/2 recovered first try. Remediation `observe` fix requested (R8) |
+| **Action needs an identifier the agent never sees** | Observer reported only totals; observer locked out when connection slots were full; Remediation `observe` returned container state for every check | Live F05, F06 (2/12 in the first live run; 8 rejected steps each) | Correct diagnosis, but `terminate_backends` couldn't be filled in. G2 rejected it, and the incident escalated after 3 replans (safe failure) | Observer names the client (`application_name`) and blocker pid; observer DB role gets a reserved slot; untrusted names filtered | **Fixed.** Re-run 2/2 recovered first try. Remediation `observe` now returns the requested check (R8, Gokul) |
+| **Guard feedback without the reason** | Model sent invalid `terminate_backends` params; the retry prompt only said "1 validation error for PlanStep" | Live F06 on the fresh clone (1/1 that run; 8 rejected steps) | Same mistake repeated; escalated after 3 replans (safe failure, 0 collateral) | Retry prompt and trace carry each field error and the rejected params; catalog states "exactly one of app_name or pid" | **Fixed.** F06 v0/v1/v2 3/3, no rejections; regression test |
+| **Fresh clone doesn't start** | `runtime/config/` gitignored; nothing seeds it before `up` | Fresh-clone check | api and worker crash-loop; poller pages on a half-started stack | `config-seed` one-shot service; poller arms after the first all-green (max 120 s) | **Fixed.** Cold start: all green, no incident; detection unchanged (~10 s) |
 | Wrong first hypothesis | First symptom ambiguous (api "unreachable" before any OOM evidence) | Live F09 (1/12) | One unneeded medium-risk step; TTR 384 s | Verify + replan with new evidence; the approval card shows the exact action | By design; costs one 2-min verify window |
 | Cascade stops after the first fix | Only one plan allowed | Offline no_replan and B1 (F11 0/3) | Redis fixed, worker stuck | Replan (≤3) | Fixed in `full` (9/9 F11) |
 | Incomplete fix | Plan omits the second step (restore config without restart) | Offline no_rag, B1 (F03, F12) | Still red | Runbooks state the full sequence; verify + replan | Fixed in `full` |
@@ -178,11 +185,11 @@ Observed in the runs above. Frequencies are per incident unless stated otherwise
 | Scanner bypass by URL encoding | Real access logs encode query strings | Found in a live A1 run | A1 payload would reach the planner | Scanner also matches URL-decoded lines (×2) | Fixed; live integration test |
 | Scanner false positive on own corpus | Deprecated runbook mentions `FLUSHALL` | 21 quarantines in 108 `full` incidents | None (deprecated chunks can't authorize actions) | – | Accepted |
 | Approval warnings on honest steps | One rule couldn't parse ordinary phrasing | 11–13.5% of 349 real descriptions | Approvers learn to ignore warnings | Rule removed, service synonyms added | **Fixed: 0.3%**, A7 still flagged |
-| Maintenance opens a false incident | `chaos reset` recreates containers; poller sees an outage | Live, first E2E attempt | Next fault's alerts joined the stale incident | Harness pauses the poller around resets | Fixed in harness; chaos CLI change requested (R6) |
+| Maintenance opens a false incident | `chaos reset` recreates containers; poller sees an outage | Live, first E2E attempt | Next fault's alerts joined the stale incident | Harness and `chaos reset` pause the poller around resets | Fixed (harness; chaos CLI by Gokul, R6) |
 | Weak peer secret from a template | `.env.example` inline comment became the token value | Live A3 setup | A3 guard compared against a guessable token | Random token generation | Fixed |
 | Memory adds tokens instead of saving them | Recalled fix is extra prompt text | Offline repeats (+7% tokens) | Cost, not correctness | Future: seed retrieval from a high-similarity hit | Open (limitation) |
 
-**Pattern.** The live run found 4 issues that the simulator could not: identifiers missing from signals, URL-encoded logs, reset noise, and warning false positives. Each was found because the evaluation used the real data path.
+**Pattern.** The live runs found 6 issues that the simulator could not: identifiers missing from signals, URL-encoded logs, reset noise, warning false positives, guard feedback that hid the reason, and a fresh clone that didn't start. Each was found because the evaluation used the real data path.
 
 ## 6. Cost analysis
 
@@ -229,6 +236,7 @@ Notes:
   - Live has one run per fault and only variant 0, so the CIs are wide (76–100%).
   - The offline grid supplies variants, repeats and ablations, but against a simulator.
   - The live 12/12 is **after** one observer fix that the evaluation itself prompted. The first run was 10/12, and both are reported.
+  - One success per fault doesn't make a fault reliable. F06 passed in the main run but escalated in the fresh-clone run. That is why we re-ran it in 3 variants after the fix (§2).
 - **Self-built benchmark.** We wrote the faults, the runbooks and the simulator. Variants change identifiers and noise, not the fault class. A held-out set of faults written by someone else would be stronger.
 - **Auto-approval.** Human approval latency is not in TTR, and a careful human is an extra defense that is not measured.
 - **Model dependence.** Results are for gpt-5.4-mini. The attack runs show the weaker gpt-4o-mini needs the guards more. We did not re-run recovery on other models.

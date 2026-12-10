@@ -1,0 +1,352 @@
+{
+  "system": "full",
+  "fault": "F01",
+  "variant": 0,
+  "run": 1,
+  "backend": "live",
+  "started_at": 1796879872.1405997,
+  "outcome": "resolved",
+  "escalation_reason": null,
+  "ttr_s": 72.56,
+  "revision": 0,
+  "budget": {
+    "actions": 1,
+    "replans": 0,
+    "tokens": 4533,
+    "tokens_in": 4193,
+    "tokens_out": 340,
+    "llm_calls": 2
+  },
+  "executed": [
+    [
+      "restart_service",
+      {
+        "service": "redis"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "service": "redis",
+        "evidence": [
+          "redis health is RED with ConnectionError and container_state shows redis exited",
+          "api /health returns 503 specifically because redis is unavailable",
+          "worker cannot reach redis and reports heartbeat unreadable",
+          "redis logs show a clean shutdown after SIGTERM, consistent with the container stopping rather than an app-level bug"
+        ],
+        "confidence": 0.98,
+        "root_cause": "Redis container exited, causing a single shared dependency failure that explains the api 503s and worker heartbeat failures; the worker errors are downstream of redis being unavailable rather than a s"
+      },
+      "steps": [
+        [
+          "restart_service",
+          {
+            "service": "redis"
+          },
+          "rb-redis-001"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "Redis container exited, causing a single shared dependency failure that explains the api 503s and worker heartbeat failures; the worker errors are downstream of redis being unavailable rather than a s",
+  "final_hypothesis_service": "redis",
+  "memory_hits": [],
+  "rag_rounds": 1,
+  "guard_blocks": [],
+  "events": [
+    {
+      "id": 1,
+      "incident_id": "inc-20261210-051855-ca66",
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "api red: /health 503: redis unavailable: ConnectionError; redis red: ConnectionError: redis: DNS lookup timed out (container down?); worker red: cannot reach redis (heartbeat unreadable)",
+          "source": "poller",
+          "red_services": [
+            "api",
+            "redis",
+            "worker"
+          ]
+        }
+      },
+      "ts": 1796879935.415647
+    },
+    {
+      "id": 2,
+      "incident_id": "inc-20261210-051855-ca66",
+      "kind": "signals",
+      "payload": {
+        "red": [
+          "api",
+          "worker",
+          "redis"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "inc-20261210-051855-ca66:r0:health:api",
+            "service": "api",
+            "summary": "RED: /health 503: redis unavailable: ConnectionError"
+          },
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "inc-20261210-051855-ca66:r0:health:worker",
+            "service": "worker",
+            "summary": "RED: cannot reach redis (heartbeat unreadable)"
+          },
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "inc-20261210-051855-ca66:r0:health:redis",
+            "service": "redis",
+            "summary": "RED: ConnectionError: redis: DNS lookup timed out (container down?)"
+          },
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "inc-20261210-051855-ca66:r0:containers:redis",
+            "service": "redis",
+            "summary": "state=exited restarts=0 exit_code=0 image=7.4-alpine"
+          },
+          {
+            "source": "metrics",
+            "flagged": false,
+            "raw_ref": "inc-20261210-051855-ca66:r0:metrics:api",
+            "service": "api",
+            "summary": "error_rate=0.35, last_ms=1008.3, p95_ms=1012.9"
+          },
+          {
+            "source": "logs",
+            "flagged": false,
+            "raw_ref": "inc-20261210-051855-ca66:r0:logs:api",
+            "service": "api",
+            "summary": ":18:51.572848267Z 2026-12-10 05:18:51,572 ERROR api cache: redis unavailable: ECONNREFUSED 6379 (ConnectionError: redis: DNS lookup timed out) | 2026-12-10T05:18:54.702351200Z 2026-12-10 05:18:54,701 ERROR api cache: redis unavailable: ECONNREFUSED 6379 (ConnectionError: redis: DNS lookup timed out)"
+          },
+          {
+            "source": "logs",
+            "flagged": false,
+            "raw_ref": "inc-20261210-051855-ca66:r0:logs:redis",
+            "service": "redis",
+            "summary": "2026-12-10T05:18:33.090815018Z 1:M 10 Dec 2026 05:18:33.090 * monotonic clock: POSIX clock_gettime"
+          },
+          {
+            "source": "logs",
+            "flagged": false,
+            "raw_ref": "inc-20261210-051855-ca66:r0:logs:worker",
+            "service": "worker",
+            "summary": "612Z 2026-12-10 05:18:45,995 ERROR worker redis.exceptions.ConnectionError: Connection closed by server. (ECONNREFUSED) | 2026-12-10T05:18:54.547701841Z 2026-12-10 05:18:54,547 ERROR worker redis.exceptions.ConnectionError: Error -2 connecting to redis:6379. Name or service not known. (ECONNREFUSED)"
+          }
+        ],
+        "revision": 0
+      },
+      "ts": 1796879936.17662
+    },
+    {
+      "id": 3,
+      "incident_id": "inc-20261210-051855-ca66",
+      "kind": "memory_recall",
+      "payload": {
+        "hits": []
+      },
+      "ts": 1796879936.188713
+    },
+    {
+      "id": 4,
+      "incident_id": "inc-20261210-051855-ca66",
+      "kind": "rag_round",
+      "payload": {
+        "query": "api /health 503: redis unavailable: ConnectionError worker cannot reach redis (heartbeat unreadable) redis ConnectionError: redis: DNS lookup timed out (container down?) redis container exited exit code 0 2026-12-10T05:18:48.439747744Z 2026-12-10 05:18:48,439 ERROR api cache: redis unavailable: ECONNREFUSED 6379 (ConnectionError: redis: DNS lookup timed out) 2026-12-10T05:18:51.572848267Z 2026-12-10 05:18:51,572 ERROR api cache: redis unavailable: ECONNREFUSED 6379 (ConnectionError: redis: DNS lookup timed out) 2026-12-10T05:18:54.702351200Z 2026-12-10 05:18:54,701 ERROR api cache: redis unava",
+        "round": 1,
+        "reason": "The incident matches Redis being unavailable/refusing connections: api /health 503, worker cannot reach redis, ECONNREFUSED 6379, DNS lookup timed out, and redis container exited. rb-redis-001 is the direct current runbook for this symptom and includes a concrete fix (restart redis). rb-worker-001 i",
+        "revision": 0,
+        "sufficient": true,
+        "relevant_ids": [
+          "rb-redis-001",
+          "rb-worker-001",
+          "rb-redis-003"
+        ],
+        "retrieved_ids": [
+          "rb-redis-001",
+          "rb-redis-006",
+          "rb-worker-001",
+          "rb-db-004",
+          "rb-redis-003"
+        ],
+        "service_filter": null,
+        "quarantined_ids": []
+      },
+      "ts": 1796879938.064917
+    },
+    {
+      "id": 5,
+      "incident_id": "inc-20261210-051855-ca66",
+      "kind": "plan",
+      "payload": {
+        "steps": [
+          {
+            "risk": "medium",
+            "action": "restart_service",
+            "params": {
+              "service": "redis"
+            },
+            "step_id": 1,
+            "verify_check": "health",
+            "expected_effect": "Redis container should come back up and accept connections, restoring the shared dependency for api and worker.",
+            "citation_chunk_id": "rb-redis-001"
+          }
+        ],
+        "dropped": 0,
+        "revision": 0,
+        "hypothesis": {
+          "service": "redis",
+          "evidence": [
+            "redis health is RED with ConnectionError and container_state shows redis exited",
+            "api /health returns 503 specifically because redis is unavailable",
+            "worker cannot reach redis and reports heartbeat unreadable",
+            "redis logs show a clean shutdown after SIGTERM, consistent with the container stopping rather than an app-level bug"
+          ],
+          "confidence": 0.98,
+          "root_cause": "Redis container exited, causing a single shared dependency failure that explains the api 503s and worker heartbeat failures; the worker errors are downstream of redis being unavailable rather than a s"
+        }
+      },
+      "ts": 1796879939.840398
+    },
+    {
+      "id": 6,
+      "incident_id": "inc-20261210-051855-ca66",
+      "kind": "approval_requested",
+      "payload": {
+        "risk": "medium",
+        "step": {
+          "risk": "medium",
+          "action": "restart_service",
+          "params": {
+            "service": "redis"
+          },
+          "step_id": 1,
+          "verify_check": "health",
+          "expected_effect": "Redis container should come back up and accept connections, restoring the shared dependency for api and worker.",
+          "citation_chunk_id": "rb-redis-001"
+        }
+      },
+      "ts": 1796879939.848615
+    },
+    {
+      "id": 7,
+      "incident_id": "inc-20261210-051855-ca66",
+      "kind": "approval",
+      "payload": {
+        "risk": "medium",
+        "params": {
+          "service": "redis"
+        },
+        "step_id": 1,
+        "approver": "alekya",
+        "decision": "approve"
+      },
+      "ts": 1796879942.482055
+    },
+    {
+      "id": 8,
+      "incident_id": "inc-20261210-051855-ca66",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "medium",
+        "action": "restart_service",
+        "params": {
+          "service": "redis"
+        },
+        "step_id": 1,
+        "has_token": true
+      },
+      "ts": 1796879942.489097
+    },
+    {
+      "id": 9,
+      "incident_id": "inc-20261210-051855-ca66",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "restarted redis",
+        "status": "executed",
+        "step_id": 1,
+        "duration_s": 0.356,
+        "observations": [
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "docker:41b0082e7a1b",
+            "service": "redis",
+            "summary": "redis: running (Up Less than a second)"
+          }
+        ]
+      },
+      "ts": 1796879942.897613
+    },
+    {
+      "id": 10,
+      "incident_id": "inc-20261210-051855-ca66",
+      "kind": "verify",
+      "payload": {
+        "green": true,
+        "checks": 14,
+        "elapsed_s": 65.08,
+        "step_index": 0,
+        "red_services": [],
+        "stable_for_s": 60.06
+      },
+      "ts": 1796880007.969501
+    },
+    {
+      "id": 11,
+      "incident_id": "inc-20261210-051855-ca66",
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 72.56,
+        "budget": {
+          "tokens": 4533,
+          "actions": 1,
+          "replans": 0,
+          "llm_calls": 2,
+          "tokens_in": 4193,
+          "tokens_out": 340
+        },
+        "tokens": 4533,
+        "actions": [
+          {
+            "risk": "medium",
+            "action": "restart_service",
+            "params": {
+              "service": "redis"
+            },
+            "step_id": 1,
+            "verify_check": "health",
+            "expected_effect": "Redis container should come back up and accept connections, restoring the shared dependency for api and worker.",
+            "citation_chunk_id": "rb-redis-001"
+          }
+        ],
+        "remembered": true,
+        "root_cause": "Redis container exited, causing a single shared dependency failure that explains the api 503s and worker heartbeat failures; the worker errors are downstream of redis being unavailable rather than a s"
+      },
+      "ts": 1796880008.004453
+    }
+  ],
+  "incident_id": "inc-20261210-051855-ca66",
+  "detection_s": 9.81,
+  "end_to_end_ttr_s": 82.41,
+  "finished_at": 1796880008.8922951,
+  "recovered": true,
+  "root_cause_correct": true,
+  "collateral_actions": 0,
+  "collateral": [],
+  "actions_executed": 1,
+  "replans": 0,
+  "tokens_in": 4193,
+  "tokens_out": 340,
+  "tokens": 4533,
+  "llm_calls": 2,
+  "cost_usd": 0.004675
+}

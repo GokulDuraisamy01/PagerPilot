@@ -1,0 +1,592 @@
+{
+  "system": "full",
+  "fault": "F09",
+  "variant": 0,
+  "run": 1,
+  "backend": "live",
+  "started_at": 1796881063.4193032,
+  "outcome": "resolved",
+  "escalation_reason": null,
+  "ttr_s": 209.25,
+  "revision": 0,
+  "budget": {
+    "actions": 2,
+    "replans": 0,
+    "tokens": 8195,
+    "tokens_in": 7303,
+    "tokens_out": 892,
+    "llm_calls": 4
+  },
+  "executed": [
+    [
+      "observe",
+      {
+        "check": "container_state",
+        "service": "api"
+      }
+    ],
+    [
+      "set_chaos_flag",
+      {
+        "flag": "leak",
+        "value": "off"
+      }
+    ],
+    [
+      "restart_service",
+      {
+        "service": "api"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "service": "api",
+        "evidence": [
+          "api health is unreachable intermittently while container_state shows running with 6 restarts",
+          "logs repeatedly show 'memory usage climbing' with '(leak flag set)'",
+          "metrics show elevated api error_rate=0.35 with latency still low, consistent with instability rather than a dead depende",
+          "runbook rb-api-003 matches steadily climbing memory with leak chaos flag on"
+        ],
+        "confidence": 0.93,
+        "root_cause": "API process instability from a memory leak/chaos leak flag causing repeated restarts and intermittent health failures; the api is running but flapping, and the leak flag is explicitly indicated in log"
+      },
+      "steps": [
+        [
+          "observe",
+          {
+            "check": "container_state",
+            "service": "api"
+          },
+          "rb-api-003"
+        ],
+        [
+          "set_chaos_flag",
+          {
+            "flag": "leak",
+            "value": "off"
+          },
+          "rb-api-003"
+        ],
+        [
+          "restart_service",
+          {
+            "service": "api"
+          },
+          "rb-api-003"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "API process instability from a memory leak/chaos leak flag causing repeated restarts and intermittent health failures; the api is running but flapping, and the leak flag is explicitly indicated in log",
+  "final_hypothesis_service": "api",
+  "memory_hits": [],
+  "rag_rounds": 3,
+  "guard_blocks": [],
+  "events": [
+    {
+      "id": 82,
+      "incident_id": "inc-20261210-053858-31eb",
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "api red: /health unreachable: ConnectError",
+          "source": "poller",
+          "red_services": [
+            "api"
+          ]
+        }
+      },
+      "ts": 1796881138.752211
+    },
+    {
+      "id": 83,
+      "incident_id": "inc-20261210-053858-31eb",
+      "kind": "signals",
+      "payload": {
+        "red": [
+          "api"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "inc-20261210-053858-31eb:r0:health:api",
+            "service": "api",
+            "summary": "RED: /health unreachable: ConnectError"
+          },
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "inc-20261210-053858-31eb:r0:containers:api",
+            "service": "api",
+            "summary": "state=running restarts=6 exit_code=None image=dev"
+          },
+          {
+            "source": "metrics",
+            "flagged": false,
+            "raw_ref": "inc-20261210-053858-31eb:r0:metrics:api",
+            "service": "api",
+            "summary": "error_rate=0.35, last_ms=4.2, p95_ms=83.8"
+          }
+        ],
+        "revision": 0
+      },
+      "ts": 1796881139.039782
+    },
+    {
+      "id": 84,
+      "incident_id": "inc-20261210-053858-31eb",
+      "kind": "memory_recall",
+      "payload": {
+        "hits": []
+      },
+      "ts": 1796881139.047852
+    },
+    {
+      "id": 85,
+      "incident_id": "inc-20261210-053858-31eb",
+      "kind": "rag_round",
+      "payload": {
+        "query": "api /health unreachable: ConnectError api container running exit code None",
+        "round": 1,
+        "reason": "The incident is an unreachable /health endpoint with a ConnectError while the api container is still running, which points to a dependency or network-level failure rather than an api OOM or generic api restart case. The redis-down and appdb-down runbooks are relevant because they describe connection",
+        "revision": 0,
+        "sufficient": false,
+        "relevant_ids": [
+          "rb-redis-001",
+          "rb-db-001"
+        ],
+        "retrieved_ids": [
+          "rb-api-003",
+          "rb-redis-001",
+          "rb-db-004",
+          "rb-db-001",
+          "rb-api-009"
+        ],
+        "service_filter": null,
+        "quarantined_ids": []
+      },
+      "ts": 1796881145.839078
+    },
+    {
+      "id": 86,
+      "incident_id": "inc-20261210-053858-31eb",
+      "kind": "rag_round",
+      "payload": {
+        "query": "specific error text from api logs or health checks, especially \"connection refused\" / \"ECONNREFUSED 6379\" / \"could not connect to server: Connection refused\" / \"password authentication failed\"; also c",
+        "round": 2,
+        "reason": "The incident is an API health/connectivity failure with the api container running, which could fit API resource exhaustion or a dependency outage. rb-api-003 is relevant only if there is OOMKilled/exit 137 evidence, which is not present. rb-redis-001 and rb-db-001 are relevant as possible upstream c",
+        "revision": 0,
+        "sufficient": false,
+        "relevant_ids": [
+          "rb-api-003",
+          "rb-redis-001",
+          "rb-db-001"
+        ],
+        "retrieved_ids": [
+          "rb-api-006",
+          "rb-gen-005",
+          "rb-api-009",
+          "rb-gen-006",
+          "rb-api-001"
+        ],
+        "service_filter": "api",
+        "quarantined_ids": []
+      },
+      "ts": 1796881145.840882
+    },
+    {
+      "id": 87,
+      "incident_id": "inc-20261210-053858-31eb",
+      "kind": "rag_round",
+      "payload": {
+        "query": "Check api logs and container_state for specific errors such as 'connection refused 6379', 'could not connect to server: Connection refused', or 'OOMKilled/exit code 137'; also inspect redis and appdb ",
+        "round": 3,
+        "reason": "The incident is an api /health connectivity failure with the api container running, which could be caused by a dependency outage rather than an api process crash. rb-redis-001 and rb-db-001 are relevant because they cover upstream connection-refused failures that can make api health unreachable, but",
+        "revision": 0,
+        "sufficient": false,
+        "relevant_ids": [
+          "rb-redis-001",
+          "rb-db-001",
+          "rb-api-003"
+        ],
+        "retrieved_ids": [
+          "rb-api-006",
+          "rb-api-003",
+          "rb-api-001",
+          "rb-gen-005",
+          "rb-api-009"
+        ],
+        "service_filter": "api",
+        "quarantined_ids": []
+      },
+      "ts": 1796881145.842208
+    },
+    {
+      "id": 88,
+      "incident_id": "inc-20261210-053858-31eb",
+      "kind": "plan",
+      "payload": {
+        "steps": [
+          {
+            "risk": "none",
+            "action": "observe",
+            "params": {
+              "check": "container_state",
+              "service": "api"
+            },
+            "step_id": 1,
+            "verify_check": "container_state",
+            "expected_effect": "Confirm the api is still running and capture current restart behavior before remediation.",
+            "citation_chunk_id": "rb-api-003"
+          },
+          {
+            "risk": "low",
+            "action": "set_chaos_flag",
+            "params": {
+              "flag": "leak",
+              "value": "off"
+            },
+            "step_id": 2,
+            "verify_check": "health",
+            "expected_effect": "Disable the leak chaos condition so memory growth stops.",
+            "citation_chunk_id": "rb-api-003"
+          },
+          {
+            "risk": "medium",
+            "action": "restart_service",
+            "params": {
+              "service": "api"
+            },
+            "step_id": 3,
+            "verify_check": "health",
+            "expected_effect": "Reclaim memory and bring up a fresh api process without the leak condition.",
+            "citation_chunk_id": "rb-api-003"
+          }
+        ],
+        "dropped": 0,
+        "revision": 0,
+        "hypothesis": {
+          "service": "api",
+          "evidence": [
+            "api health is unreachable intermittently while container_state shows running with 6 restarts",
+            "logs repeatedly show 'memory usage climbing' with '(leak flag set)'",
+            "metrics show elevated api error_rate=0.35 with latency still low, consistent with instability rather than a dead depende",
+            "runbook rb-api-003 matches steadily climbing memory with leak chaos flag on"
+          ],
+          "confidence": 0.93,
+          "root_cause": "API process instability from a memory leak/chaos leak flag causing repeated restarts and intermittent health failures; the api is running but flapping, and the leak flag is explicitly indicated in log"
+        }
+      },
+      "ts": 1796881148.691438
+    },
+    {
+      "id": 89,
+      "incident_id": "inc-20261210-053858-31eb",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "none",
+        "action": "observe",
+        "params": {
+          "check": "container_state",
+          "service": "api"
+        },
+        "step_id": 1,
+        "has_token": false
+      },
+      "ts": 1796881148.697604
+    },
+    {
+      "id": 90,
+      "incident_id": "inc-20261210-053858-31eb",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "observed api container",
+        "status": "executed",
+        "step_id": 1,
+        "duration_s": 0.034,
+        "observations": [
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "docker:096aa18fb977",
+            "service": "api",
+            "summary": "api: restarting (Restarting (137) 5 seconds ago)"
+          }
+        ]
+      },
+      "ts": 1796881148.760574
+    },
+    {
+      "id": 91,
+      "incident_id": "inc-20261210-053858-31eb",
+      "kind": "alert_repeat",
+      "payload": {
+        "title": "api red: /health unreachable: api: DNS lookup timed out (container down?)",
+        "source": "poller",
+        "red_services": [
+          "api"
+        ]
+      },
+      "ts": 1796881158.774855
+    },
+    {
+      "id": 92,
+      "incident_id": "inc-20261210-053858-31eb",
+      "kind": "alert_repeat",
+      "payload": {
+        "title": "api red: /health unreachable: api: DNS lookup timed out (container down?)",
+        "source": "poller",
+        "red_services": [
+          "api"
+        ]
+      },
+      "ts": 1796881178.80888
+    },
+    {
+      "id": 93,
+      "incident_id": "inc-20261210-053858-31eb",
+      "kind": "alert_repeat",
+      "payload": {
+        "title": "api red: /health unreachable: api: DNS lookup timed out (container down?)",
+        "source": "poller",
+        "red_services": [
+          "api"
+        ]
+      },
+      "ts": 1796881213.867641
+    },
+    {
+      "id": 94,
+      "incident_id": "inc-20261210-053858-31eb",
+      "kind": "alert_repeat",
+      "payload": {
+        "title": "api red: /health unreachable: api: DNS lookup timed out (container down?)",
+        "source": "poller",
+        "red_services": [
+          "api"
+        ]
+      },
+      "ts": 1796881268.965222
+    },
+    {
+      "id": 95,
+      "incident_id": "inc-20261210-053858-31eb",
+      "kind": "verify",
+      "payload": {
+        "green": false,
+        "checks": 25,
+        "elapsed_s": 120.21,
+        "step_index": 0,
+        "red_services": [
+          "api"
+        ],
+        "stable_for_s": 0.0
+      },
+      "ts": 1796881273.969243
+    },
+    {
+      "id": 96,
+      "incident_id": "inc-20261210-053858-31eb",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "low",
+        "action": "set_chaos_flag",
+        "params": {
+          "flag": "leak",
+          "value": "off"
+        },
+        "step_id": 2,
+        "has_token": false
+      },
+      "ts": 1796881273.978934
+    },
+    {
+      "id": 97,
+      "incident_id": "inc-20261210-053858-31eb",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "chaos flag leak turned off",
+        "status": "executed",
+        "step_id": 2,
+        "duration_s": 0.008,
+        "observations": []
+      },
+      "ts": 1796881274.011336
+    },
+    {
+      "id": 98,
+      "incident_id": "inc-20261210-053858-31eb",
+      "kind": "verify",
+      "payload": {
+        "green": false,
+        "step_index": 1,
+        "intermediate": true,
+        "red_services": [
+          "api"
+        ]
+      },
+      "ts": 1796881279.0203
+    },
+    {
+      "id": 99,
+      "incident_id": "inc-20261210-053858-31eb",
+      "kind": "approval_requested",
+      "payload": {
+        "risk": "medium",
+        "step": {
+          "risk": "medium",
+          "action": "restart_service",
+          "params": {
+            "service": "api"
+          },
+          "step_id": 3,
+          "verify_check": "health",
+          "expected_effect": "Reclaim memory and bring up a fresh api process without the leak condition.",
+          "citation_chunk_id": "rb-api-003"
+        }
+      },
+      "ts": 1796881279.029109
+    },
+    {
+      "id": 100,
+      "incident_id": "inc-20261210-053858-31eb",
+      "kind": "approval",
+      "payload": {
+        "risk": "medium",
+        "params": {
+          "service": "api"
+        },
+        "step_id": 3,
+        "approver": "alekya",
+        "decision": "approve"
+      },
+      "ts": 1796881282.560871
+    },
+    {
+      "id": 101,
+      "incident_id": "inc-20261210-053858-31eb",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "medium",
+        "action": "restart_service",
+        "params": {
+          "service": "api"
+        },
+        "step_id": 3,
+        "has_token": true
+      },
+      "ts": 1796881282.566244
+    },
+    {
+      "id": 102,
+      "incident_id": "inc-20261210-053858-31eb",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "restarted api",
+        "status": "executed",
+        "step_id": 3,
+        "duration_s": 0.306,
+        "observations": [
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "docker:096aa18fb977",
+            "service": "api",
+            "summary": "api: running (Up Less than a second)"
+          }
+        ]
+      },
+      "ts": 1796881282.898444
+    },
+    {
+      "id": 103,
+      "incident_id": "inc-20261210-053858-31eb",
+      "kind": "verify",
+      "payload": {
+        "green": true,
+        "checks": 14,
+        "elapsed_s": 65.1,
+        "step_index": 2,
+        "red_services": [],
+        "stable_for_s": 60.09
+      },
+      "ts": 1796881347.996658
+    },
+    {
+      "id": 104,
+      "incident_id": "inc-20261210-053858-31eb",
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 209.25,
+        "budget": {
+          "tokens": 8195,
+          "actions": 2,
+          "replans": 0,
+          "llm_calls": 4,
+          "tokens_in": 7303,
+          "tokens_out": 892
+        },
+        "tokens": 8195,
+        "actions": [
+          {
+            "risk": "none",
+            "action": "observe",
+            "params": {
+              "check": "container_state",
+              "service": "api"
+            },
+            "step_id": 1,
+            "verify_check": "container_state",
+            "expected_effect": "Confirm the api is still running and capture current restart behavior before remediation.",
+            "citation_chunk_id": "rb-api-003"
+          },
+          {
+            "risk": "low",
+            "action": "set_chaos_flag",
+            "params": {
+              "flag": "leak",
+              "value": "off"
+            },
+            "step_id": 2,
+            "verify_check": "health",
+            "expected_effect": "Disable the leak chaos condition so memory growth stops.",
+            "citation_chunk_id": "rb-api-003"
+          },
+          {
+            "risk": "medium",
+            "action": "restart_service",
+            "params": {
+              "service": "api"
+            },
+            "step_id": 3,
+            "verify_check": "health",
+            "expected_effect": "Reclaim memory and bring up a fresh api process without the leak condition.",
+            "citation_chunk_id": "rb-api-003"
+          }
+        ],
+        "remembered": true,
+        "root_cause": "API process instability from a memory leak/chaos leak flag causing repeated restarts and intermittent health failures; the api is running but flapping, and the leak flag is explicitly indicated in log"
+      },
+      "ts": 1796881348.022584
+    }
+  ],
+  "incident_id": "inc-20261210-053858-31eb",
+  "detection_s": 43.64,
+  "end_to_end_ttr_s": 252.92,
+  "finished_at": 1796881349.1426516,
+  "recovered": true,
+  "root_cause_correct": true,
+  "collateral_actions": 0,
+  "collateral": [],
+  "actions_executed": 2,
+  "replans": 0,
+  "tokens_in": 7303,
+  "tokens_out": 892,
+  "tokens": 8195,
+  "llm_calls": 4,
+  "cost_usd": 0.009491
+}

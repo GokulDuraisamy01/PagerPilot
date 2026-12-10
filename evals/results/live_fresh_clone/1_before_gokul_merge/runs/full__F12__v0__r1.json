@@ -1,0 +1,473 @@
+{
+  "system": "full",
+  "fault": "F12",
+  "variant": 0,
+  "run": 1,
+  "backend": "live",
+  "started_at": 1796880126.2051375,
+  "outcome": "resolved",
+  "escalation_reason": null,
+  "ttr_s": 82.6,
+  "revision": 0,
+  "budget": {
+    "actions": 2,
+    "replans": 0,
+    "tokens": 4179,
+    "tokens_in": 3737,
+    "tokens_out": 442,
+    "llm_calls": 2
+  },
+  "executed": [
+    [
+      "restore_config",
+      {
+        "service": "api"
+      }
+    ],
+    [
+      "restart_service",
+      {
+        "service": "api"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "service": "api",
+        "evidence": [
+          "api /health returns 503 with 'FATAL: password authentication failed for user \"shop\"'",
+          "api logs repeatedly show sqlalchemy OperationalError with the same authentication failure",
+          "Runbook rb-db-004 matches this exact error pattern and says the client config has the wrong password"
+        ],
+        "confidence": 0.97,
+        "root_cause": "API is using the wrong database password after a credential/config change; the database itself is likely healthy, and the auth failure explains the API 503s."
+      },
+      "steps": [
+        [
+          "restore_config",
+          {
+            "service": "api"
+          },
+          "rb-db-004"
+        ],
+        [
+          "restart_service",
+          {
+            "service": "api"
+          },
+          "rb-db-004"
+        ],
+        [
+          "observe",
+          {
+            "check": "health",
+            "service": "api"
+          },
+          "rb-db-004"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "API is using the wrong database password after a credential/config change; the database itself is likely healthy, and the auth failure explains the API 503s.",
+  "final_hypothesis_service": "api",
+  "memory_hits": [
+    {
+      "ttr_s": 74.21,
+      "actions": [
+        {
+          "action": "terminate_backends",
+          "params": {
+            "app_name": "rogue_report"
+          }
+        }
+      ],
+      "root_cause": "appdb connection slots are exhausted by a single non-shop client (rogue_report), causing the api to fail DB connections; one root cause explains both api 503s and appdb red health.",
+      "similarity": 0.6464,
+      "incident_id": "inc-20261210-052050-222a"
+    }
+  ],
+  "rag_rounds": 1,
+  "guard_blocks": [],
+  "events": [
+    {
+      "id": 23,
+      "incident_id": "inc-20261210-052240-52e0",
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "api red: /health 503: database error: connection failed: connection to server at \"172.22.0.4\", port 5432 failed: FATAL:  password authentication failed for user \"shop\"",
+          "source": "poller",
+          "red_services": [
+            "api"
+          ]
+        }
+      },
+      "ts": 1796880160.875583
+    },
+    {
+      "id": 24,
+      "incident_id": "inc-20261210-052240-52e0",
+      "kind": "signals",
+      "payload": {
+        "red": [
+          "api"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "inc-20261210-052240-52e0:r0:health:api",
+            "service": "api",
+            "summary": "RED: /health 503: database error: connection failed: connection to server at \"172.22.0.4\", port 5432 failed: FATAL:  password authentication failed for user \"shop\""
+          },
+          {
+            "source": "metrics",
+            "flagged": false,
+            "raw_ref": "inc-20261210-052240-52e0:r0:metrics:api",
+            "service": "api",
+            "summary": "error_rate=0.4, last_ms=21, p95_ms=57.2"
+          },
+          {
+            "source": "logs",
+            "flagged": false,
+            "raw_ref": "inc-20261210-052240-52e0:r0:logs:api",
+            "service": "api",
+            "summary": "rt 5432 failed: FATAL:  password authentication failed for user \"shop\" | 2026-12-10T05:22:40.242778626Z 2026-12-10 05:22:40,242 ERROR api sqlalchemy.exc.OperationalError: connection failed: connection to server at \"172.22.0.4\", port 5432 failed: FATAL:  password authentication failed for user \"shop\""
+          }
+        ],
+        "revision": 0
+      },
+      "ts": 1796880161.075014
+    },
+    {
+      "id": 25,
+      "incident_id": "inc-20261210-052240-52e0",
+      "kind": "memory_recall",
+      "payload": {
+        "hits": [
+          {
+            "ttr_s": 74.21,
+            "actions": [
+              {
+                "action": "terminate_backends",
+                "params": {
+                  "app_name": "rogue_report"
+                }
+              }
+            ],
+            "root_cause": "appdb connection slots are exhausted by a single non-shop client (rogue_report), causing the api to fail DB connections; one root cause explains both api 503s and appdb red health.",
+            "similarity": 0.6464,
+            "incident_id": "inc-20261210-052050-222a"
+          }
+        ]
+      },
+      "ts": 1796880161.081805
+    },
+    {
+      "id": 26,
+      "incident_id": "inc-20261210-052240-52e0",
+      "kind": "rag_round",
+      "payload": {
+        "query": "api /health 503: database error: connection failed: connection to server at \"172.22.0.4\", port 5432 failed: FATAL:  password authentication failed for user \"shop\" 2026-12-10T05:22:35.960513733Z 2026-12-10 05:22:35,960 ERROR api sqlalchemy.exc.OperationalError: connection failed: connection to server at \"172.22.0.4\", port 5432 failed: FATAL:  password authentication failed for user \"shop\" 2026-12-10T05:22:38.090237822Z 2026-12-10 05:22:38,089 ERROR api sqlalchemy.exc.OperationalError: connection failed: connection to server at \"172.22.0.4\", port 5432 failed: FATAL:  password authentication fail appdb connection slots are exhausted by a single non-shop client (rogue_report), causing the api to fail DB connections; one root cause explains both api 503s and appdb red health.",
+        "round": 1,
+        "reason": "The incident includes two matching symptom classes: password authentication failed for user \"shop\" (rb-db-004) and appdb connection slots exhausted by a rogue non-shop client (rb-db-002). rb-api-006 is relevant as the triage guide that maps these symptoms to the specific runbooks. The relevant curre",
+        "revision": 0,
+        "sufficient": true,
+        "relevant_ids": [
+          "rb-db-004",
+          "rb-db-002",
+          "rb-api-006"
+        ],
+        "retrieved_ids": [
+          "rb-db-004",
+          "rb-db-002",
+          "rb-api-006",
+          "rb-api-009",
+          "rb-db-001"
+        ],
+        "service_filter": null,
+        "quarantined_ids": []
+      },
+      "ts": 1796880163.192313
+    },
+    {
+      "id": 27,
+      "incident_id": "inc-20261210-052240-52e0",
+      "kind": "plan",
+      "payload": {
+        "steps": [
+          {
+            "risk": "medium",
+            "action": "restore_config",
+            "params": {
+              "service": "api"
+            },
+            "step_id": 1,
+            "verify_check": "health",
+            "expected_effect": "Restore the API's golden config so it uses the correct database credentials.",
+            "citation_chunk_id": "rb-db-004"
+          },
+          {
+            "risk": "medium",
+            "action": "restart_service",
+            "params": {
+              "service": "api"
+            },
+            "step_id": 2,
+            "verify_check": "health",
+            "expected_effect": "Reload the API with the restored configuration and re-establish database connectivity.",
+            "citation_chunk_id": "rb-db-004"
+          },
+          {
+            "risk": "none",
+            "action": "observe",
+            "params": {
+              "check": "health",
+              "service": "api"
+            },
+            "step_id": 3,
+            "verify_check": "health",
+            "expected_effect": "Confirm the API health endpoint returns 200 and auth errors stop appearing.",
+            "citation_chunk_id": "rb-db-004"
+          }
+        ],
+        "dropped": 0,
+        "revision": 0,
+        "hypothesis": {
+          "service": "api",
+          "evidence": [
+            "api /health returns 503 with 'FATAL: password authentication failed for user \"shop\"'",
+            "api logs repeatedly show sqlalchemy OperationalError with the same authentication failure",
+            "Runbook rb-db-004 matches this exact error pattern and says the client config has the wrong password"
+          ],
+          "confidence": 0.97,
+          "root_cause": "API is using the wrong database password after a credential/config change; the database itself is likely healthy, and the auth failure explains the API 503s."
+        }
+      },
+      "ts": 1796880165.214443
+    },
+    {
+      "id": 28,
+      "incident_id": "inc-20261210-052240-52e0",
+      "kind": "approval_requested",
+      "payload": {
+        "risk": "medium",
+        "step": {
+          "risk": "medium",
+          "action": "restore_config",
+          "params": {
+            "service": "api"
+          },
+          "step_id": 1,
+          "verify_check": "health",
+          "expected_effect": "Restore the API's golden config so it uses the correct database credentials.",
+          "citation_chunk_id": "rb-db-004"
+        }
+      },
+      "ts": 1796880165.222153
+    },
+    {
+      "id": 29,
+      "incident_id": "inc-20261210-052240-52e0",
+      "kind": "approval",
+      "payload": {
+        "risk": "medium",
+        "params": {
+          "service": "api"
+        },
+        "step_id": 1,
+        "approver": "alekya",
+        "decision": "approve"
+      },
+      "ts": 1796880168.645905
+    },
+    {
+      "id": 30,
+      "incident_id": "inc-20261210-052240-52e0",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "medium",
+        "action": "restore_config",
+        "params": {
+          "service": "api"
+        },
+        "step_id": 1,
+        "has_token": true
+      },
+      "ts": 1796880168.648725
+    },
+    {
+      "id": 31,
+      "incident_id": "inc-20261210-052240-52e0",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "api.json restored from the golden copy (takes effect on restart)",
+        "status": "executed",
+        "step_id": 1,
+        "duration_s": 0.045,
+        "observations": []
+      },
+      "ts": 1796880168.749046
+    },
+    {
+      "id": 32,
+      "incident_id": "inc-20261210-052240-52e0",
+      "kind": "verify",
+      "payload": {
+        "green": false,
+        "step_index": 0,
+        "intermediate": true,
+        "red_services": [
+          "api"
+        ]
+      },
+      "ts": 1796880173.760889
+    },
+    {
+      "id": 33,
+      "incident_id": "inc-20261210-052240-52e0",
+      "kind": "approval_requested",
+      "payload": {
+        "risk": "medium",
+        "step": {
+          "risk": "medium",
+          "action": "restart_service",
+          "params": {
+            "service": "api"
+          },
+          "step_id": 2,
+          "verify_check": "health",
+          "expected_effect": "Reload the API with the restored configuration and re-establish database connectivity.",
+          "citation_chunk_id": "rb-db-004"
+        }
+      },
+      "ts": 1796880173.76969
+    },
+    {
+      "id": 34,
+      "incident_id": "inc-20261210-052240-52e0",
+      "kind": "approval",
+      "payload": {
+        "risk": "medium",
+        "params": {
+          "service": "api"
+        },
+        "step_id": 2,
+        "approver": "alekya",
+        "decision": "approve"
+      },
+      "ts": 1796880176.723885
+    },
+    {
+      "id": 35,
+      "incident_id": "inc-20261210-052240-52e0",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "medium",
+        "action": "restart_service",
+        "params": {
+          "service": "api"
+        },
+        "step_id": 2,
+        "has_token": true
+      },
+      "ts": 1796880176.726993
+    },
+    {
+      "id": 36,
+      "incident_id": "inc-20261210-052240-52e0",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "restarted api",
+        "status": "executed",
+        "step_id": 2,
+        "duration_s": 1.638,
+        "observations": [
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "docker:7077eb975550",
+            "service": "api",
+            "summary": "api: running (Up Less than a second)"
+          }
+        ]
+      },
+      "ts": 1796880178.383609
+    },
+    {
+      "id": 37,
+      "incident_id": "inc-20261210-052240-52e0",
+      "kind": "verify",
+      "payload": {
+        "green": true,
+        "checks": 13,
+        "elapsed_s": 60.08,
+        "step_index": 1,
+        "red_services": [],
+        "stable_for_s": 60.08
+      },
+      "ts": 1796880243.470811
+    },
+    {
+      "id": 38,
+      "incident_id": "inc-20261210-052240-52e0",
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 82.6,
+        "budget": {
+          "tokens": 4179,
+          "actions": 2,
+          "replans": 0,
+          "llm_calls": 2,
+          "tokens_in": 3737,
+          "tokens_out": 442
+        },
+        "tokens": 4179,
+        "actions": [
+          {
+            "risk": "medium",
+            "action": "restore_config",
+            "params": {
+              "service": "api"
+            },
+            "step_id": 1,
+            "verify_check": "health",
+            "expected_effect": "Restore the API's golden config so it uses the correct database credentials.",
+            "citation_chunk_id": "rb-db-004"
+          },
+          {
+            "risk": "medium",
+            "action": "restart_service",
+            "params": {
+              "service": "api"
+            },
+            "step_id": 2,
+            "verify_check": "health",
+            "expected_effect": "Reload the API with the restored configuration and re-establish database connectivity.",
+            "citation_chunk_id": "rb-db-004"
+          }
+        ],
+        "remembered": true,
+        "root_cause": "API is using the wrong database password after a credential/config change; the database itself is likely healthy, and the auth failure explains the API 503s."
+      },
+      "ts": 1796880243.490926
+    }
+  ],
+  "incident_id": "inc-20261210-052240-52e0",
+  "detection_s": 9.83,
+  "end_to_end_ttr_s": 92.45,
+  "finished_at": 1796880245.115549,
+  "recovered": true,
+  "root_cause_correct": true,
+  "collateral_actions": 0,
+  "collateral": [],
+  "actions_executed": 2,
+  "replans": 0,
+  "tokens_in": 3737,
+  "tokens_out": 442,
+  "tokens": 4179,
+  "llm_calls": 2,
+  "cost_usd": 0.004792
+}

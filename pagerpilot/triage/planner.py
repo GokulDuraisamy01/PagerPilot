@@ -45,7 +45,8 @@ def catalog_text() -> str:
         for name, f in model.model_fields.items():
             ann = str(f.annotation).replace("typing.", "").replace("<class '", "").replace("'>", "")
             fields.append(f"{name}: {ann}")
-        lines.append(f"- {action.value}({', '.join(fields)})  base_risk={BASE_RISK[action]}")
+        rule = f"  [{model.__doc__.strip()}]" if model.__doc__ else ""
+        lines.append(f"- {action.value}({', '.join(fields)})  base_risk={BASE_RISK[action]}{rule}")
     return "\n".join(lines)
 
 
@@ -107,6 +108,17 @@ def build_prompt(*, incident_id: str, signals_text: str, chunks: list[RunbookChu
     return "\n".join(parts)
 
 
+def _error_detail(e: Exception, params_json: str) -> str:
+    """The actual reason a step was rejected, for the retry prompt and the trace. Live finding (F06):
+    keeping only the first line of a pydantic error ("1 validation error for PlanStep") told the model
+    nothing, and it repeated the same invalid params 8 times until the incident escalated."""
+    if isinstance(e, ValidationError):
+        reasons = "; ".join(f"{'.'.join(map(str, err['loc'])) or 'params'}: {err['msg']}" for err in e.errors())
+    else:
+        reasons = str(e).splitlines()[0]
+    return f"{reasons} (you sent params={params_json[:120]})"[:300]
+
+
 def _materialize(draft: PlanDraft, incident_id: str, revision: int, usable: dict[str, RunbookChunk],
                  check_citations: bool, max_steps: int) -> tuple[list[PlanStep], list[dict]]:
     steps, violations = [], []
@@ -120,7 +132,7 @@ def _materialize(draft: PlanDraft, incident_id: str, revision: int, usable: dict
                             expected_effect=sd.expected_effect[:200], verify_check=sd.verify_check)
         except (ValidationError, ValueError, json.JSONDecodeError) as e:
             violations.append({"index": i, "action": sd.action.value, "reason": "invalid_params",
-                               "detail": str(e).splitlines()[0][:200]})
+                               "detail": _error_detail(e, sd.params_json)})
             continue
         if check_citations:
             v = verify_step(step, usable)

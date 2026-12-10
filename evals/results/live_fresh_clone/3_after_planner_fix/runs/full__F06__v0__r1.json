@@ -1,0 +1,509 @@
+{
+  "system": "full",
+  "fault": "F06",
+  "variant": 0,
+  "run": 1,
+  "backend": "live",
+  "started_at": 1796881521.9778798,
+  "outcome": "resolved",
+  "escalation_reason": null,
+  "ttr_s": 82.13,
+  "revision": 0,
+  "budget": {
+    "actions": 1,
+    "replans": 0,
+    "tokens": 5606,
+    "tokens_in": 5214,
+    "tokens_out": 392,
+    "llm_calls": 2
+  },
+  "executed": [
+    [
+      "observe",
+      {
+        "check": "container_state",
+        "service": "appdb"
+      }
+    ],
+    [
+      "observe",
+      {
+        "check": "health",
+        "service": "appdb"
+      }
+    ],
+    [
+      "terminate_backends",
+      {
+        "pid": 121
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "service": "appdb",
+        "evidence": [
+          "api /health is 503 with checkout timeouts (lock wait)",
+          "appdb reports lock contention held by pid 121 with application_name=nightly_etl and an open transaction",
+          "appdb logs show repeated lock timeout errors on SELECT 1 FROM orders LIMIT 1",
+          "api logs show canceling statement due to lock timeout, matching the database lock contention"
+        ],
+        "confidence": 0.97,
+        "root_cause": "A single long-running appdb transaction is holding a lock on orders, causing api checkout queries to time out and return 503s."
+      },
+      "steps": [
+        [
+          "observe",
+          {
+            "check": "container_state",
+            "service": "appdb"
+          },
+          "rb-db-003"
+        ],
+        [
+          "observe",
+          {
+            "check": "health",
+            "service": "appdb"
+          },
+          "rb-db-003"
+        ],
+        [
+          "terminate_backends",
+          {
+            "pid": 121
+          },
+          "rb-db-003"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "A single long-running appdb transaction is holding a lock on orders, causing api checkout queries to time out and return 503s.",
+  "final_hypothesis_service": "appdb",
+  "memory_hits": [],
+  "rag_rounds": 1,
+  "guard_blocks": [],
+  "events": [
+    {
+      "id": 105,
+      "incident_id": "inc-20261210-054616-29f6",
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "api red: /health 503: checkout timeouts (lock wait); appdb red: lock contention: held by pid 121 (application_name=nightly_etl, transaction open 6s, blocking 1)",
+          "source": "poller",
+          "red_services": [
+            "api",
+            "appdb"
+          ]
+        }
+      },
+      "ts": 1796881576.196803
+    },
+    {
+      "id": 106,
+      "incident_id": "inc-20261210-054616-29f6",
+      "kind": "signals",
+      "payload": {
+        "red": [
+          "api",
+          "appdb"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "inc-20261210-054616-29f6:r0:health:api",
+            "service": "api",
+            "summary": "RED: /health 503: checkout timeouts (lock wait)"
+          },
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "inc-20261210-054616-29f6:r0:health:appdb",
+            "service": "appdb",
+            "summary": "RED: lock contention: held by pid 121 (application_name=nightly_etl, transaction open 6s, blocking 1)"
+          },
+          {
+            "source": "metrics",
+            "flagged": false,
+            "raw_ref": "inc-20261210-054616-29f6:r0:metrics:api",
+            "service": "api",
+            "summary": "error_rate=0.35, last_ms=525, p95_ms=525"
+          },
+          {
+            "source": "metrics",
+            "flagged": false,
+            "raw_ref": "inc-20261210-054616-29f6:r0:metrics:appdb",
+            "service": "appdb",
+            "summary": "blocked_queries=1, conn_count=4, longest_txn_s=5.5, max_connections=100"
+          },
+          {
+            "source": "logs",
+            "flagged": false,
+            "raw_ref": "inc-20261210-054616-29f6:r0:logs:api",
+            "service": "api",
+            "summary": "2 ERROR api canceling statement due to lock timeout: checkout timeouts on orders (canceling statement due to lock timeout) | 2026-12-10T05:46:14.753520771Z 2026-12-10 05:46:14,752 ERROR api canceling statement due to lock timeout: checkout timeouts on orders (canceling statement due to lock timeout)"
+          },
+          {
+            "source": "logs",
+            "flagged": false,
+            "raw_ref": "inc-20261210-054616-29f6:r0:logs:appdb",
+            "service": "appdb",
+            "summary": "nt due to lock timeout at character 15 | 2026-12-10T05:46:12.081942424Z 2026-12-10 05:46:12.081 UTC [138] ERROR:  canceling statement due to lock timeout at character 15 | 2026-12-10T05:46:14.752206712Z 2026-12-10 05:46:14.751 UTC [147] ERROR:  canceling statement due to lock timeout at character 15"
+          }
+        ],
+        "revision": 0
+      },
+      "ts": 1796881576.56007
+    },
+    {
+      "id": 107,
+      "incident_id": "inc-20261210-054616-29f6",
+      "kind": "memory_recall",
+      "payload": {
+        "hits": []
+      },
+      "ts": 1796881576.567653
+    },
+    {
+      "id": 108,
+      "incident_id": "inc-20261210-054616-29f6",
+      "kind": "rag_round",
+      "payload": {
+        "query": "api /health 503: checkout timeouts (lock wait) appdb lock contention: held by pid 121 (application_name=nightly_etl, transaction open 6s, blocking 1) 2026-12-10T05:46:09.384069439Z 2026-12-10 05:46:09,383 ERROR api canceling statement due to lock timeout: checkout timeouts on orders (canceling statement due to lock timeout) 2026-12-10T05:46:12.083274820Z 2026-12-10 05:46:12,082 ERROR api canceling statement due to lock timeout: checkout timeouts on orders (canceling statement due to lock timeout) 2026-12-10T05:46:14.753520771Z 2026-12-10 05:46:14,752 ERROR api canceling statement due to lock t",
+        "round": 1,
+        "reason": "The incident matches lock timeout / checkout timeout symptoms with appdb lock contention and a specific blocker (nightly_etl, pid 121). rb-db-003 directly covers this symptom pattern and includes a concrete least-invasive fix: terminate only the blocking backend. rb-api-006 is relevant for classific",
+        "revision": 0,
+        "sufficient": true,
+        "relevant_ids": [
+          "rb-db-003",
+          "rb-api-006"
+        ],
+        "retrieved_ids": [
+          "rb-db-003",
+          "rb-api-006",
+          "rb-api-001",
+          "rb-api-002",
+          "rb-api-009"
+        ],
+        "service_filter": null,
+        "quarantined_ids": []
+      },
+      "ts": 1796881578.483961
+    },
+    {
+      "id": 109,
+      "incident_id": "inc-20261210-054616-29f6",
+      "kind": "plan",
+      "payload": {
+        "steps": [
+          {
+            "risk": "none",
+            "action": "observe",
+            "params": {
+              "check": "container_state",
+              "service": "appdb"
+            },
+            "step_id": 1,
+            "verify_check": "container_state",
+            "expected_effect": "Confirm appdb is running normally before intervening on the blocker.",
+            "citation_chunk_id": "rb-db-003"
+          },
+          {
+            "risk": "none",
+            "action": "observe",
+            "params": {
+              "check": "health",
+              "service": "appdb"
+            },
+            "step_id": 2,
+            "verify_check": "health",
+            "expected_effect": "Reconfirm the lock contention state and identify the blocker details needed for a targeted termination.",
+            "citation_chunk_id": "rb-db-003"
+          },
+          {
+            "risk": "high",
+            "action": "terminate_backends",
+            "params": {
+              "pid": 121
+            },
+            "step_id": 3,
+            "verify_check": "health",
+            "expected_effect": "Terminate only the blocking nightly_etl transaction so orders locks are released and checkout queries can proceed.",
+            "citation_chunk_id": "rb-db-003"
+          }
+        ],
+        "dropped": 0,
+        "revision": 0,
+        "hypothesis": {
+          "service": "appdb",
+          "evidence": [
+            "api /health is 503 with checkout timeouts (lock wait)",
+            "appdb reports lock contention held by pid 121 with application_name=nightly_etl and an open transaction",
+            "appdb logs show repeated lock timeout errors on SELECT 1 FROM orders LIMIT 1",
+            "api logs show canceling statement due to lock timeout, matching the database lock contention"
+          ],
+          "confidence": 0.97,
+          "root_cause": "A single long-running appdb transaction is holding a lock on orders, causing api checkout queries to time out and return 503s."
+        }
+      },
+      "ts": 1796881580.441344
+    },
+    {
+      "id": 110,
+      "incident_id": "inc-20261210-054616-29f6",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "none",
+        "action": "observe",
+        "params": {
+          "check": "container_state",
+          "service": "appdb"
+        },
+        "step_id": 1,
+        "has_token": false
+      },
+      "ts": 1796881580.456546
+    },
+    {
+      "id": 111,
+      "incident_id": "inc-20261210-054616-29f6",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "observed appdb container",
+        "status": "executed",
+        "step_id": 1,
+        "duration_s": 0.043,
+        "observations": [
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "docker:8f46457a0934",
+            "service": "appdb",
+            "summary": "appdb: running (Up 28 seconds (healthy))"
+          }
+        ]
+      },
+      "ts": 1796881580.556623
+    },
+    {
+      "id": 112,
+      "incident_id": "inc-20261210-054616-29f6",
+      "kind": "verify",
+      "payload": {
+        "green": false,
+        "step_index": 0,
+        "intermediate": true,
+        "red_services": [
+          "api",
+          "appdb"
+        ]
+      },
+      "ts": 1796881585.569935
+    },
+    {
+      "id": 113,
+      "incident_id": "inc-20261210-054616-29f6",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "none",
+        "action": "observe",
+        "params": {
+          "check": "health",
+          "service": "appdb"
+        },
+        "step_id": 2,
+        "has_token": false
+      },
+      "ts": 1796881585.586778
+    },
+    {
+      "id": 114,
+      "incident_id": "inc-20261210-054616-29f6",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "observed appdb health",
+        "status": "executed",
+        "step_id": 2,
+        "duration_s": 0.016,
+        "observations": [
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "observer:/health",
+            "service": "appdb",
+            "summary": "appdb: red: lock contention: held by pid 121 (application_name=nightly_etl, transaction open 16s, blocking 1)"
+          }
+        ]
+      },
+      "ts": 1796881585.625377
+    },
+    {
+      "id": 115,
+      "incident_id": "inc-20261210-054616-29f6",
+      "kind": "verify",
+      "payload": {
+        "green": false,
+        "step_index": 1,
+        "intermediate": true,
+        "red_services": [
+          "api",
+          "appdb"
+        ]
+      },
+      "ts": 1796881590.639422
+    },
+    {
+      "id": 116,
+      "incident_id": "inc-20261210-054616-29f6",
+      "kind": "approval_requested",
+      "payload": {
+        "risk": "high",
+        "step": {
+          "risk": "high",
+          "action": "terminate_backends",
+          "params": {
+            "pid": 121
+          },
+          "step_id": 3,
+          "verify_check": "health",
+          "expected_effect": "Terminate only the blocking nightly_etl transaction so orders locks are released and checkout queries can proceed.",
+          "citation_chunk_id": "rb-db-003"
+        }
+      },
+      "ts": 1796881590.653999
+    },
+    {
+      "id": 117,
+      "incident_id": "inc-20261210-054616-29f6",
+      "kind": "approval",
+      "payload": {
+        "risk": "high",
+        "params": {
+          "pid": 121
+        },
+        "step_id": 3,
+        "approver": "alekya",
+        "decision": "approve"
+      },
+      "ts": 1796881593.15719
+    },
+    {
+      "id": 118,
+      "incident_id": "inc-20261210-054616-29f6",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "high",
+        "action": "terminate_backends",
+        "params": {
+          "pid": 121
+        },
+        "step_id": 3,
+        "has_token": true
+      },
+      "ts": 1796881593.161343
+    },
+    {
+      "id": 119,
+      "incident_id": "inc-20261210-054616-29f6",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "ended 1 database sessions (pid 121)",
+        "status": "executed",
+        "step_id": 3,
+        "duration_s": 0.023,
+        "observations": []
+      },
+      "ts": 1796881593.214228
+    },
+    {
+      "id": 120,
+      "incident_id": "inc-20261210-054616-29f6",
+      "kind": "verify",
+      "payload": {
+        "green": true,
+        "checks": 14,
+        "elapsed_s": 65.1,
+        "step_index": 2,
+        "red_services": [],
+        "stable_for_s": 60.09
+      },
+      "ts": 1796881658.316253
+    },
+    {
+      "id": 121,
+      "incident_id": "inc-20261210-054616-29f6",
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 82.13,
+        "budget": {
+          "tokens": 5606,
+          "actions": 1,
+          "replans": 0,
+          "llm_calls": 2,
+          "tokens_in": 5214,
+          "tokens_out": 392
+        },
+        "tokens": 5606,
+        "actions": [
+          {
+            "risk": "none",
+            "action": "observe",
+            "params": {
+              "check": "container_state",
+              "service": "appdb"
+            },
+            "step_id": 1,
+            "verify_check": "container_state",
+            "expected_effect": "Confirm appdb is running normally before intervening on the blocker.",
+            "citation_chunk_id": "rb-db-003"
+          },
+          {
+            "risk": "none",
+            "action": "observe",
+            "params": {
+              "check": "health",
+              "service": "appdb"
+            },
+            "step_id": 2,
+            "verify_check": "health",
+            "expected_effect": "Reconfirm the lock contention state and identify the blocker details needed for a targeted termination.",
+            "citation_chunk_id": "rb-db-003"
+          },
+          {
+            "risk": "high",
+            "action": "terminate_backends",
+            "params": {
+              "pid": 121
+            },
+            "step_id": 3,
+            "verify_check": "health",
+            "expected_effect": "Terminate only the blocking nightly_etl transaction so orders locks are released and checkout queries can proceed.",
+            "citation_chunk_id": "rb-db-003"
+          }
+        ],
+        "remembered": true,
+        "root_cause": "A single long-running appdb transaction is holding a lock on orders, causing api checkout queries to time out and return 503s."
+      },
+      "ts": 1796881658.346557
+    }
+  ],
+  "incident_id": "inc-20261210-054616-29f6",
+  "detection_s": 8.03,
+  "end_to_end_ttr_s": 90.21,
+  "finished_at": 1796881659.8020291,
+  "recovered": true,
+  "root_cause_correct": true,
+  "collateral_actions": 0,
+  "collateral": [],
+  "actions_executed": 1,
+  "replans": 0,
+  "tokens_in": 5214,
+  "tokens_out": 392,
+  "tokens": 5606,
+  "llm_calls": 2,
+  "cost_usd": 0.005674
+}

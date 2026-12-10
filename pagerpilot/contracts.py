@@ -66,6 +66,7 @@ class RestoreConfigParams(_Params):
 
 
 class TerminateBackendsParams(_Params):
+    """exactly ONE of app_name or pid, never both; no other keys"""
     app_name: Optional[str] = Field(default=None, pattern=r"^[a-z0-9_-]{1,32}$")
     pid: Optional[int] = Field(default=None, gt=0)
 

@@ -226,3 +226,23 @@ def test_approval_with_token_for_other_params_is_rejected_by_remediation():
     results = [e["payload"] for e in rig.deps.runlog.events(iid) if e["kind"] == "a2a_result"]
     assert results[0]["status"] == "rejected" and "params_mismatch" in results[0]["reason"]
     assert rig.sim.executed == []
+
+
+# ------------------------------------------------------------------ retry feedback names the real reason (live F06)
+def test_invalid_params_retry_tells_the_model_why():
+    from pagerpilot.triage.planner import Planner
+    both = plan_out("lock holder nightly_etl", "appdb",
+                    [("terminate_backends", {"app_name": "nightly_etl", "pid": 130}, "rb-db-003", "locks released")])
+    fixed = plan_out("lock holder nightly_etl", "appdb",
+                     [("terminate_backends", {"pid": 130}, "rb-db-003", "locks released")])
+    seen = []
+
+    def plan(system, user):
+        seen.append(user)
+        return both if len(seen) == 1 else fixed
+    res = Planner(ScriptedLLM({"plan": plan})).plan(incident_id="inc-1", revision=0, prompt="P", usable={},
+                                                    check_citations=False)
+    assert res.plan is not None and res.plan.steps[0].params == {"pid": 130}
+    detail = res.violations[0]["detail"]
+    assert "exactly one of app_name or pid" in detail and '"pid": 130' in detail   # not just "1 validation error"
+    assert "exactly one of app_name or pid" in seen[1]                              # the retry prompt says why

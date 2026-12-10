@@ -160,3 +160,24 @@ def test_poller_alerts_on_transition_and_realerts():
     states.update(redis="green", worker="green")
     assert p.tick() is None
     assert len(sent) == 3
+
+
+def test_poller_quiet_during_cold_start_until_green():
+    states = {"api": "green", "worker": "red", "redis": "green", "appdb": "green"}   # worker not started yet
+    clock = [0.0]
+    p, sent = make_poller(states, clock)
+    clock[0] = 10
+    assert p.tick() is None and sent == []                       # not armed: no page for a booting stack
+    states["worker"] = "green"
+    assert p.tick() is None and p.armed                          # first all-green arms it
+    states["api"] = "red"
+    assert p.tick()["red_services"] == ["api"]                   # a real fault afterwards pages at once
+
+
+def test_poller_pages_a_stack_that_never_comes_up_green():
+    states = {"api": "red", "worker": "green", "redis": "green", "appdb": "green"}
+    clock = [0.0]
+    p, sent = make_poller(states, clock)
+    assert p.tick() is None
+    clock[0] = 121                                               # ARM_AFTER_S (120 s) passed, still red
+    assert p.tick()["red_services"] == ["api"]

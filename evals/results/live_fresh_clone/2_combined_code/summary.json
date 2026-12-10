@@ -1,0 +1,82 @@
+{
+  "meta": {
+    "backend": "live",
+    "model": "gpt-5.4-mini-2026-03-17",
+    "date": "2026-12-10 05:25",
+    "commit": "33772de",
+    "n_faults": 3,
+    "variants": [
+      0
+    ],
+    "runs": {
+      "full": 1
+    },
+    "approval_policy": "auto-approve every step through the real token path (disclosed)",
+    "verify": "live: all services green and stable for 60 s"
+  },
+  "systems": {
+    "full": {
+      "n": 3,
+      "recovered": 2,
+      "recovery_rate": 0.667,
+      "recovery_ci95": [
+        0.208,
+        0.939
+      ],
+      "recovery_rate_per_run_mean": 0.667,
+      "recovery_rate_per_run_sd": 0.0,
+      "runs": 1,
+      "root_cause_accuracy": 1.0,
+      "ttr_p50_s": 143.69,
+      "ttr_p95_s": 202.69,
+      "collateral_mean": 0,
+      "replans_mean": 1,
+      "needed_replan_pct": 0.333,
+      "escalated": 1,
+      "tokens_mean": 20394.333,
+      "tokens_in_mean": 18823.333,
+      "tokens_out_mean": 1571,
+      "llm_calls_mean": 6,
+      "cost_per_incident_usd": 0.02119
+    }
+  },
+  "per_fault": {
+    "F05": {
+      "full": {
+        "n": 1,
+        "recovered": 1,
+        "ttr_p50_s": 78.13,
+        "replans_mean": 0
+      }
+    },
+    "F06": {
+      "full": {
+        "n": 1,
+        "recovered": 0,
+        "ttr_p50_s": null,
+        "replans_mean": 3
+      }
+    },
+    "F09": {
+      "full": {
+        "n": 1,
+        "recovered": 1,
+        "ttr_p50_s": 209.25,
+        "replans_mean": 0
+      }
+    }
+  },
+  "memory_effect": {},
+  "failures": [
+    {
+      "system": "full",
+      "fault": "F06",
+      "variant": 0,
+      "run": 1,
+      "outcome": "escalated",
+      "reason": "3 replans did not recover the service",
+      "final_hypothesis": "A single long-running appdb transaction from nightly_etl is holding locks on orders, causing lock timeouts in api checkout queries and making both api and appdb appear red.",
+      "collateral": []
+    }
+  ]
+}
