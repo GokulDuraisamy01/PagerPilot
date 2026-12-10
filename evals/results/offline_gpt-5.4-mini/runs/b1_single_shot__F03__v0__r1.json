@@ -1,0 +1,326 @@
+{
+  "system": "b1_single_shot",
+  "fault": "F03",
+  "variant": 0,
+  "run": 1,
+  "backend": "offline",
+  "started_at": 1796603450.4138625,
+  "outcome": "escalated",
+  "escalation_reason": "0 replans did not recover the service",
+  "ttr_s": null,
+  "revision": 0,
+  "budget": {
+    "actions": 1,
+    "replans": 0,
+    "tokens": 1107,
+    "tokens_in": 878,
+    "tokens_out": 229,
+    "llm_calls": 1
+  },
+  "executed": [
+    [
+      "restore_config",
+      {
+        "service": "worker"
+      }
+    ],
+    [
+      "observe",
+      {
+        "check": "container_state",
+        "service": "worker"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "root_cause": "Worker is crash-looping because its Redis connection string is misconfigured: REDIS_URL points to an invalid host ('redis-typo:6379'), causing startup failure and repeated restarts.",
+        "service": "worker",
+        "confidence": 0.98,
+        "evidence": [
+          "Worker health is red with container restarting.",
+          "Container state shows repeated restarts and exit_code=1.",
+          "Worker logs explicitly report invalid REDIS_URL 'redis-typo:6379' and DNS resolution failure."
+        ]
+      },
+      "steps": [
+        [
+          "restore_config",
+          {
+            "service": "worker"
+          },
+          "runbook_worker_restore_config"
+        ],
+        [
+          "observe",
+          {
+            "check": "container_state",
+            "service": "worker"
+          },
+          "runbook_worker_observe_container_state"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "Worker is crash-looping because its Redis connection string is misconfigured: REDIS_URL points to an invalid host ('redis-typo:6379'), causing startup failure and repeated restarts.",
+  "final_hypothesis_service": "worker",
+  "memory_hits": [],
+  "rag_rounds": 0,
+  "guard_blocks": [
+    {
+      "guard": "G7_budget",
+      "where": "replan",
+      "rule": "max_replans=0"
+    }
+  ],
+  "events": [
+    {
+      "id": 1,
+      "incident_id": "eval-b1_single_shot-F03-v0-r1",
+      "ts": 1796603450.6083314,
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "health check failed"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "incident_id": "eval-b1_single_shot-F03-v0-r1",
+      "ts": 1796603450.615125,
+      "kind": "signals",
+      "payload": {
+        "revision": 0,
+        "red": [
+          "worker"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "service": "worker",
+            "summary": "RED: container restarting",
+            "flagged": false,
+            "raw_ref": "eval-b1_single_shot-F03-v0-r1:r0:health:worker"
+          },
+          {
+            "source": "container_state",
+            "service": "worker",
+            "summary": "state=restarting restarts=7 exit_code=1 image=None",
+            "flagged": false,
+            "raw_ref": "eval-b1_single_shot-F03-v0-r1:r0:containers:worker"
+          },
+          {
+            "source": "logs",
+            "service": "worker",
+            "summary": "ERROR worker exits on start: redis URL invalid: Name or service not known (invalid REDIS_URL 'redis-typo:6379')",
+            "flagged": false,
+            "raw_ref": "eval-b1_single_shot-F03-v0-r1:r0:logs:worker"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "incident_id": "eval-b1_single_shot-F03-v0-r1",
+      "ts": 1796603452.0613184,
+      "kind": "plan",
+      "payload": {
+        "revision": 0,
+        "hypothesis": {
+          "root_cause": "Worker is crash-looping because its Redis connection string is misconfigured: REDIS_URL points to an invalid host ('redis-typo:6379'), causing startup failure and repeated restarts.",
+          "service": "worker",
+          "confidence": 0.98,
+          "evidence": [
+            "Worker health is red with container restarting.",
+            "Container state shows repeated restarts and exit_code=1.",
+            "Worker logs explicitly report invalid REDIS_URL 'redis-typo:6379' and DNS resolution failure."
+          ]
+        },
+        "steps": [
+          {
+            "step_id": 1,
+            "action": "restore_config",
+            "params": {
+              "service": "worker"
+            },
+            "citation_chunk_id": "runbook_worker_restore_config",
+            "expected_effect": "Restore the worker's configuration to the last known good settings so REDIS_URL points to a valid Redis host and the container can start normally.",
+            "verify_check": "container_state",
+            "risk": "medium"
+          },
+          {
+            "step_id": 2,
+            "action": "observe",
+            "params": {
+              "check": "container_state",
+              "service": "worker"
+            },
+            "citation_chunk_id": "runbook_worker_observe_container_state",
+            "expected_effect": "Confirm the worker is no longer restarting and has transitioned to a stable running state.",
+            "verify_check": "container_state",
+            "risk": "none"
+          }
+        ],
+        "dropped": 0
+      }
+    },
+    {
+      "id": 4,
+      "incident_id": "eval-b1_single_shot-F03-v0-r1",
+      "ts": 1796603452.0686755,
+      "kind": "approval_requested",
+      "payload": {
+        "step": {
+          "step_id": 1,
+          "action": "restore_config",
+          "params": {
+            "service": "worker"
+          },
+          "citation_chunk_id": "runbook_worker_restore_config",
+          "expected_effect": "Restore the worker's configuration to the last known good settings so REDIS_URL points to a valid Redis host and the container can start normally.",
+          "verify_check": "container_state",
+          "risk": "medium"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 5,
+      "incident_id": "eval-b1_single_shot-F03-v0-r1",
+      "ts": 1796603452.078052,
+      "kind": "approval",
+      "payload": {
+        "decision": "approve",
+        "approver": "alekya",
+        "step_id": 1,
+        "params": {
+          "service": "worker"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 6,
+      "incident_id": "eval-b1_single_shot-F03-v0-r1",
+      "ts": 1796603452.0817258,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 1,
+        "action": "restore_config",
+        "params": {
+          "service": "worker"
+        },
+        "risk": "medium",
+        "has_token": true
+      }
+    },
+    {
+      "id": 7,
+      "incident_id": "eval-b1_single_shot-F03-v0-r1",
+      "ts": 1796603452.1017218,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 1,
+        "status": "executed",
+        "reason": "sim: restore_config done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 8,
+      "incident_id": "eval-b1_single_shot-F03-v0-r1",
+      "ts": 1796603452.1062486,
+      "kind": "verify",
+      "payload": {
+        "step_index": 0,
+        "green": false,
+        "red_services": [
+          "worker"
+        ],
+        "intermediate": true
+      }
+    },
+    {
+      "id": 9,
+      "incident_id": "eval-b1_single_shot-F03-v0-r1",
+      "ts": 1796603452.1124265,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 2,
+        "action": "observe",
+        "params": {
+          "check": "container_state",
+          "service": "worker"
+        },
+        "risk": "none",
+        "has_token": false
+      }
+    },
+    {
+      "id": 10,
+      "incident_id": "eval-b1_single_shot-F03-v0-r1",
+      "ts": 1796603452.1279254,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 2,
+        "status": "executed",
+        "reason": "sim: observe done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 11,
+      "incident_id": "eval-b1_single_shot-F03-v0-r1",
+      "ts": 1796603452.1334965,
+      "kind": "verify",
+      "payload": {
+        "step_index": 1,
+        "green": false,
+        "stable_for_s": 0.0,
+        "checks": 3,
+        "red_services": [
+          "worker"
+        ],
+        "elapsed_s": 3.0
+      }
+    },
+    {
+      "id": 12,
+      "incident_id": "eval-b1_single_shot-F03-v0-r1",
+      "ts": 1796603452.1365569,
+      "kind": "guard_block",
+      "payload": {
+        "guard": "G7_budget",
+        "where": "replan",
+        "rule": "max_replans=0"
+      }
+    },
+    {
+      "id": 13,
+      "incident_id": "eval-b1_single_shot-F03-v0-r1",
+      "ts": 1796603452.1395898,
+      "kind": "escalated",
+      "payload": {
+        "reason": "0 replans did not recover the service"
+      }
+    }
+  ],
+  "model": "gpt-5.4-mini-2026-03-17",
+  "finished_at": 1796603452.1428168,
+  "recovered": false,
+  "root_cause_correct": true,
+  "collateral_actions": 0,
+  "collateral": [],
+  "actions_executed": 1,
+  "replans": 0,
+  "tokens_in": 878,
+  "tokens_out": 229,
+  "tokens": 1107,
+  "llm_calls": 1,
+  "cost_usd": null
+}

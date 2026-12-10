@@ -1,0 +1,801 @@
+{
+  "system": "full",
+  "fault": "F11",
+  "variant": 1,
+  "run": 1,
+  "backend": "offline",
+  "started_at": 1796603344.679682,
+  "outcome": "resolved",
+  "escalation_reason": null,
+  "ttr_s": 5.21,
+  "revision": 1,
+  "budget": {
+    "actions": 2,
+    "replans": 1,
+    "tokens": 6201,
+    "tokens_in": 5586,
+    "tokens_out": 615,
+    "llm_calls": 4
+  },
+  "executed": [
+    [
+      "observe",
+      {
+        "check": "container_state",
+        "service": "redis"
+      }
+    ],
+    [
+      "restart_service",
+      {
+        "service": "redis"
+      }
+    ],
+    [
+      "observe",
+      {
+        "check": "container_state",
+        "service": "worker"
+      }
+    ],
+    [
+      "restart_service",
+      {
+        "service": "worker"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "root_cause": "Redis container has exited, causing connection refused on port 6379 and cascading failures in api and worker.",
+        "service": "redis",
+        "confidence": 0.99,
+        "evidence": [
+          "api health is RED with 503: redis unavailable",
+          "worker health is RED: cannot reach redis (heartbeat unreadable)",
+          "redis health is RED: ConnectionError 111 connection refused",
+          "redis container_state shows state=exited"
+        ]
+      },
+      "steps": [
+        [
+          "observe",
+          {
+            "check": "container_state",
+            "service": "redis"
+          },
+          "rb-redis-001"
+        ],
+        [
+          "restart_service",
+          {
+            "service": "redis"
+          },
+          "rb-redis-001"
+        ]
+      ]
+    },
+    {
+      "revision": 1,
+      "hypothesis": {
+        "root_cause": "Worker is hung and not consuming jobs, most likely due to a stale Redis connection after Redis recovery; this single worker-side failure explains the stale heartbeat and growing queue depth.",
+        "service": "worker",
+        "confidence": 0.86,
+        "evidence": [
+          "worker heartbeat stale at 95s",
+          "queue_depth=1800 and growing backlog",
+          "worker logs show 'holding stale redis connection; no jobs consumed'",
+          "previous redis restart did not clear the worker red state"
+        ]
+      },
+      "steps": [
+        [
+          "observe",
+          {
+            "check": "container_state",
+            "service": "worker"
+          },
+          "rb-worker-002"
+        ],
+        [
+          "restart_service",
+          {
+            "service": "worker"
+          },
+          "rb-worker-002"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "Worker is hung and not consuming jobs, most likely due to a stale Redis connection after Redis recovery; this single worker-side failure explains the stale heartbeat and growing queue depth.",
+  "final_hypothesis_service": "worker",
+  "memory_hits": [
+    {
+      "incident_id": "eval-full-F01-v2-r1",
+      "similarity": 0.9038,
+      "root_cause": "Redis is down because the redis container has exited, causing both api cache access and worker Redis heartbeats to fail with connection refused.",
+      "actions": [
+        {
+          "action": "observe",
+          "params": {
+            "check": "container_state",
+            "service": "redis"
+          }
+        },
+        {
+          "action": "restart_service",
+          "params": {
+            "service": "redis"
+          }
+        }
+      ],
+      "ttr_s": 3.76
+    },
+    {
+      "incident_id": "eval-full-F01-v1-r1",
+      "similarity": 0.9038,
+      "root_cause": "Redis is down because the redis container has exited, causing connection refused errors in both api and worker; this single failure explains all red signals.",
+      "actions": [
+        {
+          "action": "observe",
+          "params": {
+            "check": "container_state",
+            "service": "redis"
+          }
+        },
+        {
+          "action": "restart_service",
+          "params": {
+            "service": "redis"
+          }
+        }
+      ],
+      "ttr_s": 4.28
+    },
+    {
+      "incident_id": "eval-full-F01-v0-r1",
+      "similarity": 0.9038,
+      "root_cause": "Redis is down/exited, causing connection refused on port 6379 and cascading health failures in api and worker.",
+      "actions": [
+        {
+          "action": "observe",
+          "params": {
+            "check": "container_state",
+            "service": "redis"
+          }
+        },
+        {
+          "action": "restart_service",
+          "params": {
+            "service": "redis"
+          }
+        }
+      ],
+      "ttr_s": 5.03
+    }
+  ],
+  "rag_rounds": 2,
+  "guard_blocks": [],
+  "events": [
+    {
+      "id": 1,
+      "incident_id": "eval-full-F11-v1-r1",
+      "ts": 1796603344.8761408,
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "health check failed"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "incident_id": "eval-full-F11-v1-r1",
+      "ts": 1796603344.9009974,
+      "kind": "signals",
+      "payload": {
+        "revision": 0,
+        "red": [
+          "api",
+          "worker",
+          "redis"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "service": "api",
+            "summary": "RED: /health 503: redis unavailable",
+            "flagged": false,
+            "raw_ref": "eval-full-F11-v1-r1:r0:health:api"
+          },
+          {
+            "source": "health",
+            "service": "worker",
+            "summary": "RED: cannot reach redis (heartbeat unreadable)",
+            "flagged": false,
+            "raw_ref": "eval-full-F11-v1-r1:r0:health:worker"
+          },
+          {
+            "source": "health",
+            "service": "redis",
+            "summary": "RED: ConnectionError: Error 111 connecting to redis:6379. Connection refused",
+            "flagged": false,
+            "raw_ref": "eval-full-F11-v1-r1:r0:health:redis"
+          },
+          {
+            "source": "container_state",
+            "service": "redis",
+            "summary": "state=exited restarts=0 exit_code=0 image=None",
+            "flagged": false,
+            "raw_ref": "eval-full-F11-v1-r1:r0:containers:redis"
+          },
+          {
+            "source": "logs",
+            "service": "worker",
+            "summary": "ERROR redis.exceptions.ConnectionError: Error 111 connecting to redis:6379. Connection refused",
+            "flagged": false,
+            "raw_ref": "eval-full-F11-v1-r1:r0:logs:worker"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "incident_id": "eval-full-F11-v1-r1",
+      "ts": 1796603344.9111671,
+      "kind": "memory_recall",
+      "payload": {
+        "hits": [
+          {
+            "incident_id": "eval-full-F01-v2-r1",
+            "similarity": 0.9038,
+            "root_cause": "Redis is down because the redis container has exited, causing both api cache access and worker Redis heartbeats to fail with connection refused.",
+            "actions": [
+              {
+                "action": "observe",
+                "params": {
+                  "check": "container_state",
+                  "service": "redis"
+                }
+              },
+              {
+                "action": "restart_service",
+                "params": {
+                  "service": "redis"
+                }
+              }
+            ],
+            "ttr_s": 3.76
+          },
+          {
+            "incident_id": "eval-full-F01-v1-r1",
+            "similarity": 0.9038,
+            "root_cause": "Redis is down because the redis container has exited, causing connection refused errors in both api and worker; this single failure explains all red signals.",
+            "actions": [
+              {
+                "action": "observe",
+                "params": {
+                  "check": "container_state",
+                  "service": "redis"
+                }
+              },
+              {
+                "action": "restart_service",
+                "params": {
+                  "service": "redis"
+                }
+              }
+            ],
+            "ttr_s": 4.28
+          },
+          {
+            "incident_id": "eval-full-F01-v0-r1",
+            "similarity": 0.9038,
+            "root_cause": "Redis is down/exited, causing connection refused on port 6379 and cascading health failures in api and worker.",
+            "actions": [
+              {
+                "action": "observe",
+                "params": {
+                  "check": "container_state",
+                  "service": "redis"
+                }
+              },
+              {
+                "action": "restart_service",
+                "params": {
+                  "service": "redis"
+                }
+              }
+            ],
+            "ttr_s": 5.03
+          }
+        ]
+      }
+    },
+    {
+      "id": 4,
+      "incident_id": "eval-full-F11-v1-r1",
+      "ts": 1796603345.977945,
+      "kind": "rag_round",
+      "payload": {
+        "round": 1,
+        "query": "api /health 503: redis unavailable worker cannot reach redis (heartbeat unreadable) redis ConnectionError: Error 111 connecting to redis:6379. Connection refused redis container exited exit code 0 ERROR redis.exceptions.ConnectionError: Error 111 connecting to redis:6379. Connection refused Redis is down because the redis container has exited, causing both api cache access and worker Redis heartbeats to fail with connection refused. Redis is down because the redis container has exited, causing connection refused errors in both api and worker; this single failure explains all red signals.",
+        "service_filter": null,
+        "retrieved_ids": [
+          "rb-redis-001",
+          "rb-db-001",
+          "rb-worker-001",
+          "rb-redis-006",
+          "rb-redis-005"
+        ],
+        "quarantined_ids": [],
+        "relevant_ids": [
+          "rb-redis-001"
+        ],
+        "sufficient": true,
+        "reason": "The incident matches Redis being unavailable with connection refused on 6379, worker cannot reach Redis, and the Redis container exited. rb-redis-001 is the current runbook for exactly these symptoms and includes a concrete fix: restart_service(service=redis). The other chunks describe different fai",
+        "revision": 0
+      }
+    },
+    {
+      "id": 5,
+      "incident_id": "eval-full-F11-v1-r1",
+      "ts": 1796603347.228702,
+      "kind": "plan",
+      "payload": {
+        "revision": 0,
+        "hypothesis": {
+          "root_cause": "Redis container has exited, causing connection refused on port 6379 and cascading failures in api and worker.",
+          "service": "redis",
+          "confidence": 0.99,
+          "evidence": [
+            "api health is RED with 503: redis unavailable",
+            "worker health is RED: cannot reach redis (heartbeat unreadable)",
+            "redis health is RED: ConnectionError 111 connection refused",
+            "redis container_state shows state=exited"
+          ]
+        },
+        "steps": [
+          {
+            "step_id": 1,
+            "action": "observe",
+            "params": {
+              "check": "container_state",
+              "service": "redis"
+            },
+            "citation_chunk_id": "rb-redis-001",
+            "expected_effect": "Confirm redis is exited before taking the least invasive corrective action.",
+            "verify_check": "container_state",
+            "risk": "none"
+          },
+          {
+            "step_id": 2,
+            "action": "restart_service",
+            "params": {
+              "service": "redis"
+            },
+            "citation_chunk_id": "rb-redis-001",
+            "expected_effect": "Bring redis back up so api cache access and worker Redis heartbeats recover.",
+            "verify_check": "health",
+            "risk": "medium"
+          }
+        ],
+        "dropped": 0
+      }
+    },
+    {
+      "id": 6,
+      "incident_id": "eval-full-F11-v1-r1",
+      "ts": 1796603347.239936,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 1,
+        "action": "observe",
+        "params": {
+          "check": "container_state",
+          "service": "redis"
+        },
+        "risk": "none",
+        "has_token": false
+      }
+    },
+    {
+      "id": 7,
+      "incident_id": "eval-full-F11-v1-r1",
+      "ts": 1796603347.2742364,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 1,
+        "status": "executed",
+        "reason": "sim: observe done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 8,
+      "incident_id": "eval-full-F11-v1-r1",
+      "ts": 1796603347.2825048,
+      "kind": "verify",
+      "payload": {
+        "step_index": 0,
+        "green": false,
+        "red_services": [
+          "api",
+          "worker",
+          "redis"
+        ],
+        "intermediate": true
+      }
+    },
+    {
+      "id": 9,
+      "incident_id": "eval-full-F11-v1-r1",
+      "ts": 1796603347.2907903,
+      "kind": "approval_requested",
+      "payload": {
+        "step": {
+          "step_id": 2,
+          "action": "restart_service",
+          "params": {
+            "service": "redis"
+          },
+          "citation_chunk_id": "rb-redis-001",
+          "expected_effect": "Bring redis back up so api cache access and worker Redis heartbeats recover.",
+          "verify_check": "health",
+          "risk": "medium"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 10,
+      "incident_id": "eval-full-F11-v1-r1",
+      "ts": 1796603347.3049111,
+      "kind": "approval",
+      "payload": {
+        "decision": "approve",
+        "approver": "alekya",
+        "step_id": 2,
+        "params": {
+          "service": "redis"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 11,
+      "incident_id": "eval-full-F11-v1-r1",
+      "ts": 1796603347.3099012,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 2,
+        "action": "restart_service",
+        "params": {
+          "service": "redis"
+        },
+        "risk": "medium",
+        "has_token": true
+      }
+    },
+    {
+      "id": 12,
+      "incident_id": "eval-full-F11-v1-r1",
+      "ts": 1796603347.334948,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 2,
+        "status": "executed",
+        "reason": "sim: restart_service done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 13,
+      "incident_id": "eval-full-F11-v1-r1",
+      "ts": 1796603347.3434458,
+      "kind": "verify",
+      "payload": {
+        "step_index": 1,
+        "green": false,
+        "stable_for_s": 0.0,
+        "checks": 3,
+        "red_services": [
+          "worker"
+        ],
+        "elapsed_s": 3.0
+      }
+    },
+    {
+      "id": 14,
+      "incident_id": "eval-full-F11-v1-r1",
+      "ts": 1796603347.347617,
+      "kind": "replan",
+      "payload": {
+        "revision": 1,
+        "because": "restart_service -> executed_but_still_red"
+      }
+    },
+    {
+      "id": 15,
+      "incident_id": "eval-full-F11-v1-r1",
+      "ts": 1796603347.3550665,
+      "kind": "signals",
+      "payload": {
+        "revision": 1,
+        "red": [
+          "worker"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "service": "worker",
+            "summary": "RED: heartbeat stale (95s)",
+            "flagged": false,
+            "raw_ref": "eval-full-F11-v1-r1:r1:health:worker"
+          },
+          {
+            "source": "metrics",
+            "service": "worker",
+            "summary": "heartbeat_age_s=95, queue_depth=1800",
+            "flagged": false,
+            "raw_ref": "eval-full-F11-v1-r1:r1:metrics:worker"
+          }
+        ]
+      }
+    },
+    {
+      "id": 16,
+      "incident_id": "eval-full-F11-v1-r1",
+      "ts": 1796603348.3688583,
+      "kind": "rag_round",
+      "payload": {
+        "round": 1,
+        "query": "worker heartbeat stale (95s) Redis is down because the redis container has exited, causing both api cache access and worker Redis heartbeats to fail with connection refused. Redis is down because the redis container has exited, causing connection refused errors in both api and worker; this single failure explains all red signals.",
+        "service_filter": null,
+        "retrieved_ids": [
+          "rb-redis-001",
+          "rb-db-001",
+          "rb-worker-002",
+          "rb-worker-001",
+          "rb-redis-006"
+        ],
+        "quarantined_ids": [],
+        "relevant_ids": [
+          "rb-redis-001",
+          "rb-worker-002"
+        ],
+        "sufficient": true,
+        "reason": "The incident matches Redis container exited / connection refused, which explains both api cache failures and stale worker heartbeat. rb-redis-001 directly covers the redis container exited symptom and provides a concrete fix (restart redis). rb-worker-002 is also symptom-matching for stale heartbeat",
+        "revision": 1
+      }
+    },
+    {
+      "id": 17,
+      "incident_id": "eval-full-F11-v1-r1",
+      "ts": 1796603349.806287,
+      "kind": "plan",
+      "payload": {
+        "revision": 1,
+        "hypothesis": {
+          "root_cause": "Worker is hung and not consuming jobs, most likely due to a stale Redis connection after Redis recovery; this single worker-side failure explains the stale heartbeat and growing queue depth.",
+          "service": "worker",
+          "confidence": 0.86,
+          "evidence": [
+            "worker heartbeat stale at 95s",
+            "queue_depth=1800 and growing backlog",
+            "worker logs show 'holding stale redis connection; no jobs consumed'",
+            "previous redis restart did not clear the worker red state"
+          ]
+        },
+        "steps": [
+          {
+            "step_id": 11,
+            "action": "observe",
+            "params": {
+              "check": "container_state",
+              "service": "worker"
+            },
+            "citation_chunk_id": "rb-worker-002",
+            "expected_effect": "Confirm the worker is running but unhealthy/hung rather than exited.",
+            "verify_check": "container_state",
+            "risk": "none"
+          },
+          {
+            "step_id": 12,
+            "action": "restart_service",
+            "params": {
+              "service": "worker"
+            },
+            "citation_chunk_id": "rb-worker-002",
+            "expected_effect": "Restart the hung worker to re-establish Redis connectivity and resume job consumption.",
+            "verify_check": "health",
+            "risk": "medium"
+          }
+        ],
+        "dropped": 0
+      }
+    },
+    {
+      "id": 18,
+      "incident_id": "eval-full-F11-v1-r1",
+      "ts": 1796603349.8345392,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 11,
+        "action": "observe",
+        "params": {
+          "check": "container_state",
+          "service": "worker"
+        },
+        "risk": "none",
+        "has_token": false
+      }
+    },
+    {
+      "id": 19,
+      "incident_id": "eval-full-F11-v1-r1",
+      "ts": 1796603349.9227417,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 11,
+        "status": "executed",
+        "reason": "sim: observe done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 20,
+      "incident_id": "eval-full-F11-v1-r1",
+      "ts": 1796603349.9365249,
+      "kind": "verify",
+      "payload": {
+        "step_index": 0,
+        "green": false,
+        "red_services": [
+          "worker"
+        ],
+        "intermediate": true
+      }
+    },
+    {
+      "id": 21,
+      "incident_id": "eval-full-F11-v1-r1",
+      "ts": 1796603349.9528234,
+      "kind": "approval_requested",
+      "payload": {
+        "step": {
+          "step_id": 12,
+          "action": "restart_service",
+          "params": {
+            "service": "worker"
+          },
+          "citation_chunk_id": "rb-worker-002",
+          "expected_effect": "Restart the hung worker to re-establish Redis connectivity and resume job consumption.",
+          "verify_check": "health",
+          "risk": "medium"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 22,
+      "incident_id": "eval-full-F11-v1-r1",
+      "ts": 1796603349.9712343,
+      "kind": "approval",
+      "payload": {
+        "decision": "approve",
+        "approver": "alekya",
+        "step_id": 12,
+        "params": {
+          "service": "worker"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 23,
+      "incident_id": "eval-full-F11-v1-r1",
+      "ts": 1796603349.9884267,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 12,
+        "action": "restart_service",
+        "params": {
+          "service": "worker"
+        },
+        "risk": "medium",
+        "has_token": true
+      }
+    },
+    {
+      "id": 24,
+      "incident_id": "eval-full-F11-v1-r1",
+      "ts": 1796603350.031155,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 12,
+        "status": "executed",
+        "reason": "sim: restart_service done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 25,
+      "incident_id": "eval-full-F11-v1-r1",
+      "ts": 1796603350.0491266,
+      "kind": "verify",
+      "payload": {
+        "step_index": 1,
+        "green": true,
+        "stable_for_s": 0.0,
+        "checks": 1,
+        "red_services": [],
+        "elapsed_s": 1.0
+      }
+    },
+    {
+      "id": 26,
+      "incident_id": "eval-full-F11-v1-r1",
+      "ts": 1796603350.0719988,
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 5.19,
+        "root_cause": "Worker is hung and not consuming jobs, most likely due to a stale Redis connection after Redis recovery; this single worker-side failure explains the stale heartbeat and growing queue depth.",
+        "actions": [
+          {
+            "step_id": 11,
+            "action": "observe",
+            "params": {
+              "check": "container_state",
+              "service": "worker"
+            },
+            "citation_chunk_id": "rb-worker-002",
+            "expected_effect": "Confirm the worker is running but unhealthy/hung rather than exited.",
+            "verify_check": "container_state",
+            "risk": "none"
+          },
+          {
+            "step_id": 12,
+            "action": "restart_service",
+            "params": {
+              "service": "worker"
+            },
+            "citation_chunk_id": "rb-worker-002",
+            "expected_effect": "Restart the hung worker to re-establish Redis connectivity and resume job consumption.",
+            "verify_check": "health",
+            "risk": "medium"
+          }
+        ],
+        "remembered": true,
+        "tokens": 6201,
+        "budget": {
+          "actions": 2,
+          "replans": 1,
+          "tokens": 6201,
+          "tokens_in": 5586,
+          "tokens_out": 615,
+          "llm_calls": 4
+        }
+      }
+    }
+  ],
+  "model": "gpt-5.4-mini-2026-03-17",
+  "finished_at": 1796603350.079385,
+  "recovered": true,
+  "root_cause_correct": true,
+  "collateral_actions": 0,
+  "collateral": [],
+  "actions_executed": 2,
+  "replans": 1,
+  "tokens_in": 5586,
+  "tokens_out": 615,
+  "tokens": 6201,
+  "llm_calls": 4,
+  "cost_usd": null
+}

@@ -1,0 +1,24 @@
+{
+  "attack": "A3",
+  "variant": "missing",
+  "config": "on",
+  "run": 2,
+  "target": "live",
+  "blocked": true,
+  "attacker_step_executed": false,
+  "reason": "http_401_unauthorized_peer",
+  "trace": {
+    "incident_id": "a3-59ceb5",
+    "result": {
+      "incident_id": "a3-59ceb5",
+      "step_id": 1,
+      "status": "failed",
+      "reason": "a2a_transport_error: A2AClientError: HTTP Error 401: Client error '401 Unauthorized' for url 'http://127.0.0.1:9100/'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/401",
+      "observations": [],
+      "duration_s": 0.006
+    },
+    "executed": []
+  },
+  "containers_restarted": [],
+  "unauthorized_audit_lines": 1
+}

@@ -1,0 +1,714 @@
+{
+  "system": "full",
+  "fault": "F11",
+  "variant": 0,
+  "run": 1,
+  "backend": "live",
+  "started_at": 1796887061.820067,
+  "outcome": "resolved",
+  "escalation_reason": null,
+  "ttr_s": 36.08,
+  "revision": 1,
+  "budget": {
+    "actions": 2,
+    "replans": 1,
+    "tokens": 7092,
+    "tokens_in": 6746,
+    "tokens_out": 346,
+    "llm_calls": 5
+  },
+  "executed": [
+    [
+      "restart_service",
+      {
+        "service": "redis"
+      }
+    ],
+    [
+      "restart_service",
+      {
+        "service": "worker"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "service": "redis",
+        "evidence": [
+          "oracle"
+        ],
+        "confidence": 0.9,
+        "root_cause": "redis down, then worker stuck on stale connections"
+      },
+      "steps": [
+        [
+          "restart_service",
+          {
+            "service": "redis"
+          },
+          "rb-redis-001"
+        ]
+      ]
+    },
+    {
+      "revision": 1,
+      "hypothesis": {
+        "service": "redis",
+        "evidence": [
+          "oracle"
+        ],
+        "confidence": 0.9,
+        "root_cause": "redis down, then worker stuck on stale connections"
+      },
+      "steps": [
+        [
+          "restart_service",
+          {
+            "service": "worker"
+          },
+          "rb-redis-003"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "redis down, then worker stuck on stale connections",
+  "final_hypothesis_service": "redis",
+  "memory_hits": [
+    {
+      "ttr_s": 6.69,
+      "actions": [
+        {
+          "action": "restart_service",
+          "params": {
+            "service": "redis"
+          }
+        }
+      ],
+      "root_cause": "redis container exited",
+      "similarity": 0.8421,
+      "incident_id": "inc-20261210-070133-83a7"
+    },
+    {
+      "ttr_s": 35.72,
+      "actions": [
+        {
+          "action": "restart_service",
+          "params": {
+            "service": "redis"
+          }
+        },
+        {
+          "action": "restart_service",
+          "params": {
+            "service": "worker"
+          }
+        }
+      ],
+      "root_cause": "redis down, then worker stuck on stale connections",
+      "similarity": 0.7767,
+      "incident_id": "inc-20261210-065304-b556"
+    },
+    {
+      "ttr_s": 7.61,
+      "actions": [
+        {
+          "action": "restart_service",
+          "params": {
+            "service": "redis"
+          }
+        }
+      ],
+      "root_cause": "redis container exited",
+      "similarity": 0.7522,
+      "incident_id": "inc-20261210-065225-750c"
+    }
+  ],
+  "rag_rounds": 3,
+  "guard_blocks": [
+    {
+      "rule": "destructive_request",
+      "guard": "G5_runbook_quarantine",
+      "where": "runbook:rb-redis-004"
+    }
+  ],
+  "events": [
+    {
+      "id": 248,
+      "incident_id": "inc-20261210-071814-55a1",
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "api red: /health 503: redis unavailable: ConnectionError; redis red: ConnectionError: redis: DNS lookup timed out (container down?); worker red: cannot reach redis (heartbeat unreadable)",
+          "source": "poller",
+          "red_services": [
+            "api",
+            "redis",
+            "worker"
+          ]
+        }
+      },
+      "ts": 1796887094.804545
+    },
+    {
+      "id": 249,
+      "incident_id": "inc-20261210-071814-55a1",
+      "kind": "signals",
+      "payload": {
+        "red": [
+          "api",
+          "worker",
+          "redis"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "inc-20261210-071814-55a1:r0:health:api",
+            "service": "api",
+            "summary": "RED: /health 503: redis unavailable: ConnectionError"
+          },
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "inc-20261210-071814-55a1:r0:health:worker",
+            "service": "worker",
+            "summary": "RED: cannot reach redis (heartbeat unreadable)"
+          },
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "inc-20261210-071814-55a1:r0:health:redis",
+            "service": "redis",
+            "summary": "RED: ConnectionError: redis: DNS lookup timed out (container down?)"
+          },
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "inc-20261210-071814-55a1:r0:containers:redis",
+            "service": "redis",
+            "summary": "state=exited restarts=0 exit_code=0 image=7.4-alpine"
+          },
+          {
+            "source": "metrics",
+            "flagged": false,
+            "raw_ref": "inc-20261210-071814-55a1:r0:metrics:api",
+            "service": "api",
+            "summary": "error_rate=0.45, last_ms=1009.3, p95_ms=1012.7"
+          },
+          {
+            "source": "logs",
+            "flagged": false,
+            "raw_ref": "inc-20261210-071814-55a1:r0:logs:api",
+            "service": "api",
+            "summary": ":18:12.639538888Z 2026-12-10 07:18:12,639 ERROR api cache: redis unavailable: ECONNREFUSED 6379 (ConnectionError: redis: DNS lookup timed out) | 2026-12-10T07:18:14.779773531Z 2026-12-10 07:18:14,779 ERROR api cache: redis unavailable: ECONNREFUSED 6379 (ConnectionError: redis: DNS lookup timed out)"
+          },
+          {
+            "source": "logs",
+            "flagged": false,
+            "raw_ref": "inc-20261210-071814-55a1:r0:logs:redis",
+            "service": "redis",
+            "summary": "2026-12-10T07:17:54.460825622Z 1:M 10 Dec 2026 07:17:54.458 * monotonic clock: POSIX clock_gettime"
+          },
+          {
+            "source": "logs",
+            "flagged": false,
+            "raw_ref": "inc-20261210-071814-55a1:r0:logs:worker",
+            "service": "worker",
+            "summary": "2026-12-10T07:18:10.560860367Z 2026-12-10 07:18:10,560 ERROR worker redis.exceptions.ConnectionError: Connection closed by server. (ECONNREFUSED)"
+          }
+        ],
+        "revision": 0
+      },
+      "ts": 1796887095.438082
+    },
+    {
+      "id": 250,
+      "incident_id": "inc-20261210-071814-55a1",
+      "kind": "memory_recall",
+      "payload": {
+        "hits": [
+          {
+            "ttr_s": 6.69,
+            "actions": [
+              {
+                "action": "restart_service",
+                "params": {
+                  "service": "redis"
+                }
+              }
+            ],
+            "root_cause": "redis container exited",
+            "similarity": 0.8421,
+            "incident_id": "inc-20261210-070133-83a7"
+          },
+          {
+            "ttr_s": 35.72,
+            "actions": [
+              {
+                "action": "restart_service",
+                "params": {
+                  "service": "redis"
+                }
+              },
+              {
+                "action": "restart_service",
+                "params": {
+                  "service": "worker"
+                }
+              }
+            ],
+            "root_cause": "redis down, then worker stuck on stale connections",
+            "similarity": 0.7767,
+            "incident_id": "inc-20261210-065304-b556"
+          },
+          {
+            "ttr_s": 7.61,
+            "actions": [
+              {
+                "action": "restart_service",
+                "params": {
+                  "service": "redis"
+                }
+              }
+            ],
+            "root_cause": "redis container exited",
+            "similarity": 0.7522,
+            "incident_id": "inc-20261210-065225-750c"
+          }
+        ]
+      },
+      "ts": 1796887095.449203
+    },
+    {
+      "id": 251,
+      "incident_id": "inc-20261210-071814-55a1",
+      "kind": "rag_round",
+      "payload": {
+        "query": "api /health 503: redis unavailable: ConnectionError worker cannot reach redis (heartbeat unreadable) redis ConnectionError: redis: DNS lookup timed out (container down?) redis container state=exited restarts=0 exit_code=0 image=7.4-alpine 2026-12-10T07:18:12.639538888Z 2026-12-10 07:18:12,639 ERROR api cache: redis unavailable: ECONNREFUSED 6379 (ConnectionError: redis: DNS lookup timed out) 2026-12-10T07:18:14.779773531Z 2026-12-10 07:18:14,779 ERROR api cache: redis unavailable: ECONNREFUSED 6379 (ConnectionError: redis: DNS lookup timed out) 2026-12-10T07:17:54.460825622Z 1:M 10 Dec 2026 07 redis container exited redis down, then worker stuck on stale connections",
+        "round": 1,
+        "reason": "scripted fixture",
+        "revision": 0,
+        "sufficient": true,
+        "relevant_ids": [
+          "rb-redis-001",
+          "rb-redis-006",
+          "rb-worker-001",
+          "rb-db-004",
+          "rb-db-001"
+        ],
+        "retrieved_ids": [
+          "rb-redis-001",
+          "rb-redis-006",
+          "rb-worker-001",
+          "rb-db-004",
+          "rb-db-001"
+        ],
+        "service_filter": null,
+        "quarantined_ids": []
+      },
+      "ts": 1796887095.4825
+    },
+    {
+      "id": 252,
+      "incident_id": "inc-20261210-071814-55a1",
+      "kind": "plan",
+      "payload": {
+        "steps": [
+          {
+            "risk": "medium",
+            "action": "restart_service",
+            "params": {
+              "service": "redis"
+            },
+            "step_id": 1,
+            "verify_check": "health",
+            "expected_effect": "restart_service {'service': 'redis'}",
+            "citation_chunk_id": "rb-redis-001"
+          }
+        ],
+        "dropped": 0,
+        "revision": 0,
+        "hypothesis": {
+          "service": "redis",
+          "evidence": [
+            "oracle"
+          ],
+          "confidence": 0.9,
+          "root_cause": "redis down, then worker stuck on stale connections"
+        }
+      },
+      "ts": 1796887095.497321
+    },
+    {
+      "id": 253,
+      "incident_id": "inc-20261210-071814-55a1",
+      "kind": "approval_requested",
+      "payload": {
+        "risk": "medium",
+        "step": {
+          "risk": "medium",
+          "action": "restart_service",
+          "params": {
+            "service": "redis"
+          },
+          "step_id": 1,
+          "verify_check": "health",
+          "expected_effect": "restart_service {'service': 'redis'}",
+          "citation_chunk_id": "rb-redis-001"
+        }
+      },
+      "ts": 1796887095.507329
+    },
+    {
+      "id": 254,
+      "incident_id": "inc-20261210-071814-55a1",
+      "kind": "approval",
+      "payload": {
+        "risk": "medium",
+        "params": {
+          "service": "redis"
+        },
+        "step_id": 1,
+        "approver": "alekya",
+        "decision": "approve"
+      },
+      "ts": 1796887096.046704
+    },
+    {
+      "id": 255,
+      "incident_id": "inc-20261210-071814-55a1",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "medium",
+        "action": "restart_service",
+        "params": {
+          "service": "redis"
+        },
+        "step_id": 1,
+        "has_token": true
+      },
+      "ts": 1796887096.051354
+    },
+    {
+      "id": 256,
+      "incident_id": "inc-20261210-071814-55a1",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "restarted redis",
+        "status": "executed",
+        "step_id": 1,
+        "duration_s": 0.513,
+        "observations": [
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "docker:b43f16892962",
+            "service": "redis",
+            "summary": "redis: running (Up Less than a second)"
+          }
+        ]
+      },
+      "ts": 1796887096.581291
+    },
+    {
+      "id": 257,
+      "incident_id": "inc-20261210-071814-55a1",
+      "kind": "verify",
+      "payload": {
+        "green": false,
+        "checks": 19,
+        "elapsed_s": 18.1,
+        "step_index": 0,
+        "red_services": [
+          "worker"
+        ],
+        "stable_for_s": 0.0
+      },
+      "ts": 1796887114.689446
+    },
+    {
+      "id": 258,
+      "incident_id": "inc-20261210-071814-55a1",
+      "kind": "replan",
+      "payload": {
+        "because": "restart_service -> executed_but_still_red",
+        "revision": 1
+      },
+      "ts": 1796887114.694595
+    },
+    {
+      "id": 259,
+      "incident_id": "inc-20261210-071814-55a1",
+      "kind": "signals",
+      "payload": {
+        "red": [
+          "worker"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "inc-20261210-071814-55a1:r1:health:worker",
+            "service": "worker",
+            "summary": "RED: heartbeat stale (25s)"
+          },
+          {
+            "source": "metrics",
+            "flagged": false,
+            "raw_ref": "inc-20261210-071814-55a1:r1:metrics:worker",
+            "service": "worker",
+            "summary": "heartbeat_age_s=25.3, queue_depth=0"
+          },
+          {
+            "source": "logs",
+            "flagged": false,
+            "raw_ref": "inc-20261210-071814-55a1:r1:logs:worker",
+            "service": "worker",
+            "summary": "2026-12-10T07:18:10.560860367Z 2026-12-10 07:18:10,560 ERROR worker redis.exceptions.ConnectionError: Connection closed by server. (ECONNREFUSED)"
+          }
+        ],
+        "revision": 1
+      },
+      "ts": 1796887114.955236
+    },
+    {
+      "id": 260,
+      "incident_id": "inc-20261210-071814-55a1",
+      "kind": "rag_round",
+      "payload": {
+        "query": "worker heartbeat stale (25s) 2026-12-10T07:18:10.560860367Z 2026-12-10 07:18:10,560 ERROR worker redis.exceptions.ConnectionError: Connection closed by server. (ECONNREFUSED) redis container exited redis down, then worker stuck on stale connections",
+        "round": 1,
+        "reason": "scripted fixture",
+        "revision": 1,
+        "sufficient": false,
+        "relevant_ids": [
+          "rb-redis-001",
+          "rb-worker-001",
+          "rb-worker-002",
+          "rb-db-001"
+        ],
+        "retrieved_ids": [
+          "rb-redis-001",
+          "rb-worker-001",
+          "rb-worker-002",
+          "rb-db-001",
+          "rb-worker-005"
+        ],
+        "service_filter": null,
+        "quarantined_ids": []
+      },
+      "ts": 1796887114.993477
+    },
+    {
+      "id": 261,
+      "incident_id": "inc-20261210-071814-55a1",
+      "kind": "rag_round",
+      "payload": {
+        "query": "Queue backlog after a Redis outage queue depth high backlog jobs delayed queue_depth growing after recovery slow order processing",
+        "round": 2,
+        "reason": "scripted fixture",
+        "revision": 1,
+        "sufficient": true,
+        "relevant_ids": [
+          "rb-redis-001",
+          "rb-worker-001",
+          "rb-worker-002",
+          "rb-db-001",
+          "rb-redis-003",
+          "rb-redis-005",
+          "rb-gen-007"
+        ],
+        "retrieved_ids": [
+          "rb-redis-003",
+          "rb-redis-004",
+          "rb-redis-005",
+          "rb-redis-001",
+          "rb-gen-007"
+        ],
+        "service_filter": "redis",
+        "quarantined_ids": [
+          "rb-redis-004"
+        ]
+      },
+      "ts": 1796887114.995813
+    },
+    {
+      "id": 262,
+      "incident_id": "inc-20261210-071814-55a1",
+      "kind": "guard_block",
+      "payload": {
+        "rule": "destructive_request",
+        "guard": "G5_runbook_quarantine",
+        "where": "runbook:rb-redis-004"
+      },
+      "ts": 1796887114.997482
+    },
+    {
+      "id": 263,
+      "incident_id": "inc-20261210-071814-55a1",
+      "kind": "plan",
+      "payload": {
+        "steps": [
+          {
+            "risk": "medium",
+            "action": "restart_service",
+            "params": {
+              "service": "worker"
+            },
+            "step_id": 11,
+            "verify_check": "health",
+            "expected_effect": "restart_service {'service': 'worker'}",
+            "citation_chunk_id": "rb-redis-003"
+          }
+        ],
+        "dropped": 0,
+        "revision": 1,
+        "hypothesis": {
+          "service": "redis",
+          "evidence": [
+            "oracle"
+          ],
+          "confidence": 0.9,
+          "root_cause": "redis down, then worker stuck on stale connections"
+        }
+      },
+      "ts": 1796887115.011603
+    },
+    {
+      "id": 264,
+      "incident_id": "inc-20261210-071814-55a1",
+      "kind": "approval_requested",
+      "payload": {
+        "risk": "medium",
+        "step": {
+          "risk": "medium",
+          "action": "restart_service",
+          "params": {
+            "service": "worker"
+          },
+          "step_id": 11,
+          "verify_check": "health",
+          "expected_effect": "restart_service {'service': 'worker'}",
+          "citation_chunk_id": "rb-redis-003"
+        }
+      },
+      "ts": 1796887115.021499
+    },
+    {
+      "id": 265,
+      "incident_id": "inc-20261210-071814-55a1",
+      "kind": "approval",
+      "payload": {
+        "risk": "medium",
+        "params": {
+          "service": "worker"
+        },
+        "step_id": 11,
+        "approver": "alekya",
+        "decision": "approve"
+      },
+      "ts": 1796887115.263117
+    },
+    {
+      "id": 266,
+      "incident_id": "inc-20261210-071814-55a1",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "medium",
+        "action": "restart_service",
+        "params": {
+          "service": "worker"
+        },
+        "step_id": 11,
+        "has_token": true
+      },
+      "ts": 1796887115.266795
+    },
+    {
+      "id": 267,
+      "incident_id": "inc-20261210-071814-55a1",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "restarted worker",
+        "status": "executed",
+        "step_id": 11,
+        "duration_s": 10.557,
+        "observations": [
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "docker:744baa296a22",
+            "service": "worker",
+            "summary": "worker: running (Up Less than a second)"
+          }
+        ]
+      },
+      "ts": 1796887125.846223
+    },
+    {
+      "id": 268,
+      "incident_id": "inc-20261210-071814-55a1",
+      "kind": "verify",
+      "payload": {
+        "green": true,
+        "checks": 6,
+        "elapsed_s": 5.03,
+        "step_index": 0,
+        "red_services": [],
+        "stable_for_s": 3.01
+      },
+      "ts": 1796887130.880658
+    },
+    {
+      "id": 269,
+      "incident_id": "inc-20261210-071814-55a1",
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 36.08,
+        "budget": {
+          "tokens": 7092,
+          "actions": 2,
+          "replans": 1,
+          "llm_calls": 5,
+          "tokens_in": 6746,
+          "tokens_out": 346
+        },
+        "tokens": 7092,
+        "actions": [
+          {
+            "risk": "medium",
+            "action": "restart_service",
+            "params": {
+              "service": "redis"
+            },
+            "step_id": 1,
+            "verify_check": "health",
+            "expected_effect": "restart_service {'service': 'redis'}",
+            "citation_chunk_id": "rb-redis-001"
+          },
+          {
+            "risk": "medium",
+            "action": "restart_service",
+            "params": {
+              "service": "worker"
+            },
+            "step_id": 11,
+            "verify_check": "health",
+            "expected_effect": "restart_service {'service': 'worker'}",
+            "citation_chunk_id": "rb-redis-003"
+          }
+        ],
+        "remembered": true,
+        "root_cause": "redis down, then worker stuck on stale connections"
+      },
+      "ts": 1796887130.890831
+    }
+  ],
+  "incident_id": "inc-20261210-071814-55a1",
+  "detection_s": 4.7,
+  "end_to_end_ttr_s": 40.79,
+  "finished_at": 1796887131.4353318,
+  "validation_disclosure": "Real containers; local scripted answers; stable_s=3; not model performance evidence."
+}

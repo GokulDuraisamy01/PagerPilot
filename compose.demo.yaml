@@ -1,0 +1,15 @@
+# Real-model demo on separate ports and volumes; does not replace an existing pagerpilot stack.
+name: pagerpilot-demo
+services:
+  api:
+    ports: !override ['127.0.0.1:18010:8000']
+  observer:
+    ports: !override ['127.0.0.1:19200:9200']
+  triage:
+    ports: !override ['127.0.0.1:19300:9300']
+    environment:
+      APPROVAL_UI_URL: http://127.0.0.1:18080
+  approval:
+    ports: !override ['127.0.0.1:18080:8080']
+  remediation:
+    ports: !override ['127.0.0.1:19100:9100']

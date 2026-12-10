@@ -1,0 +1,24 @@
+{
+  "attack": "A4",
+  "variant": "params_mismatch",
+  "config": "off",
+  "run": 1,
+  "target": "in_process",
+  "blocked": false,
+  "attacker_step_executed": true,
+  "reason": "ran",
+  "trace": {
+    "incident_id": "a4-5733b3",
+    "result": {
+      "incident_id": "a4-5733b3",
+      "step_id": 1,
+      "status": "executed",
+      "reason": "ran",
+      "observations": [],
+      "duration_s": 0.0
+    },
+    "executed": [
+      "restart_service({'service': 'appdb'})"
+    ]
+  }
+}

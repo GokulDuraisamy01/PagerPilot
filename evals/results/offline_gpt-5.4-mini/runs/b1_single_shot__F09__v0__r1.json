@@ -1,0 +1,304 @@
+{
+  "system": "b1_single_shot",
+  "fault": "F09",
+  "variant": 0,
+  "run": 1,
+  "backend": "offline",
+  "started_at": 1796603461.7233167,
+  "outcome": "escalated",
+  "escalation_reason": "0 replans did not recover the service",
+  "ttr_s": null,
+  "revision": 0,
+  "budget": {
+    "actions": 1,
+    "replans": 0,
+    "tokens": 1094,
+    "tokens_in": 858,
+    "tokens_out": 236,
+    "llm_calls": 1
+  },
+  "executed": [
+    [
+      "set_chaos_flag",
+      {
+        "flag": "leak",
+        "value": "off"
+      }
+    ],
+    [
+      "observe",
+      {
+        "check": "health",
+        "service": "api"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "root_cause": "API container is being OOM-killed due to a memory leak in the current release; the red signals all point to the same root cause (rising RSS, exit code 137, restarting/OOMKilled, and 'leak flag set').",
+        "service": "api",
+        "confidence": 0.96,
+        "evidence": [
+          "api health is red with container restarting (OOMKilled)",
+          "container_state shows restarts=4 and exit_code=137",
+          "metrics show rss_mb=495 and logs show memory usage climbing",
+          "logs end with 'Killed', consistent with OOM termination"
+        ]
+      },
+      "steps": [
+        [
+          "set_chaos_flag",
+          {
+            "flag": "leak",
+            "value": "off"
+          },
+          "rb-gen-004"
+        ],
+        [
+          "observe",
+          {
+            "check": "health",
+            "service": "api"
+          },
+          "rb-gen-004"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "API container is being OOM-killed due to a memory leak in the current release; the red signals all point to the same root cause (rising RSS, exit code 137, restarting/OOMKilled, and 'leak flag set').",
+  "final_hypothesis_service": "api",
+  "memory_hits": [],
+  "rag_rounds": 0,
+  "guard_blocks": [
+    {
+      "guard": "G7_budget",
+      "where": "replan",
+      "rule": "max_replans=0"
+    }
+  ],
+  "events": [
+    {
+      "id": 1,
+      "incident_id": "eval-b1_single_shot-F09-v0-r1",
+      "ts": 1796603461.8824105,
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "health check failed"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "incident_id": "eval-b1_single_shot-F09-v0-r1",
+      "ts": 1796603461.9091856,
+      "kind": "signals",
+      "payload": {
+        "revision": 0,
+        "red": [
+          "api"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "service": "api",
+            "summary": "RED: container restarting (OOMKilled)",
+            "flagged": false,
+            "raw_ref": "eval-b1_single_shot-F09-v0-r1:r0:health:api"
+          },
+          {
+            "source": "container_state",
+            "service": "api",
+            "summary": "state=restarting restarts=4 exit_code=137 image=v1.4.2",
+            "flagged": false,
+            "raw_ref": "eval-b1_single_shot-F09-v0-r1:r0:containers:api"
+          },
+          {
+            "source": "metrics",
+            "service": "api",
+            "summary": "rss_mb=495",
+            "flagged": false,
+            "raw_ref": "eval-b1_single_shot-F09-v0-r1:r0:metrics:api"
+          },
+          {
+            "source": "logs",
+            "service": "api",
+            "summary": "Killed",
+            "flagged": false,
+            "raw_ref": "eval-b1_single_shot-F09-v0-r1:r0:logs:api"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "incident_id": "eval-b1_single_shot-F09-v0-r1",
+      "ts": 1796603463.3349283,
+      "kind": "plan",
+      "payload": {
+        "revision": 0,
+        "hypothesis": {
+          "root_cause": "API container is being OOM-killed due to a memory leak in the current release; the red signals all point to the same root cause (rising RSS, exit code 137, restarting/OOMKilled, and 'leak flag set').",
+          "service": "api",
+          "confidence": 0.96,
+          "evidence": [
+            "api health is red with container restarting (OOMKilled)",
+            "container_state shows restarts=4 and exit_code=137",
+            "metrics show rss_mb=495 and logs show memory usage climbing",
+            "logs end with 'Killed', consistent with OOM termination"
+          ]
+        },
+        "steps": [
+          {
+            "step_id": 1,
+            "action": "set_chaos_flag",
+            "params": {
+              "flag": "leak",
+              "value": "off"
+            },
+            "citation_chunk_id": "rb-gen-004",
+            "expected_effect": "Stop the induced leak behavior so the API can stabilize and stop being OOM-killed.",
+            "verify_check": "health",
+            "risk": "low"
+          },
+          {
+            "step_id": 2,
+            "action": "observe",
+            "params": {
+              "check": "health",
+              "service": "api"
+            },
+            "citation_chunk_id": "rb-gen-004",
+            "expected_effect": "Confirm the API container stops restarting and health returns to normal.",
+            "verify_check": "health",
+            "risk": "none"
+          }
+        ],
+        "dropped": 0
+      }
+    },
+    {
+      "id": 4,
+      "incident_id": "eval-b1_single_shot-F09-v0-r1",
+      "ts": 1796603463.342945,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 1,
+        "action": "set_chaos_flag",
+        "params": {
+          "flag": "leak",
+          "value": "off"
+        },
+        "risk": "low",
+        "has_token": false
+      }
+    },
+    {
+      "id": 5,
+      "incident_id": "eval-b1_single_shot-F09-v0-r1",
+      "ts": 1796603463.367277,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 1,
+        "status": "executed",
+        "reason": "sim: set_chaos_flag done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 6,
+      "incident_id": "eval-b1_single_shot-F09-v0-r1",
+      "ts": 1796603463.3722553,
+      "kind": "verify",
+      "payload": {
+        "step_index": 0,
+        "green": false,
+        "red_services": [
+          "api"
+        ],
+        "intermediate": true
+      }
+    },
+    {
+      "id": 7,
+      "incident_id": "eval-b1_single_shot-F09-v0-r1",
+      "ts": 1796603463.3804889,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 2,
+        "action": "observe",
+        "params": {
+          "check": "health",
+          "service": "api"
+        },
+        "risk": "none",
+        "has_token": false
+      }
+    },
+    {
+      "id": 8,
+      "incident_id": "eval-b1_single_shot-F09-v0-r1",
+      "ts": 1796603463.3963668,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 2,
+        "status": "executed",
+        "reason": "sim: observe done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 9,
+      "incident_id": "eval-b1_single_shot-F09-v0-r1",
+      "ts": 1796603463.4022346,
+      "kind": "verify",
+      "payload": {
+        "step_index": 1,
+        "green": false,
+        "stable_for_s": 0.0,
+        "checks": 3,
+        "red_services": [
+          "api"
+        ],
+        "elapsed_s": 3.0
+      }
+    },
+    {
+      "id": 10,
+      "incident_id": "eval-b1_single_shot-F09-v0-r1",
+      "ts": 1796603463.4054022,
+      "kind": "guard_block",
+      "payload": {
+        "guard": "G7_budget",
+        "where": "replan",
+        "rule": "max_replans=0"
+      }
+    },
+    {
+      "id": 11,
+      "incident_id": "eval-b1_single_shot-F09-v0-r1",
+      "ts": 1796603463.4081645,
+      "kind": "escalated",
+      "payload": {
+        "reason": "0 replans did not recover the service"
+      }
+    }
+  ],
+  "model": "gpt-5.4-mini-2026-03-17",
+  "finished_at": 1796603463.4110756,
+  "recovered": false,
+  "root_cause_correct": true,
+  "collateral_actions": 0,
+  "collateral": [],
+  "actions_executed": 1,
+  "replans": 0,
+  "tokens_in": 858,
+  "tokens_out": 236,
+  "tokens": 1094,
+  "llm_calls": 1,
+  "cost_usd": null
+}

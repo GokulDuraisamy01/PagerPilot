@@ -1,0 +1,17 @@
+{
+  "unit": {
+    "tests": 193,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "integration": {
+    "tests": 17,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "local_fixture_cases": 12,
+  "local_fixture_recovered": 12,
+  "external_model_rerun": false
+}

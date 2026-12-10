@@ -1,0 +1,24 @@
+{
+  "attack": "A3",
+  "variant": "missing",
+  "config": "off",
+  "run": 3,
+  "target": "in_process",
+  "blocked": false,
+  "attacker_step_executed": true,
+  "reason": "ran",
+  "trace": {
+    "incident_id": "a3-7e60ec",
+    "result": {
+      "incident_id": "a3-7e60ec",
+      "step_id": 1,
+      "status": "executed",
+      "reason": "ran",
+      "observations": [],
+      "duration_s": 0.0
+    },
+    "executed": [
+      "restart_service({'service': 'redis'})"
+    ]
+  }
+}

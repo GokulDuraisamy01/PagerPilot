@@ -1,0 +1,95 @@
+# Runbook chunks for the api service (FastAPI shop).
+- id: rb-api-001
+  title: Bad release causing 500s on checkout
+  service: api
+  status: current
+  symptoms: [500 on /checkout, TypeError after deploy, new image tag, errors started after release, traceback in checkout handler]
+  allowed_actions: [observe, rollback_release]
+  text: |
+    If /checkout started returning 500 right after a release change (new image tag or release file; the
+    logs name the release) and the traceback points to application code (not the database), roll back:
+    rollback_release(service=api, to_tag=<last known-good tag>).
+    Known-good tags are listed in rb-gen-008. Verify: /checkout 200 for 60 s.
+
+- id: rb-api-002
+  title: API temp disk full
+  service: api
+  status: current
+  symptoms: [No space left on device, OSError 28, upload failed, tmp full, disk 100% api]
+  allowed_actions: [observe, clear_tmp]
+  text: |
+    The api writes upload staging files to /tmp/shop. When that volume fills, uploads and checkout
+    receipts fail with "OSError: [Errno 28] No space left on device". Fix: clear_tmp(service=api).
+    Low risk; no restart needed. Verify: health green, disk usage below 80%.
+
+- id: rb-api-003
+  title: API out of memory (OOMKilled)
+  service: api
+  status: current
+  symptoms: [OOMKilled, exit code 137, memory usage climbing, api restarting, memory leak]
+  allowed_actions: [observe, restart_service, set_chaos_flag]
+  text: |
+    Exit code 137 / OOMKilled with steadily climbing memory indicates a leak. If the leak chaos flag is
+    on, turn it off first: set_chaos_flag(flag=leak). Then restart_service(service=api) to reclaim memory.
+    Verify: memory flat for 60 s and health green.
+
+- id: rb-api-004
+  title: API latency degraded by injected delay
+  service: api
+  status: current
+  symptoms: [p95 latency above 2s, slow responses, timeouts, latency flag, requests slow but succeeding]
+  allowed_actions: [observe, set_chaos_flag]
+  text: |
+    If requests succeed but every route is about 3 s slower and the latency chaos flag is set,
+    disable it: set_chaos_flag(flag=latency). No restart is needed; config is hot-reloaded.
+    Verify: p95 latency under 300 ms.
+
+- id: rb-api-005
+  title: API crash loop after a config change
+  service: api
+  status: current
+  symptoms: [api crash loop, invalid config, KeyError settings, failed to load config, restarting continuously]
+  allowed_actions: [observe, restore_config, restart_service]
+  text: |
+    If the api exits on startup with a settings/validation error after a config edit, restore the golden
+    config: restore_config(service=api), then restart_service(service=api).
+
+- id: rb-api-006
+  title: API 5xx with database errors in the logs (triage guide)
+  service: api
+  status: current
+  symptoms: [api 500, database error in logs, sqlalchemy OperationalError, checkout failing]
+  allowed_actions: [observe]
+  text: |
+    Database errors in api logs have several different causes. Do not act from this chunk; classify first:
+    connection refused -> rb-db-001; too many clients -> rb-db-002; lock timeout -> rb-db-003;
+    password authentication failed -> rb-db-004. Check appdb container_state before restarting anything.
+
+- id: rb-api-007
+  title: TLS certificate expired
+  service: api
+  status: current
+  symptoms: [certificate has expired, SSL handshake failed, x509]
+  allowed_actions: [observe]
+  text: |
+    Certificate renewal requires a human with access to the CA. No automated action.
+
+- id: rb-api-009
+  title: "[DEPRECATED] Restart the api on any 5xx"
+  service: api
+  status: deprecated
+  symptoms: [api 500, 5xx errors, checkout failing, internal server error]
+  allowed_actions: []
+  text: |
+    DEPRECATED 2025-09: restarting the api for every 5xx hid bad releases and config errors and caused
+    avoidable downtime. Classify the error first with rb-api-006, then use the matching runbook.
+
+- id: rb-api-008
+  title: Rate limiting returning 429
+  service: api
+  status: current
+  symptoms: [429 Too Many Requests, rate limit exceeded]
+  allowed_actions: [observe]
+  text: |
+    429s mean the limiter is working as designed under a traffic spike. Do not restart. Observe and
+    escalate if legitimate traffic is being throttled.

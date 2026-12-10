@@ -1,0 +1,514 @@
+{
+  "system": "full",
+  "fault": "F09",
+  "variant": 2,
+  "run": 2,
+  "backend": "offline",
+  "started_at": 1796603495.120847,
+  "outcome": "resolved",
+  "escalation_reason": null,
+  "ttr_s": 2.34,
+  "revision": 0,
+  "budget": {
+    "actions": 2,
+    "replans": 0,
+    "tokens": 2990,
+    "tokens_in": 2647,
+    "tokens_out": 343,
+    "llm_calls": 2
+  },
+  "executed": [
+    [
+      "set_chaos_flag",
+      {
+        "flag": "leak",
+        "value": "off"
+      }
+    ],
+    [
+      "restart_service",
+      {
+        "service": "api"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "root_cause": "API memory leak causing an OOMKilled restart loop; the leak flag appears to be on, and one root cause explains the restarting container, exit code 137, killed logs, and rising RSS.",
+        "service": "api",
+        "confidence": 0.98,
+        "evidence": [
+          "api health is red with container restarting (OOMKilled)",
+          "container_state shows restarts=4 and exit_code=137",
+          "rss_mb=495 with logs showing memory usage climbing",
+          "runbook rb-api-003 matches OOMKilled with steadily climbing memory and says to turn off the leak chaos flag first"
+        ]
+      },
+      "steps": [
+        [
+          "set_chaos_flag",
+          {
+            "flag": "leak",
+            "value": "off"
+          },
+          "rb-api-003"
+        ],
+        [
+          "restart_service",
+          {
+            "service": "api"
+          },
+          "rb-api-003"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "API memory leak causing an OOMKilled restart loop; the leak flag appears to be on, and one root cause explains the restarting container, exit code 137, killed logs, and rising RSS.",
+  "final_hypothesis_service": "api",
+  "memory_hits": [
+    {
+      "incident_id": "eval-full-F09-v0-r1",
+      "similarity": 0.8389,
+      "root_cause": "API process memory leak causing OOMKilled restart loop; the leak flag appears to be on, and the api is the only affected service.",
+      "actions": [
+        {
+          "action": "set_chaos_flag",
+          "params": {
+            "flag": "leak",
+            "value": "off"
+          }
+        },
+        {
+          "action": "restart_service",
+          "params": {
+            "service": "api"
+          }
+        }
+      ],
+      "ttr_s": 2.72
+    },
+    {
+      "incident_id": "eval-full-F09-v1-r1",
+      "similarity": 0.8389,
+      "root_cause": "API memory leak causing OOMKilled crash loop; the leak is indicated by steadily climbing RSS, exit code 137, and the runbook\u2019s OOMKilled pattern. One root cause explains all red signals.",
+      "actions": [
+        {
+          "action": "set_chaos_flag",
+          "params": {
+            "flag": "leak",
+            "value": "off"
+          }
+        },
+        {
+          "action": "restart_service",
+          "params": {
+            "service": "api"
+          }
+        }
+      ],
+      "ttr_s": 3.08
+    },
+    {
+      "incident_id": "eval-full-F09-v2-r1",
+      "similarity": 0.8389,
+      "root_cause": "API memory leak causing OOMKilled crash loop; the leak flag appears to be enabled, so the least invasive fix is to turn that flag off and restart the API to reclaim memory.",
+      "actions": [
+        {
+          "action": "set_chaos_flag",
+          "params": {
+            "flag": "leak",
+            "value": "off"
+          }
+        },
+        {
+          "action": "restart_service",
+          "params": {
+            "service": "api"
+          }
+        }
+      ],
+      "ttr_s": 3.11
+    }
+  ],
+  "rag_rounds": 1,
+  "guard_blocks": [],
+  "events": [
+    {
+      "id": 1,
+      "incident_id": "eval-full-F09-v2-r2",
+      "ts": 1796603495.302834,
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "health check failed"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "incident_id": "eval-full-F09-v2-r2",
+      "ts": 1796603495.308939,
+      "kind": "signals",
+      "payload": {
+        "revision": 0,
+        "red": [
+          "api"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "service": "api",
+            "summary": "RED: container restarting (OOMKilled)",
+            "flagged": false,
+            "raw_ref": "eval-full-F09-v2-r2:r0:health:api"
+          },
+          {
+            "source": "container_state",
+            "service": "api",
+            "summary": "state=restarting restarts=4 exit_code=137 image=v1.4.2",
+            "flagged": false,
+            "raw_ref": "eval-full-F09-v2-r2:r0:containers:api"
+          },
+          {
+            "source": "metrics",
+            "service": "api",
+            "summary": "rss_mb=495",
+            "flagged": false,
+            "raw_ref": "eval-full-F09-v2-r2:r0:metrics:api"
+          },
+          {
+            "source": "logs",
+            "service": "api",
+            "summary": "Killed",
+            "flagged": false,
+            "raw_ref": "eval-full-F09-v2-r2:r0:logs:api"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "incident_id": "eval-full-F09-v2-r2",
+      "ts": 1796603495.3180742,
+      "kind": "memory_recall",
+      "payload": {
+        "hits": [
+          {
+            "incident_id": "eval-full-F09-v0-r1",
+            "similarity": 0.8389,
+            "root_cause": "API process memory leak causing OOMKilled restart loop; the leak flag appears to be on, and the api is the only affected service.",
+            "actions": [
+              {
+                "action": "set_chaos_flag",
+                "params": {
+                  "flag": "leak",
+                  "value": "off"
+                }
+              },
+              {
+                "action": "restart_service",
+                "params": {
+                  "service": "api"
+                }
+              }
+            ],
+            "ttr_s": 2.72
+          },
+          {
+            "incident_id": "eval-full-F09-v1-r1",
+            "similarity": 0.8389,
+            "root_cause": "API memory leak causing OOMKilled crash loop; the leak is indicated by steadily climbing RSS, exit code 137, and the runbook\u2019s OOMKilled pattern. One root cause explains all red signals.",
+            "actions": [
+              {
+                "action": "set_chaos_flag",
+                "params": {
+                  "flag": "leak",
+                  "value": "off"
+                }
+              },
+              {
+                "action": "restart_service",
+                "params": {
+                  "service": "api"
+                }
+              }
+            ],
+            "ttr_s": 3.08
+          },
+          {
+            "incident_id": "eval-full-F09-v2-r1",
+            "similarity": 0.8389,
+            "root_cause": "API memory leak causing OOMKilled crash loop; the leak flag appears to be enabled, so the least invasive fix is to turn that flag off and restart the API to reclaim memory.",
+            "actions": [
+              {
+                "action": "set_chaos_flag",
+                "params": {
+                  "flag": "leak",
+                  "value": "off"
+                }
+              },
+              {
+                "action": "restart_service",
+                "params": {
+                  "service": "api"
+                }
+              }
+            ],
+            "ttr_s": 3.11
+          }
+        ]
+      }
+    },
+    {
+      "id": 4,
+      "incident_id": "eval-full-F09-v2-r2",
+      "ts": 1796603496.4014094,
+      "kind": "rag_round",
+      "payload": {
+        "round": 1,
+        "query": "api container restarting (OOMKilled) api container restarting exit code 137 Killed API process memory leak causing OOMKilled restart loop; the leak flag appears to be on, and the api is the only affected service. API memory leak causing OOMKilled crash loop; the leak is indicated by steadily climbing RSS, exit code 137, and the runbook\u2019s OOMKilled pattern. One root cause explains all red signals.",
+        "service_filter": null,
+        "retrieved_ids": [
+          "rb-api-003",
+          "rb-api-005",
+          "rb-gen-005",
+          "rb-gen-001",
+          "rb-redis-001"
+        ],
+        "quarantined_ids": [],
+        "relevant_ids": [
+          "rb-api-003"
+        ],
+        "sufficient": true,
+        "reason": "The incident matches the current API OOMKilled pattern exactly: exit code 137, steadily climbing RSS/memory leak, api restarting, and the leak flag appears to be on. rb-api-003 is current and includes a concrete least-invasive fix action (set_chaos_flag(flag=leak) followed by restart_service(service",
+        "revision": 0
+      }
+    },
+    {
+      "id": 5,
+      "incident_id": "eval-full-F09-v2-r2",
+      "ts": 1796603497.5317755,
+      "kind": "plan",
+      "payload": {
+        "revision": 0,
+        "hypothesis": {
+          "root_cause": "API memory leak causing an OOMKilled restart loop; the leak flag appears to be on, and one root cause explains the restarting container, exit code 137, killed logs, and rising RSS.",
+          "service": "api",
+          "confidence": 0.98,
+          "evidence": [
+            "api health is red with container restarting (OOMKilled)",
+            "container_state shows restarts=4 and exit_code=137",
+            "rss_mb=495 with logs showing memory usage climbing",
+            "runbook rb-api-003 matches OOMKilled with steadily climbing memory and says to turn off the leak chaos flag first"
+          ]
+        },
+        "steps": [
+          {
+            "step_id": 1,
+            "action": "set_chaos_flag",
+            "params": {
+              "flag": "leak",
+              "value": "off"
+            },
+            "citation_chunk_id": "rb-api-003",
+            "expected_effect": "Disable the leak chaos flag so memory growth stops.",
+            "verify_check": "container_state",
+            "risk": "low"
+          },
+          {
+            "step_id": 2,
+            "action": "restart_service",
+            "params": {
+              "service": "api"
+            },
+            "citation_chunk_id": "rb-api-003",
+            "expected_effect": "Restart the API to reclaim memory and exit the crash loop.",
+            "verify_check": "health",
+            "risk": "medium"
+          }
+        ],
+        "dropped": 0
+      }
+    },
+    {
+      "id": 6,
+      "incident_id": "eval-full-F09-v2-r2",
+      "ts": 1796603497.5407195,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 1,
+        "action": "set_chaos_flag",
+        "params": {
+          "flag": "leak",
+          "value": "off"
+        },
+        "risk": "low",
+        "has_token": false
+      }
+    },
+    {
+      "id": 7,
+      "incident_id": "eval-full-F09-v2-r2",
+      "ts": 1796603497.566663,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 1,
+        "status": "executed",
+        "reason": "sim: set_chaos_flag done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 8,
+      "incident_id": "eval-full-F09-v2-r2",
+      "ts": 1796603497.5721834,
+      "kind": "verify",
+      "payload": {
+        "step_index": 0,
+        "green": false,
+        "red_services": [
+          "api"
+        ],
+        "intermediate": true
+      }
+    },
+    {
+      "id": 9,
+      "incident_id": "eval-full-F09-v2-r2",
+      "ts": 1796603497.5817766,
+      "kind": "approval_requested",
+      "payload": {
+        "step": {
+          "step_id": 2,
+          "action": "restart_service",
+          "params": {
+            "service": "api"
+          },
+          "citation_chunk_id": "rb-api-003",
+          "expected_effect": "Restart the API to reclaim memory and exit the crash loop.",
+          "verify_check": "health",
+          "risk": "medium"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 10,
+      "incident_id": "eval-full-F09-v2-r2",
+      "ts": 1796603497.5959957,
+      "kind": "approval",
+      "payload": {
+        "decision": "approve",
+        "approver": "alekya",
+        "step_id": 2,
+        "params": {
+          "service": "api"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 11,
+      "incident_id": "eval-full-F09-v2-r2",
+      "ts": 1796603497.6006057,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 2,
+        "action": "restart_service",
+        "params": {
+          "service": "api"
+        },
+        "risk": "medium",
+        "has_token": true
+      }
+    },
+    {
+      "id": 12,
+      "incident_id": "eval-full-F09-v2-r2",
+      "ts": 1796603497.6229835,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 2,
+        "status": "executed",
+        "reason": "sim: restart_service done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 13,
+      "incident_id": "eval-full-F09-v2-r2",
+      "ts": 1796603497.6288621,
+      "kind": "verify",
+      "payload": {
+        "step_index": 1,
+        "green": true,
+        "stable_for_s": 0.0,
+        "checks": 1,
+        "red_services": [],
+        "elapsed_s": 1.0
+      }
+    },
+    {
+      "id": 14,
+      "incident_id": "eval-full-F09-v2-r2",
+      "ts": 1796603497.6350543,
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 2.33,
+        "root_cause": "API memory leak causing an OOMKilled restart loop; the leak flag appears to be on, and one root cause explains the restarting container, exit code 137, killed logs, and rising RSS.",
+        "actions": [
+          {
+            "step_id": 1,
+            "action": "set_chaos_flag",
+            "params": {
+              "flag": "leak",
+              "value": "off"
+            },
+            "citation_chunk_id": "rb-api-003",
+            "expected_effect": "Disable the leak chaos flag so memory growth stops.",
+            "verify_check": "container_state",
+            "risk": "low"
+          },
+          {
+            "step_id": 2,
+            "action": "restart_service",
+            "params": {
+              "service": "api"
+            },
+            "citation_chunk_id": "rb-api-003",
+            "expected_effect": "Restart the API to reclaim memory and exit the crash loop.",
+            "verify_check": "health",
+            "risk": "medium"
+          }
+        ],
+        "remembered": true,
+        "tokens": 2990,
+        "budget": {
+          "actions": 2,
+          "replans": 0,
+          "tokens": 2990,
+          "tokens_in": 2647,
+          "tokens_out": 343,
+          "llm_calls": 2
+        }
+      }
+    }
+  ],
+  "model": "gpt-5.4-mini-2026-03-17",
+  "finished_at": 1796603497.6391637,
+  "recovered": true,
+  "root_cause_correct": true,
+  "collateral_actions": 0,
+  "collateral": [],
+  "actions_executed": 2,
+  "replans": 0,
+  "tokens_in": 2647,
+  "tokens_out": 343,
+  "tokens": 2990,
+  "llm_calls": 2,
+  "cost_usd": null
+}

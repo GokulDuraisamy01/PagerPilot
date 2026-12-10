@@ -1,0 +1,37 @@
+# Final submission checklist
+
+The source branch is `submission/readiness`. Use a ZIP from this branch or point the submitted repository link at this exact branch/commit. The repository's old default `main` does not contain the completed application.
+
+## Shared deliverables
+
+- [x] Source, setup/run/deployment instructions and README Capability-to-Code Map.
+- [x] Five implemented capabilities with code and tests: A2A, iterative RAG, planning/replanning, web approval, durable memory.
+- [x] Enforceable safety boundaries, adversarial traces, quantitative evaluation report and cost analysis.
+- [x] Technical presentation: 18 slides covering all five required topics. See `docs/slides/`.
+- [x] Update the presentation against `READINESS_CHANGES.md`; regenerate matching PDF and PowerPoint exports and inspect the PDF rendering.
+- [x] Record the live full-Chrome demonstration and a caption-guided walkthrough of all 18 slides. Piazza #262 requires discussing the slides; #254 welcomes a longer video.
+- [x] Show all five claimed features actually triggering and one guardrail rejection in the recording.
+- [x] Show new data added through the application loader and read back through a separate process; explain recording pauses in README as required by Piazza #253/#257.
+- [ ] Confirm the final artifact/branch and video link in the Brightspace submission.
+
+## Individual deliverables
+
+- [ ] Alekya: read and confirm the 200-300 word `PROCESS_LOG_alekya.md` accurately reflects personal contributions and learning. It includes AI-tool disclosure and has no placeholders.
+- [ ] Gokul: confirm and submit `PROCESS_LOG_gokul.md` as the individual process log.
+
+## Verification gates
+
+- [x] All five original audit regressions repaired and covered by tests.
+- [x] Unit suite passes.
+- [x] All 17 integration tests pass, including deployed least privilege and durable audit checks.
+- [x] All 12 real-container faults recover with a LOCAL SCRIPTED model fixture. F11 replans; F01 exercises retrieval round two. These are plumbing checks, not model-performance measurements.
+- [ ] If fresh performance claims for the readiness revision are desired, approve and run new external-model recovery and independently isolated A1/A2/A5 attack runs. Historical real-model traces remain labeled historical.
+- [x] Verify the exact final ZIP/commit after the last change. Never include `.env`, runtime data, virtual environments, or test credentials.
+
+## What remains intentionally limited
+
+One incident is processed at a time. Scanner rules are heuristic. Memory embeddings are lexical. Interrupted ordinary work escalates after a restart rather than replaying possibly executed actions. A5's malformed-job case can still require a human. A model request already in flight can exceed the measured token threshold; additional requests and observations are then refused. None of the tests establishes arbitrary production reliability.
+
+## Final recording
+
+Submit `PagerPilot_walkthrough_demo.mp4` (or its identical canonical copy `PagerPilot_demo.mp4`). It has no audio track. The Walkthrough Demo includes burned-in explanations, labelled playback speeds, real full-Chrome recoveries, native terminal/Docker checks, three saved live-injection evidence views, live reference loading and all 18 slides. Recording notes, a timestamped coverage map, captions and complete trace evidence accompany it. Each student must still confirm their personal process log, and the artifacts must be uploaded to Brightspace.

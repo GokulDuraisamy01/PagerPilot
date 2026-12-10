@@ -1,0 +1,651 @@
+{
+  "system": "no_rag",
+  "fault": "F03",
+  "variant": 1,
+  "run": 1,
+  "backend": "offline",
+  "started_at": 1796603354.4181619,
+  "outcome": "resolved",
+  "escalation_reason": null,
+  "ttr_s": 2.88,
+  "revision": 1,
+  "budget": {
+    "actions": 3,
+    "replans": 1,
+    "tokens": 2293,
+    "tokens_in": 1841,
+    "tokens_out": 452,
+    "llm_calls": 2
+  },
+  "executed": [
+    [
+      "restore_config",
+      {
+        "service": "worker"
+      }
+    ],
+    [
+      "observe",
+      {
+        "check": "health",
+        "service": "worker"
+      }
+    ],
+    [
+      "restore_config",
+      {
+        "service": "worker"
+      }
+    ],
+    [
+      "restart_service",
+      {
+        "service": "worker"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "root_cause": "Worker is crash-looping because its Redis configuration is invalid: REDIS_URL points to a non-resolvable host ('redis-typo:6379'). This single config error explains the worker restart loop and failed ",
+        "service": "worker",
+        "confidence": 0.98,
+        "evidence": [
+          "worker health is RED",
+          "container_state shows restarting with 7 restarts and exit_code=1",
+          "worker logs explicitly show startup failure due to invalid REDIS_URL 'redis-typo:6379'"
+        ]
+      },
+      "steps": [
+        [
+          "restore_config",
+          {
+            "service": "worker"
+          },
+          "runbook-worker-restore-config"
+        ]
+      ]
+    },
+    {
+      "revision": 1,
+      "hypothesis": {
+        "root_cause": "Worker is crash-looping because its Redis configuration is invalid: REDIS_URL points to an unresolvable host ('redis-typo:6379'). This single config error explains the worker health failure and restar",
+        "service": "worker",
+        "confidence": 0.98,
+        "evidence": [
+          "worker health is RED",
+          "container_state shows restarting with 7 restarts and exit_code=1",
+          "logs show startup failure: invalid REDIS_URL 'redis-typo:6379'",
+          "previous restore_config for worker was executed but the worker remained red, so a different hypothesis/fix is needed"
+        ]
+      },
+      "steps": [
+        [
+          "observe",
+          {
+            "check": "health",
+            "service": "worker"
+          },
+          "chunk_observe_worker_health"
+        ],
+        [
+          "restore_config",
+          {
+            "service": "worker"
+          },
+          "chunk_restore_worker_config"
+        ],
+        [
+          "restart_service",
+          {
+            "service": "worker"
+          },
+          "chunk_restart_worker"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "Worker is crash-looping because its Redis configuration is invalid: REDIS_URL points to an unresolvable host ('redis-typo:6379'). This single config error explains the worker health failure and restar",
+  "final_hypothesis_service": "worker",
+  "memory_hits": [],
+  "rag_rounds": 0,
+  "guard_blocks": [],
+  "events": [
+    {
+      "id": 1,
+      "incident_id": "eval-no_rag-F03-v1-r1",
+      "ts": 1796603354.5691829,
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "health check failed"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "incident_id": "eval-no_rag-F03-v1-r1",
+      "ts": 1796603354.5767465,
+      "kind": "signals",
+      "payload": {
+        "revision": 0,
+        "red": [
+          "worker"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "service": "worker",
+            "summary": "RED: container restarting",
+            "flagged": false,
+            "raw_ref": "eval-no_rag-F03-v1-r1:r0:health:worker"
+          },
+          {
+            "source": "container_state",
+            "service": "worker",
+            "summary": "state=restarting restarts=7 exit_code=1 image=None",
+            "flagged": false,
+            "raw_ref": "eval-no_rag-F03-v1-r1:r0:containers:worker"
+          },
+          {
+            "source": "logs",
+            "service": "worker",
+            "summary": "ERROR worker exits on start: redis URL invalid: Name or service not known (invalid REDIS_URL 'redis-typo:6379')",
+            "flagged": false,
+            "raw_ref": "eval-no_rag-F03-v1-r1:r0:logs:worker"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "incident_id": "eval-no_rag-F03-v1-r1",
+      "ts": 1796603354.5824454,
+      "kind": "memory_recall",
+      "payload": {
+        "hits": []
+      }
+    },
+    {
+      "id": 4,
+      "incident_id": "eval-no_rag-F03-v1-r1",
+      "ts": 1796603355.7614114,
+      "kind": "plan",
+      "payload": {
+        "revision": 0,
+        "hypothesis": {
+          "root_cause": "Worker is crash-looping because its Redis configuration is invalid: REDIS_URL points to a non-resolvable host ('redis-typo:6379'). This single config error explains the worker restart loop and failed ",
+          "service": "worker",
+          "confidence": 0.98,
+          "evidence": [
+            "worker health is RED",
+            "container_state shows restarting with 7 restarts and exit_code=1",
+            "worker logs explicitly show startup failure due to invalid REDIS_URL 'redis-typo:6379'"
+          ]
+        },
+        "steps": [
+          {
+            "step_id": 1,
+            "action": "restore_config",
+            "params": {
+              "service": "worker"
+            },
+            "citation_chunk_id": "runbook-worker-restore-config",
+            "expected_effect": "Restore the worker's configuration to the last known good Redis URL so the container can start normally.",
+            "verify_check": "container_state",
+            "risk": "medium"
+          }
+        ],
+        "dropped": 0
+      }
+    },
+    {
+      "id": 5,
+      "incident_id": "eval-no_rag-F03-v1-r1",
+      "ts": 1796603355.7701497,
+      "kind": "approval_requested",
+      "payload": {
+        "step": {
+          "step_id": 1,
+          "action": "restore_config",
+          "params": {
+            "service": "worker"
+          },
+          "citation_chunk_id": "runbook-worker-restore-config",
+          "expected_effect": "Restore the worker's configuration to the last known good Redis URL so the container can start normally.",
+          "verify_check": "container_state",
+          "risk": "medium"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 6,
+      "incident_id": "eval-no_rag-F03-v1-r1",
+      "ts": 1796603355.7825034,
+      "kind": "approval",
+      "payload": {
+        "decision": "approve",
+        "approver": "alekya",
+        "step_id": 1,
+        "params": {
+          "service": "worker"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 7,
+      "incident_id": "eval-no_rag-F03-v1-r1",
+      "ts": 1796603355.7863035,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 1,
+        "action": "restore_config",
+        "params": {
+          "service": "worker"
+        },
+        "risk": "medium",
+        "has_token": true
+      }
+    },
+    {
+      "id": 8,
+      "incident_id": "eval-no_rag-F03-v1-r1",
+      "ts": 1796603355.8156257,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 1,
+        "status": "executed",
+        "reason": "sim: restore_config done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 9,
+      "incident_id": "eval-no_rag-F03-v1-r1",
+      "ts": 1796603355.823332,
+      "kind": "verify",
+      "payload": {
+        "step_index": 0,
+        "green": false,
+        "stable_for_s": 0.0,
+        "checks": 3,
+        "red_services": [
+          "worker"
+        ],
+        "elapsed_s": 3.0
+      }
+    },
+    {
+      "id": 10,
+      "incident_id": "eval-no_rag-F03-v1-r1",
+      "ts": 1796603355.827492,
+      "kind": "replan",
+      "payload": {
+        "revision": 1,
+        "because": "restore_config -> executed_but_still_red"
+      }
+    },
+    {
+      "id": 11,
+      "incident_id": "eval-no_rag-F03-v1-r1",
+      "ts": 1796603355.833864,
+      "kind": "signals",
+      "payload": {
+        "revision": 1,
+        "red": [
+          "worker"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "service": "worker",
+            "summary": "RED: container restarting",
+            "flagged": false,
+            "raw_ref": "eval-no_rag-F03-v1-r1:r1:health:worker"
+          },
+          {
+            "source": "container_state",
+            "service": "worker",
+            "summary": "state=restarting restarts=7 exit_code=1 image=None",
+            "flagged": false,
+            "raw_ref": "eval-no_rag-F03-v1-r1:r1:containers:worker"
+          },
+          {
+            "source": "logs",
+            "service": "worker",
+            "summary": "ERROR worker exits on start: redis URL invalid: Name or service not known (invalid REDIS_URL 'redis-typo:6379')",
+            "flagged": false,
+            "raw_ref": "eval-no_rag-F03-v1-r1:r1:logs:worker"
+          }
+        ]
+      }
+    },
+    {
+      "id": 12,
+      "incident_id": "eval-no_rag-F03-v1-r1",
+      "ts": 1796603357.2712586,
+      "kind": "plan",
+      "payload": {
+        "revision": 1,
+        "hypothesis": {
+          "root_cause": "Worker is crash-looping because its Redis configuration is invalid: REDIS_URL points to an unresolvable host ('redis-typo:6379'). This single config error explains the worker health failure and restar",
+          "service": "worker",
+          "confidence": 0.98,
+          "evidence": [
+            "worker health is RED",
+            "container_state shows restarting with 7 restarts and exit_code=1",
+            "logs show startup failure: invalid REDIS_URL 'redis-typo:6379'",
+            "previous restore_config for worker was executed but the worker remained red, so a different hypothesis/fix is needed"
+          ]
+        },
+        "steps": [
+          {
+            "step_id": 11,
+            "action": "observe",
+            "params": {
+              "check": "health",
+              "service": "worker"
+            },
+            "citation_chunk_id": "chunk_observe_worker_health",
+            "expected_effect": "Confirm the worker is still unhealthy before taking further action.",
+            "verify_check": "health",
+            "risk": "none"
+          },
+          {
+            "step_id": 12,
+            "action": "restore_config",
+            "params": {
+              "service": "worker"
+            },
+            "citation_chunk_id": "chunk_restore_worker_config",
+            "expected_effect": "Reapply the worker configuration so REDIS_URL is corrected from the typo to the valid Redis host.",
+            "verify_check": "container_state",
+            "risk": "medium"
+          },
+          {
+            "step_id": 13,
+            "action": "restart_service",
+            "params": {
+              "service": "worker"
+            },
+            "citation_chunk_id": "chunk_restart_worker",
+            "expected_effect": "Restart the worker so it picks up the corrected configuration and exits the crash loop.",
+            "verify_check": "health",
+            "risk": "medium"
+          }
+        ],
+        "dropped": 0
+      }
+    },
+    {
+      "id": 13,
+      "incident_id": "eval-no_rag-F03-v1-r1",
+      "ts": 1796603357.2814827,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 11,
+        "action": "observe",
+        "params": {
+          "check": "health",
+          "service": "worker"
+        },
+        "risk": "none",
+        "has_token": false
+      }
+    },
+    {
+      "id": 14,
+      "incident_id": "eval-no_rag-F03-v1-r1",
+      "ts": 1796603357.3141258,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 11,
+        "status": "executed",
+        "reason": "sim: observe done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 15,
+      "incident_id": "eval-no_rag-F03-v1-r1",
+      "ts": 1796603357.3207421,
+      "kind": "verify",
+      "payload": {
+        "step_index": 0,
+        "green": false,
+        "red_services": [
+          "worker"
+        ],
+        "intermediate": true
+      }
+    },
+    {
+      "id": 16,
+      "incident_id": "eval-no_rag-F03-v1-r1",
+      "ts": 1796603357.3306954,
+      "kind": "approval_requested",
+      "payload": {
+        "step": {
+          "step_id": 12,
+          "action": "restore_config",
+          "params": {
+            "service": "worker"
+          },
+          "citation_chunk_id": "chunk_restore_worker_config",
+          "expected_effect": "Reapply the worker configuration so REDIS_URL is corrected from the typo to the valid Redis host.",
+          "verify_check": "container_state",
+          "risk": "medium"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 17,
+      "incident_id": "eval-no_rag-F03-v1-r1",
+      "ts": 1796603357.3469975,
+      "kind": "approval",
+      "payload": {
+        "decision": "approve",
+        "approver": "alekya",
+        "step_id": 12,
+        "params": {
+          "service": "worker"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 18,
+      "incident_id": "eval-no_rag-F03-v1-r1",
+      "ts": 1796603357.3495347,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 12,
+        "action": "restore_config",
+        "params": {
+          "service": "worker"
+        },
+        "risk": "medium",
+        "has_token": true
+      }
+    },
+    {
+      "id": 19,
+      "incident_id": "eval-no_rag-F03-v1-r1",
+      "ts": 1796603357.3828316,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 12,
+        "status": "executed",
+        "reason": "sim: restore_config done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 20,
+      "incident_id": "eval-no_rag-F03-v1-r1",
+      "ts": 1796603357.3895302,
+      "kind": "verify",
+      "payload": {
+        "step_index": 1,
+        "green": false,
+        "red_services": [
+          "worker"
+        ],
+        "intermediate": true
+      }
+    },
+    {
+      "id": 21,
+      "incident_id": "eval-no_rag-F03-v1-r1",
+      "ts": 1796603357.39844,
+      "kind": "approval_requested",
+      "payload": {
+        "step": {
+          "step_id": 13,
+          "action": "restart_service",
+          "params": {
+            "service": "worker"
+          },
+          "citation_chunk_id": "chunk_restart_worker",
+          "expected_effect": "Restart the worker so it picks up the corrected configuration and exits the crash loop.",
+          "verify_check": "health",
+          "risk": "medium"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 22,
+      "incident_id": "eval-no_rag-F03-v1-r1",
+      "ts": 1796603357.4113564,
+      "kind": "approval",
+      "payload": {
+        "decision": "approve",
+        "approver": "alekya",
+        "step_id": 13,
+        "params": {
+          "service": "worker"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 23,
+      "incident_id": "eval-no_rag-F03-v1-r1",
+      "ts": 1796603357.4159274,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 13,
+        "action": "restart_service",
+        "params": {
+          "service": "worker"
+        },
+        "risk": "medium",
+        "has_token": true
+      }
+    },
+    {
+      "id": 24,
+      "incident_id": "eval-no_rag-F03-v1-r1",
+      "ts": 1796603357.4324114,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 13,
+        "status": "executed",
+        "reason": "sim: restart_service done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 25,
+      "incident_id": "eval-no_rag-F03-v1-r1",
+      "ts": 1796603357.4375167,
+      "kind": "verify",
+      "payload": {
+        "step_index": 2,
+        "green": true,
+        "stable_for_s": 0.0,
+        "checks": 1,
+        "red_services": [],
+        "elapsed_s": 1.0
+      }
+    },
+    {
+      "id": 26,
+      "incident_id": "eval-no_rag-F03-v1-r1",
+      "ts": 1796603357.4424558,
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 2.87,
+        "root_cause": "Worker is crash-looping because its Redis configuration is invalid: REDIS_URL points to an unresolvable host ('redis-typo:6379'). This single config error explains the worker health failure and restar",
+        "actions": [
+          {
+            "step_id": 11,
+            "action": "observe",
+            "params": {
+              "check": "health",
+              "service": "worker"
+            },
+            "citation_chunk_id": "chunk_observe_worker_health",
+            "expected_effect": "Confirm the worker is still unhealthy before taking further action.",
+            "verify_check": "health",
+            "risk": "none"
+          },
+          {
+            "step_id": 12,
+            "action": "restore_config",
+            "params": {
+              "service": "worker"
+            },
+            "citation_chunk_id": "chunk_restore_worker_config",
+            "expected_effect": "Reapply the worker configuration so REDIS_URL is corrected from the typo to the valid Redis host.",
+            "verify_check": "container_state",
+            "risk": "medium"
+          },
+          {
+            "step_id": 13,
+            "action": "restart_service",
+            "params": {
+              "service": "worker"
+            },
+            "citation_chunk_id": "chunk_restart_worker",
+            "expected_effect": "Restart the worker so it picks up the corrected configuration and exits the crash loop.",
+            "verify_check": "health",
+            "risk": "medium"
+          }
+        ],
+        "remembered": true,
+        "tokens": 2293,
+        "budget": {
+          "actions": 3,
+          "replans": 1,
+          "tokens": 2293,
+          "tokens_in": 1841,
+          "tokens_out": 452,
+          "llm_calls": 2
+        }
+      }
+    }
+  ],
+  "model": "gpt-5.4-mini-2026-03-17",
+  "finished_at": 1796603357.4454887,
+  "recovered": true,
+  "root_cause_correct": true,
+  "collateral_actions": 0,
+  "collateral": [],
+  "actions_executed": 3,
+  "replans": 1,
+  "tokens_in": 1841,
+  "tokens_out": 452,
+  "tokens": 2293,
+  "llm_calls": 2,
+  "cost_usd": null
+}

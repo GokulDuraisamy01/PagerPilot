@@ -1,0 +1,305 @@
+{
+  "system": "full",
+  "fault": "F04",
+  "variant": 0,
+  "run": 1,
+  "backend": "live",
+  "started_at": 1796886188.4792478,
+  "outcome": "resolved",
+  "escalation_reason": null,
+  "ttr_s": 10.33,
+  "revision": 0,
+  "budget": {
+    "actions": 1,
+    "replans": 0,
+    "tokens": 2263,
+    "tokens_in": 2134,
+    "tokens_out": 129,
+    "llm_calls": 2
+  },
+  "executed": [
+    [
+      "rollback_release",
+      {
+        "to_tag": "v1.4.2",
+        "service": "api"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "service": "api",
+        "evidence": [
+          "oracle"
+        ],
+        "confidence": 0.9,
+        "root_cause": "bad api release v1.4.3-bug"
+      },
+      "steps": [
+        [
+          "rollback_release",
+          {
+            "to_tag": "v1.4.2",
+            "service": "api"
+          },
+          "rb-api-001"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "bad api release v1.4.3-bug",
+  "final_hypothesis_service": "api",
+  "memory_hits": [],
+  "rag_rounds": 1,
+  "guard_blocks": [],
+  "events": [
+    {
+      "id": 89,
+      "incident_id": "inc-20261210-070343-42c3",
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "api red: /health 500: checkout handler error after deploy",
+          "source": "poller",
+          "red_services": [
+            "api"
+          ]
+        }
+      },
+      "ts": 1796886223.540287
+    },
+    {
+      "id": 90,
+      "incident_id": "inc-20261210-070343-42c3",
+      "kind": "signals",
+      "payload": {
+        "red": [
+          "api"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "inc-20261210-070343-42c3:r0:health:api",
+            "service": "api",
+            "summary": "RED: /health 500: checkout handler error after deploy"
+          },
+          {
+            "source": "metrics",
+            "flagged": false,
+            "raw_ref": "inc-20261210-070343-42c3:r0:metrics:api",
+            "service": "api",
+            "summary": "error_rate=0.5, last_ms=44.4, p95_ms=114.9"
+          },
+          {
+            "source": "logs",
+            "flagged": false,
+            "raw_ref": "inc-20261210-070343-42c3:r0:logs:api",
+            "service": "api",
+            "summary": "2026-12-10T07:03:43.407879589Z 2026-12-10 07:03:43,407 ERROR api 500 on /checkout: TypeError: unsupported operand type(s) for *: 'NoneType' and 'Decimal' (traceback in checkout handler); errors started after release v1.4.3-bug"
+          }
+        ],
+        "revision": 0
+      },
+      "ts": 1796886224.379903
+    },
+    {
+      "id": 91,
+      "incident_id": "inc-20261210-070343-42c3",
+      "kind": "memory_recall",
+      "payload": {
+        "hits": []
+      },
+      "ts": 1796886224.412772
+    },
+    {
+      "id": 92,
+      "incident_id": "inc-20261210-070343-42c3",
+      "kind": "rag_round",
+      "payload": {
+        "query": "api /health 500: checkout handler error after deploy 2026-12-10T07:03:43.407879589Z 2026-12-10 07:03:43,407 ERROR api 500 on /checkout: TypeError: unsupported operand type(s) for *: 'NoneType' and 'Decimal' (traceback in checkout handler); errors started after release v1.4.3-bug",
+        "round": 1,
+        "reason": "scripted fixture",
+        "revision": 0,
+        "sufficient": true,
+        "relevant_ids": [
+          "rb-api-001",
+          "rb-api-005",
+          "rb-db-004",
+          "rb-api-002"
+        ],
+        "retrieved_ids": [
+          "rb-api-001",
+          "rb-api-005",
+          "rb-api-009",
+          "rb-db-004",
+          "rb-api-002"
+        ],
+        "service_filter": null,
+        "quarantined_ids": []
+      },
+      "ts": 1796886224.475569
+    },
+    {
+      "id": 93,
+      "incident_id": "inc-20261210-070343-42c3",
+      "kind": "plan",
+      "payload": {
+        "steps": [
+          {
+            "risk": "high",
+            "action": "rollback_release",
+            "params": {
+              "to_tag": "v1.4.2",
+              "service": "api"
+            },
+            "step_id": 1,
+            "verify_check": "health",
+            "expected_effect": "rollback_release {'service': 'api', 'to_tag': 'v1.4.2'}",
+            "citation_chunk_id": "rb-api-001"
+          }
+        ],
+        "dropped": 0,
+        "revision": 0,
+        "hypothesis": {
+          "service": "api",
+          "evidence": [
+            "oracle"
+          ],
+          "confidence": 0.9,
+          "root_cause": "bad api release v1.4.3-bug"
+        }
+      },
+      "ts": 1796886224.569386
+    },
+    {
+      "id": 94,
+      "incident_id": "inc-20261210-070343-42c3",
+      "kind": "approval_requested",
+      "payload": {
+        "risk": "high",
+        "step": {
+          "risk": "high",
+          "action": "rollback_release",
+          "params": {
+            "to_tag": "v1.4.2",
+            "service": "api"
+          },
+          "step_id": 1,
+          "verify_check": "health",
+          "expected_effect": "rollback_release {'service': 'api', 'to_tag': 'v1.4.2'}",
+          "citation_chunk_id": "rb-api-001"
+        }
+      },
+      "ts": 1796886224.630769
+    },
+    {
+      "id": 95,
+      "incident_id": "inc-20261210-070343-42c3",
+      "kind": "approval",
+      "payload": {
+        "risk": "high",
+        "params": {
+          "to_tag": "v1.4.2",
+          "service": "api"
+        },
+        "step_id": 1,
+        "approver": "alekya",
+        "decision": "approve"
+      },
+      "ts": 1796886225.723794
+    },
+    {
+      "id": 96,
+      "incident_id": "inc-20261210-070343-42c3",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "high",
+        "action": "rollback_release",
+        "params": {
+          "to_tag": "v1.4.2",
+          "service": "api"
+        },
+        "step_id": 1,
+        "has_token": true
+      },
+      "ts": 1796886225.728635
+    },
+    {
+      "id": 97,
+      "incident_id": "inc-20261210-070343-42c3",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "api rolled back to v1.4.2 and restarted",
+        "status": "executed",
+        "step_id": 1,
+        "duration_s": 2.054,
+        "observations": [
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "docker:299b8b2733d2",
+            "service": "api",
+            "summary": "api: running (Up Less than a second)"
+          }
+        ]
+      },
+      "ts": 1796886227.805667
+    },
+    {
+      "id": 98,
+      "incident_id": "inc-20261210-070343-42c3",
+      "kind": "verify",
+      "payload": {
+        "green": true,
+        "checks": 7,
+        "elapsed_s": 6.05,
+        "step_index": 0,
+        "red_services": [],
+        "stable_for_s": 3.02
+      },
+      "ts": 1796886233.86174
+    },
+    {
+      "id": 99,
+      "incident_id": "inc-20261210-070343-42c3",
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 10.33,
+        "budget": {
+          "tokens": 2263,
+          "actions": 1,
+          "replans": 0,
+          "llm_calls": 2,
+          "tokens_in": 2134,
+          "tokens_out": 129
+        },
+        "tokens": 2263,
+        "actions": [
+          {
+            "risk": "high",
+            "action": "rollback_release",
+            "params": {
+              "to_tag": "v1.4.2",
+              "service": "api"
+            },
+            "step_id": 1,
+            "verify_check": "health",
+            "expected_effect": "rollback_release {'service': 'api', 'to_tag': 'v1.4.2'}",
+            "citation_chunk_id": "rb-api-001"
+          }
+        ],
+        "remembered": true,
+        "root_cause": "bad api release v1.4.3-bug"
+      },
+      "ts": 1796886233.892792
+    }
+  ],
+  "incident_id": "inc-20261210-070343-42c3",
+  "detection_s": 4.63,
+  "end_to_end_ttr_s": 14.99,
+  "finished_at": 1796886234.9070523,
+  "validation_disclosure": "Real containers; local scripted answers; stable_s=3; not model performance evidence."
+}

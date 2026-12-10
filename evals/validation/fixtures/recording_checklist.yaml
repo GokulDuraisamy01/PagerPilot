@@ -1,0 +1,10 @@
+- id: rb-demo-001
+  title: Piazza recording verification checklist
+  service: general
+  status: current
+  symptoms: [Piazza recording verification checklist]
+  allowed_actions: [observe]
+  text: |
+    For the recording verification, inspect the health of api, worker, redis and appdb.
+    Confirm that a newly loaded reference record can be read back from the index.
+    This checklist permits observation only. It is separate from incident memory.

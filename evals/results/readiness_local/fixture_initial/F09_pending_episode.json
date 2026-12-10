@@ -1,0 +1,21 @@
+{
+  "system": "full",
+  "fault": "F09",
+  "variant": 0,
+  "run": 1,
+  "backend": "live",
+  "started_at": 1796886660.646013,
+  "outcome": "not_detected",
+  "ttr_s": null,
+  "revision": 0,
+  "budget": {},
+  "executed": [],
+  "plans": [],
+  "final_hypothesis": null,
+  "final_hypothesis_service": null,
+  "memory_hits": [],
+  "events": [],
+  "escalation_reason": "no incident within 120s",
+  "finished_at": 1796886825.3744411,
+  "validation_disclosure": "Real containers; local scripted answers; stable_s=3; not model performance evidence."
+}

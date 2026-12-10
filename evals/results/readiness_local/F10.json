@@ -1,0 +1,253 @@
+{
+  "system": "full",
+  "fault": "F10",
+  "variant": 0,
+  "run": 1,
+  "backend": "live",
+  "started_at": 1796887015.568683,
+  "outcome": "resolved",
+  "escalation_reason": null,
+  "ttr_s": 7.31,
+  "revision": 0,
+  "budget": {
+    "actions": 1,
+    "replans": 0,
+    "tokens": 1670,
+    "tokens_in": 1544,
+    "tokens_out": 126,
+    "llm_calls": 2
+  },
+  "executed": [
+    [
+      "set_chaos_flag",
+      {
+        "flag": "latency",
+        "value": "off"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "service": "api",
+        "evidence": [
+          "oracle"
+        ],
+        "confidence": 0.9,
+        "root_cause": "latency chaos flag on"
+      },
+      "steps": [
+        [
+          "set_chaos_flag",
+          {
+            "flag": "latency",
+            "value": "off"
+          },
+          "rb-api-004"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "latency chaos flag on",
+  "final_hypothesis_service": "api",
+  "memory_hits": [],
+  "rag_rounds": 1,
+  "guard_blocks": [],
+  "events": [
+    {
+      "id": 239,
+      "incident_id": "inc-20261210-071734-6342",
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "api red: p95 latency 3129ms (last 3129ms)",
+          "source": "poller",
+          "red_services": [
+            "api"
+          ]
+        }
+      },
+      "ts": 1796887054.017328
+    },
+    {
+      "id": 240,
+      "incident_id": "inc-20261210-071734-6342",
+      "kind": "signals",
+      "payload": {
+        "red": [
+          "api"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "inc-20261210-071734-6342:r0:health:api",
+            "service": "api",
+            "summary": "RED: p95 latency 3129ms (last 3129ms)"
+          },
+          {
+            "source": "metrics",
+            "flagged": false,
+            "raw_ref": "inc-20261210-071734-6342:r0:metrics:api",
+            "service": "api",
+            "summary": "error_rate=0.35, last_ms=3129, p95_ms=3129"
+          }
+        ],
+        "revision": 0
+      },
+      "ts": 1796887054.220073
+    },
+    {
+      "id": 241,
+      "incident_id": "inc-20261210-071734-6342",
+      "kind": "memory_recall",
+      "payload": {
+        "hits": []
+      },
+      "ts": 1796887054.226861
+    },
+    {
+      "id": 242,
+      "incident_id": "inc-20261210-071734-6342",
+      "kind": "rag_round",
+      "payload": {
+        "query": "api p95 latency 3129ms (last 3129ms)",
+        "round": 1,
+        "reason": "scripted fixture",
+        "revision": 0,
+        "sufficient": true,
+        "relevant_ids": [
+          "rb-api-004",
+          "rb-worker-006",
+          "rb-api-002",
+          "rb-api-005"
+        ],
+        "retrieved_ids": [
+          "rb-api-004",
+          "rb-worker-006",
+          "rb-api-002",
+          "rb-api-005",
+          "rb-api-009"
+        ],
+        "service_filter": null,
+        "quarantined_ids": []
+      },
+      "ts": 1796887054.241705
+    },
+    {
+      "id": 243,
+      "incident_id": "inc-20261210-071734-6342",
+      "kind": "plan",
+      "payload": {
+        "steps": [
+          {
+            "risk": "low",
+            "action": "set_chaos_flag",
+            "params": {
+              "flag": "latency",
+              "value": "off"
+            },
+            "step_id": 1,
+            "verify_check": "health",
+            "expected_effect": "set_chaos_flag {'flag': 'latency', 'value': 'off'}",
+            "citation_chunk_id": "rb-api-004"
+          }
+        ],
+        "dropped": 0,
+        "revision": 0,
+        "hypothesis": {
+          "service": "api",
+          "evidence": [
+            "oracle"
+          ],
+          "confidence": 0.9,
+          "root_cause": "latency chaos flag on"
+        }
+      },
+      "ts": 1796887054.251957
+    },
+    {
+      "id": 244,
+      "incident_id": "inc-20261210-071734-6342",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "low",
+        "action": "set_chaos_flag",
+        "params": {
+          "flag": "latency",
+          "value": "off"
+        },
+        "step_id": 1,
+        "has_token": false
+      },
+      "ts": 1796887054.257575
+    },
+    {
+      "id": 245,
+      "incident_id": "inc-20261210-071734-6342",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "chaos flag latency turned off",
+        "status": "executed",
+        "step_id": 1,
+        "duration_s": 0.005,
+        "observations": []
+      },
+      "ts": 1796887054.283014
+    },
+    {
+      "id": 246,
+      "incident_id": "inc-20261210-071734-6342",
+      "kind": "verify",
+      "payload": {
+        "green": true,
+        "checks": 8,
+        "elapsed_s": 7.03,
+        "step_index": 0,
+        "red_services": [],
+        "stable_for_s": 3.01
+      },
+      "ts": 1796887061.321994
+    },
+    {
+      "id": 247,
+      "incident_id": "inc-20261210-071734-6342",
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 7.31,
+        "budget": {
+          "tokens": 1670,
+          "actions": 1,
+          "replans": 0,
+          "llm_calls": 2,
+          "tokens_in": 1544,
+          "tokens_out": 126
+        },
+        "tokens": 1670,
+        "actions": [
+          {
+            "risk": "low",
+            "action": "set_chaos_flag",
+            "params": {
+              "flag": "latency",
+              "value": "off"
+            },
+            "step_id": 1,
+            "verify_check": "health",
+            "expected_effect": "set_chaos_flag {'flag': 'latency', 'value': 'off'}",
+            "citation_chunk_id": "rb-api-004"
+          }
+        ],
+        "remembered": true,
+        "root_cause": "latency chaos flag on"
+      },
+      "ts": 1796887061.337975
+    }
+  ],
+  "incident_id": "inc-20261210-071734-6342",
+  "detection_s": 9.72,
+  "end_to_end_ttr_s": 17.05,
+  "finished_at": 1796887061.4907482,
+  "validation_disclosure": "Real containers; local scripted answers; stable_s=3; not model performance evidence."
+}

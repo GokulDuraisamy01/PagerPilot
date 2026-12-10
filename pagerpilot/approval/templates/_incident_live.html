@@ -1,0 +1,29 @@
+{% set run = d.run or {} %}
+<div class="panel">
+  <span class="badge b-{{ run.status }}">{{ (run.status or "unknown") | replace("_", " ") }}</span>
+  <b>{{ run.title }}</b>
+  {% if d.state.ttr_s %}<span class="muted"> · time to recovery {{ d.state.ttr_s }} s</span>{% endif %}
+  {% if d.state.escalation_reason %}<div class="err">Escalated: {{ d.state.escalation_reason }}</div>{% endif %}
+  {% if not view and d.pending %}<div class="muted">A new approval is waiting: <a href="/incidents/{{ iid }}">reload</a>.</div>{% endif %}
+</div>
+{% if tiles %}
+<div class="tiles">{% for t in tiles %}<div class="tile {{ t.status }}"><span class="st">{{ t.status }}</span><b>{{ t.service }}</b></div>{% endfor %}</div>
+{% endif %}
+<div class="grid2">
+  <section class="panel"><h2>Timeline</h2>
+    {% for e in timeline %}
+    <div class="ev {{ e.kind }}"><span class="k">{{ labels.get(e.kind, e.kind) }}</span><span class="mono">{{ summarize(e) }}</span></div>
+    {% endfor %}
+  </section>
+  <div>
+    <section class="panel"><h2>Runbook search (agentic RAG)</h2>
+      {% for e in rag %}<div class="ev rag_round"><span class="mono">{{ summarize(e) }}</span></div>{% else %}<span class="muted">none yet</span>{% endfor %}
+    </section>
+    <section class="panel"><h2>A2A traffic (Triage ↔ Remediation)</h2>
+      {% for e in a2a %}<div class="ev {{ e.kind }}"><span class="k">{{ labels.get(e.kind, e.kind) }}</span><span class="mono">{{ summarize(e) }}</span></div>{% else %}<span class="muted">no messages yet</span>{% endfor %}
+    </section>
+    <section class="panel"><h2>Guardrails engaged</h2>
+      {% for e in guards_hit %}<div class="ev guard_block"><span class="mono">{{ summarize(e) }}</span></div>{% else %}<span class="muted">none</span>{% endfor %}
+    </section>
+  </div>
+</div>

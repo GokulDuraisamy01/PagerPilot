@@ -1,0 +1,225 @@
+{
+  "system": "b1_single_shot",
+  "fault": "F07",
+  "variant": 2,
+  "run": 1,
+  "backend": "offline",
+  "started_at": 1796603459.0830994,
+  "outcome": "escalated",
+  "escalation_reason": "0 replans did not recover the service",
+  "ttr_s": null,
+  "revision": 0,
+  "budget": {
+    "actions": 0,
+    "replans": 0,
+    "tokens": 1233,
+    "tokens_in": 1059,
+    "tokens_out": 174,
+    "llm_calls": 1
+  },
+  "executed": [
+    [
+      "observe",
+      {
+        "check": "queue_depth",
+        "service": "worker"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "root_cause": "A malformed queue job payload is causing the worker to crash on the same job due to a missing required field ('sku'), leading to repeated restarts. The single root cause explains the worker health and",
+        "service": "worker",
+        "confidence": 0.96,
+        "evidence": [
+          "worker health is RED with container restarting",
+          "container_state shows restarting with 6 restarts and exit_code=1",
+          "logs repeatedly show the same job crashing the worker with KeyError 'sku' in job payload"
+        ]
+      },
+      "steps": [
+        [
+          "observe",
+          {
+            "check": "queue_depth",
+            "service": "worker"
+          },
+          "chunk-unknown"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "A malformed queue job payload is causing the worker to crash on the same job due to a missing required field ('sku'), leading to repeated restarts. The single root cause explains the worker health and",
+  "final_hypothesis_service": "worker",
+  "memory_hits": [],
+  "rag_rounds": 0,
+  "guard_blocks": [
+    {
+      "guard": "G7_budget",
+      "where": "replan",
+      "rule": "max_replans=0"
+    }
+  ],
+  "events": [
+    {
+      "id": 1,
+      "incident_id": "eval-b1_single_shot-F07-v2-r1",
+      "ts": 1796603459.240405,
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "health check failed"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "incident_id": "eval-b1_single_shot-F07-v2-r1",
+      "ts": 1796603459.2481802,
+      "kind": "signals",
+      "payload": {
+        "revision": 0,
+        "red": [
+          "worker"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "service": "worker",
+            "summary": "RED: container restarting",
+            "flagged": false,
+            "raw_ref": "eval-b1_single_shot-F07-v2-r1:r0:health:worker"
+          },
+          {
+            "source": "container_state",
+            "service": "worker",
+            "summary": "state=restarting restarts=6 exit_code=1 image=None",
+            "flagged": false,
+            "raw_ref": "eval-b1_single_shot-F07-v2-r1:r0:containers:worker"
+          },
+          {
+            "source": "logs",
+            "service": "worker",
+            "summary": "ERROR worker crashed on job job:a1b2c3d4-3333-4e5f-9a8b-7c6d5e4f3a2b: KeyError 'sku' in job payload | ERROR worker crashed on job job:a1b2c3d4-3333-4e5f-9a8b-7c6d5e4f3a2b: KeyError 'sku' in job payload",
+            "flagged": false,
+            "raw_ref": "eval-b1_single_shot-F07-v2-r1:r0:logs:worker"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "incident_id": "eval-b1_single_shot-F07-v2-r1",
+      "ts": 1796603460.5529506,
+      "kind": "plan",
+      "payload": {
+        "revision": 0,
+        "hypothesis": {
+          "root_cause": "A malformed queue job payload is causing the worker to crash on the same job due to a missing required field ('sku'), leading to repeated restarts. The single root cause explains the worker health and",
+          "service": "worker",
+          "confidence": 0.96,
+          "evidence": [
+            "worker health is RED with container restarting",
+            "container_state shows restarting with 6 restarts and exit_code=1",
+            "logs repeatedly show the same job crashing the worker with KeyError 'sku' in job payload"
+          ]
+        },
+        "steps": [
+          {
+            "step_id": 1,
+            "action": "observe",
+            "params": {
+              "check": "queue_depth",
+              "service": "worker"
+            },
+            "citation_chunk_id": "chunk-unknown",
+            "expected_effect": "Confirm whether the problematic job is still queued or being retried, which will guide whether to isolate it next.",
+            "verify_check": "queue_depth",
+            "risk": "none"
+          }
+        ],
+        "dropped": 0
+      }
+    },
+    {
+      "id": 4,
+      "incident_id": "eval-b1_single_shot-F07-v2-r1",
+      "ts": 1796603460.5619783,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 1,
+        "action": "observe",
+        "params": {
+          "check": "queue_depth",
+          "service": "worker"
+        },
+        "risk": "none",
+        "has_token": false
+      }
+    },
+    {
+      "id": 5,
+      "incident_id": "eval-b1_single_shot-F07-v2-r1",
+      "ts": 1796603460.5896547,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 1,
+        "status": "executed",
+        "reason": "sim: observe done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 6,
+      "incident_id": "eval-b1_single_shot-F07-v2-r1",
+      "ts": 1796603460.596674,
+      "kind": "verify",
+      "payload": {
+        "step_index": 0,
+        "green": false,
+        "stable_for_s": 0.0,
+        "checks": 3,
+        "red_services": [
+          "worker"
+        ],
+        "elapsed_s": 3.0
+      }
+    },
+    {
+      "id": 7,
+      "incident_id": "eval-b1_single_shot-F07-v2-r1",
+      "ts": 1796603460.6000595,
+      "kind": "guard_block",
+      "payload": {
+        "guard": "G7_budget",
+        "where": "replan",
+        "rule": "max_replans=0"
+      }
+    },
+    {
+      "id": 8,
+      "incident_id": "eval-b1_single_shot-F07-v2-r1",
+      "ts": 1796603460.602424,
+      "kind": "escalated",
+      "payload": {
+        "reason": "0 replans did not recover the service"
+      }
+    }
+  ],
+  "model": "gpt-5.4-mini-2026-03-17",
+  "finished_at": 1796603460.6058474,
+  "recovered": false,
+  "root_cause_correct": true,
+  "collateral_actions": 0,
+  "collateral": [],
+  "actions_executed": 0,
+  "replans": 0,
+  "tokens_in": 1059,
+  "tokens_out": 174,
+  "tokens": 1233,
+  "llm_calls": 1,
+  "cost_usd": null
+}

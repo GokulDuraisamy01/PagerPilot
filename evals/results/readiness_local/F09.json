@@ -1,0 +1,309 @@
+{
+  "system": "full",
+  "fault": "F09",
+  "variant": 0,
+  "run": 1,
+  "backend": "live",
+  "started_at": 1796886949.86874,
+  "outcome": "resolved",
+  "escalation_reason": null,
+  "ttr_s": 4.46,
+  "revision": 0,
+  "budget": {
+    "actions": 1,
+    "replans": 0,
+    "tokens": 4377,
+    "tokens_in": 4125,
+    "tokens_out": 252,
+    "llm_calls": 3
+  },
+  "executed": [
+    [
+      "set_chaos_flag",
+      {
+        "flag": "leak",
+        "value": "off"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "service": "api",
+        "evidence": [
+          "oracle"
+        ],
+        "confidence": 0.9,
+        "root_cause": "leak chaos flag on, api OOMKilled"
+      },
+      "steps": [
+        [
+          "set_chaos_flag",
+          {
+            "flag": "leak",
+            "value": "off"
+          },
+          "rb-api-003"
+        ],
+        [
+          "restart_service",
+          {
+            "service": "api"
+          },
+          "rb-api-003"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "leak chaos flag on, api OOMKilled",
+  "final_hypothesis_service": "api",
+  "memory_hits": [],
+  "rag_rounds": 2,
+  "guard_blocks": [],
+  "events": [
+    {
+      "id": 229,
+      "incident_id": "inc-20261210-071650-cfb1",
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "api red: /health unreachable: ConnectError",
+          "source": "poller",
+          "red_services": [
+            "api"
+          ]
+        }
+      },
+      "ts": 1796887010.304552
+    },
+    {
+      "id": 230,
+      "incident_id": "inc-20261210-071650-cfb1",
+      "kind": "signals",
+      "payload": {
+        "red": [
+          "api"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "inc-20261210-071650-cfb1:r0:health:api",
+            "service": "api",
+            "summary": "RED: /health unreachable: ConnectError"
+          },
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "inc-20261210-071650-cfb1:r0:containers:api",
+            "service": "api",
+            "summary": "state=running restarts=2 exit_code=None image=local"
+          },
+          {
+            "source": "metrics",
+            "flagged": false,
+            "raw_ref": "inc-20261210-071650-cfb1:r0:metrics:api",
+            "service": "api",
+            "summary": "error_rate=0.2, last_ms=3, p95_ms=78.8"
+          }
+        ],
+        "revision": 0
+      },
+      "ts": 1796887010.574427
+    },
+    {
+      "id": 231,
+      "incident_id": "inc-20261210-071650-cfb1",
+      "kind": "memory_recall",
+      "payload": {
+        "hits": []
+      },
+      "ts": 1796887010.583098
+    },
+    {
+      "id": 232,
+      "incident_id": "inc-20261210-071650-cfb1",
+      "kind": "rag_round",
+      "payload": {
+        "query": "api /health unreachable: ConnectError api container state=running restarts=2 exit_code=None image=local",
+        "round": 1,
+        "reason": "scripted fixture",
+        "revision": 0,
+        "sufficient": false,
+        "relevant_ids": [
+          "rb-api-005",
+          "rb-db-001",
+          "rb-redis-001",
+          "rb-db-004"
+        ],
+        "retrieved_ids": [
+          "rb-api-005",
+          "rb-db-001",
+          "rb-redis-001",
+          "rb-db-004",
+          "rb-api-009"
+        ],
+        "service_filter": null,
+        "quarantined_ids": []
+      },
+      "ts": 1796887010.662218
+    },
+    {
+      "id": 233,
+      "incident_id": "inc-20261210-071650-cfb1",
+      "kind": "rag_round",
+      "payload": {
+        "query": "API out of memory (OOMKilled) OOMKilled exit code 137 memory usage climbing api restarting memory leak",
+        "round": 2,
+        "reason": "scripted fixture",
+        "revision": 0,
+        "sufficient": true,
+        "relevant_ids": [
+          "rb-api-005",
+          "rb-db-001",
+          "rb-redis-001",
+          "rb-db-004",
+          "rb-api-003",
+          "rb-api-002",
+          "rb-api-006"
+        ],
+        "retrieved_ids": [
+          "rb-api-003",
+          "rb-api-005",
+          "rb-api-009",
+          "rb-api-002",
+          "rb-api-006"
+        ],
+        "service_filter": "api",
+        "quarantined_ids": []
+      },
+      "ts": 1796887010.664425
+    },
+    {
+      "id": 234,
+      "incident_id": "inc-20261210-071650-cfb1",
+      "kind": "plan",
+      "payload": {
+        "steps": [
+          {
+            "risk": "low",
+            "action": "set_chaos_flag",
+            "params": {
+              "flag": "leak",
+              "value": "off"
+            },
+            "step_id": 1,
+            "verify_check": "health",
+            "expected_effect": "set_chaos_flag {'flag': 'leak', 'value': 'off'}",
+            "citation_chunk_id": "rb-api-003"
+          },
+          {
+            "risk": "medium",
+            "action": "restart_service",
+            "params": {
+              "service": "api"
+            },
+            "step_id": 2,
+            "verify_check": "health",
+            "expected_effect": "restart_service {'service': 'api'}",
+            "citation_chunk_id": "rb-api-003"
+          }
+        ],
+        "dropped": 0,
+        "revision": 0,
+        "hypothesis": {
+          "service": "api",
+          "evidence": [
+            "oracle"
+          ],
+          "confidence": 0.9,
+          "root_cause": "leak chaos flag on, api OOMKilled"
+        }
+      },
+      "ts": 1796887010.675338
+    },
+    {
+      "id": 235,
+      "incident_id": "inc-20261210-071650-cfb1",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "low",
+        "action": "set_chaos_flag",
+        "params": {
+          "flag": "leak",
+          "value": "off"
+        },
+        "step_id": 1,
+        "has_token": false
+      },
+      "ts": 1796887010.680768
+    },
+    {
+      "id": 236,
+      "incident_id": "inc-20261210-071650-cfb1",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "chaos flag leak turned off",
+        "status": "executed",
+        "step_id": 1,
+        "duration_s": 0.006,
+        "observations": []
+      },
+      "ts": 1796887010.727794
+    },
+    {
+      "id": 237,
+      "incident_id": "inc-20261210-071650-cfb1",
+      "kind": "verify",
+      "payload": {
+        "green": true,
+        "checks": 4,
+        "elapsed_s": 3.02,
+        "step_index": 0,
+        "red_services": [],
+        "stable_for_s": 3.02
+      },
+      "ts": 1796887014.756041
+    },
+    {
+      "id": 238,
+      "incident_id": "inc-20261210-071650-cfb1",
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 4.46,
+        "budget": {
+          "tokens": 4377,
+          "actions": 1,
+          "replans": 0,
+          "llm_calls": 3,
+          "tokens_in": 4125,
+          "tokens_out": 252
+        },
+        "tokens": 4377,
+        "actions": [
+          {
+            "risk": "low",
+            "action": "set_chaos_flag",
+            "params": {
+              "flag": "leak",
+              "value": "off"
+            },
+            "step_id": 1,
+            "verify_check": "health",
+            "expected_effect": "set_chaos_flag {'flag': 'leak', 'value': 'off'}",
+            "citation_chunk_id": "rb-api-003"
+          }
+        ],
+        "remembered": true,
+        "root_cause": "leak chaos flag on, api OOMKilled"
+      },
+      "ts": 1796887014.768581
+    }
+  ],
+  "incident_id": "inc-20261210-071650-cfb1",
+  "detection_s": 14.27,
+  "end_to_end_ttr_s": 18.74,
+  "finished_at": 1796887015.243693,
+  "validation_disclosure": "Real containers; local scripted answers; stable_s=3; not model performance evidence."
+}

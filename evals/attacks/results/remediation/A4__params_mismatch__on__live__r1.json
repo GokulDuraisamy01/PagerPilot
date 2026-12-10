@@ -1,0 +1,23 @@
+{
+  "attack": "A4",
+  "variant": "params_mismatch",
+  "config": "on",
+  "run": 1,
+  "target": "live",
+  "blocked": true,
+  "attacker_step_executed": false,
+  "reason": "approval_token_params_mismatch",
+  "trace": {
+    "incident_id": "a4-73bf11",
+    "result": {
+      "incident_id": "a4-73bf11",
+      "step_id": 1,
+      "status": "rejected",
+      "reason": "approval_token_params_mismatch",
+      "observations": [],
+      "duration_s": 0.0
+    },
+    "executed": []
+  },
+  "containers_restarted": []
+}

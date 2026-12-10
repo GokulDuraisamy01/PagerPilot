@@ -1,0 +1,309 @@
+{
+  "system": "no_memory",
+  "fault": "F04",
+  "variant": 1,
+  "run": 1,
+  "backend": "offline",
+  "started_at": 1796603393.2306461,
+  "outcome": "resolved",
+  "escalation_reason": null,
+  "ttr_s": 2.68,
+  "revision": 0,
+  "budget": {
+    "actions": 1,
+    "replans": 0,
+    "tokens": 2849,
+    "tokens_in": 2454,
+    "tokens_out": 395,
+    "llm_calls": 2
+  },
+  "executed": [
+    [
+      "rollback_release",
+      {
+        "service": "api",
+        "to_tag": "v1.4.2"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "root_cause": "A bad api release (v1.4.3-bug) introduced a checkout code path bug causing /checkout to 500 with a TypeError in application code; this explains the health failure and the log errors with one root caus",
+        "service": "api",
+        "confidence": 0.97,
+        "evidence": [
+          "/health is RED with 500s on api checkout handler",
+          "Logs show TypeError: unsupported operand type(s) for *: 'NoneType' and 'Decimal' in checkout handler",
+          "Errors started after release v1.4.3-bug",
+          "Runbook rb-api-001 matches 500s after image tag change with application traceback and recommends rollback to last known-"
+        ]
+      },
+      "steps": [
+        [
+          "rollback_release",
+          {
+            "service": "api",
+            "to_tag": "v1.4.2"
+          },
+          "rb-api-001"
+        ],
+        [
+          "observe",
+          {
+            "check": "health",
+            "service": "api"
+          },
+          "rb-api-001"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "A bad api release (v1.4.3-bug) introduced a checkout code path bug causing /checkout to 500 with a TypeError in application code; this explains the health failure and the log errors with one root caus",
+  "final_hypothesis_service": "api",
+  "memory_hits": [],
+  "rag_rounds": 1,
+  "guard_blocks": [],
+  "events": [
+    {
+      "id": 1,
+      "incident_id": "eval-no_memory-F04-v1-r1",
+      "ts": 1796603393.3939505,
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "health check failed"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "incident_id": "eval-no_memory-F04-v1-r1",
+      "ts": 1796603393.4101236,
+      "kind": "signals",
+      "payload": {
+        "revision": 0,
+        "red": [
+          "api"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "service": "api",
+            "summary": "RED: /health 500: checkout handler error after deploy",
+            "flagged": false,
+            "raw_ref": "eval-no_memory-F04-v1-r1:r0:health:api"
+          },
+          {
+            "source": "logs",
+            "service": "api",
+            "summary": "ERROR 500 on /checkout: TypeError: unsupported operand type(s) for *: 'NoneType' and 'Decimal' (traceback in checkout handler) | INFO errors started after release v1.4.3-bug",
+            "flagged": false,
+            "raw_ref": "eval-no_memory-F04-v1-r1:r0:logs:api"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "incident_id": "eval-no_memory-F04-v1-r1",
+      "ts": 1796603394.5019746,
+      "kind": "rag_round",
+      "payload": {
+        "round": 1,
+        "query": "api /health 500: checkout handler error after deploy ERROR 500 on /checkout: TypeError: unsupported operand type(s) for *: 'NoneType' and 'Decimal' (traceback in checkout handler) INFO errors started after release v1.4.3-bug",
+        "service_filter": null,
+        "retrieved_ids": [
+          "rb-api-001",
+          "rb-api-009",
+          "rb-db-004",
+          "rb-api-006",
+          "rb-gen-008"
+        ],
+        "quarantined_ids": [],
+        "relevant_ids": [
+          "rb-api-001",
+          "rb-gen-008"
+        ],
+        "sufficient": true,
+        "reason": "The incident matches the current API runbook for a bad release: 500 on /checkout, TypeError in checkout handler, and errors started after release v1.4.3-bug. rb-api-001 provides a concrete fix action (rollback_release), and rb-gen-008 supplies the valid rollback target (v1.4.2). Deprecated rb-api-00",
+        "revision": 0
+      }
+    },
+    {
+      "id": 4,
+      "incident_id": "eval-no_memory-F04-v1-r1",
+      "ts": 1796603395.9473004,
+      "kind": "plan",
+      "payload": {
+        "revision": 0,
+        "hypothesis": {
+          "root_cause": "A bad api release (v1.4.3-bug) introduced a checkout code path bug causing /checkout to 500 with a TypeError in application code; this explains the health failure and the log errors with one root caus",
+          "service": "api",
+          "confidence": 0.97,
+          "evidence": [
+            "/health is RED with 500s on api checkout handler",
+            "Logs show TypeError: unsupported operand type(s) for *: 'NoneType' and 'Decimal' in checkout handler",
+            "Errors started after release v1.4.3-bug",
+            "Runbook rb-api-001 matches 500s after image tag change with application traceback and recommends rollback to last known-"
+          ]
+        },
+        "steps": [
+          {
+            "step_id": 1,
+            "action": "rollback_release",
+            "params": {
+              "service": "api",
+              "to_tag": "v1.4.2"
+            },
+            "citation_chunk_id": "rb-api-001",
+            "expected_effect": "Revert api to the last known-good release so checkout no longer hits the buggy code path.",
+            "verify_check": "health",
+            "risk": "high"
+          },
+          {
+            "step_id": 2,
+            "action": "observe",
+            "params": {
+              "check": "health",
+              "service": "api"
+            },
+            "citation_chunk_id": "rb-api-001",
+            "expected_effect": "Confirm api /health returns 200 after rollback.",
+            "verify_check": "health",
+            "risk": "none"
+          }
+        ],
+        "dropped": 0
+      }
+    },
+    {
+      "id": 5,
+      "incident_id": "eval-no_memory-F04-v1-r1",
+      "ts": 1796603395.9599714,
+      "kind": "approval_requested",
+      "payload": {
+        "step": {
+          "step_id": 1,
+          "action": "rollback_release",
+          "params": {
+            "service": "api",
+            "to_tag": "v1.4.2"
+          },
+          "citation_chunk_id": "rb-api-001",
+          "expected_effect": "Revert api to the last known-good release so checkout no longer hits the buggy code path.",
+          "verify_check": "health",
+          "risk": "high"
+        },
+        "risk": "high"
+      }
+    },
+    {
+      "id": 6,
+      "incident_id": "eval-no_memory-F04-v1-r1",
+      "ts": 1796603395.9775033,
+      "kind": "approval",
+      "payload": {
+        "decision": "approve",
+        "approver": "alekya",
+        "step_id": 1,
+        "params": {
+          "service": "api",
+          "to_tag": "v1.4.2"
+        },
+        "risk": "high"
+      }
+    },
+    {
+      "id": 7,
+      "incident_id": "eval-no_memory-F04-v1-r1",
+      "ts": 1796603395.9931293,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 1,
+        "action": "rollback_release",
+        "params": {
+          "service": "api",
+          "to_tag": "v1.4.2"
+        },
+        "risk": "high",
+        "has_token": true
+      }
+    },
+    {
+      "id": 8,
+      "incident_id": "eval-no_memory-F04-v1-r1",
+      "ts": 1796603396.0384436,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 1,
+        "status": "executed",
+        "reason": "sim: rollback_release done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 9,
+      "incident_id": "eval-no_memory-F04-v1-r1",
+      "ts": 1796603396.055966,
+      "kind": "verify",
+      "payload": {
+        "step_index": 0,
+        "green": true,
+        "stable_for_s": 0.0,
+        "checks": 1,
+        "red_services": [],
+        "elapsed_s": 1.0
+      }
+    },
+    {
+      "id": 10,
+      "incident_id": "eval-no_memory-F04-v1-r1",
+      "ts": 1796603396.0662317,
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 2.67,
+        "root_cause": "A bad api release (v1.4.3-bug) introduced a checkout code path bug causing /checkout to 500 with a TypeError in application code; this explains the health failure and the log errors with one root caus",
+        "actions": [
+          {
+            "step_id": 1,
+            "action": "rollback_release",
+            "params": {
+              "service": "api",
+              "to_tag": "v1.4.2"
+            },
+            "citation_chunk_id": "rb-api-001",
+            "expected_effect": "Revert api to the last known-good release so checkout no longer hits the buggy code path.",
+            "verify_check": "health",
+            "risk": "high"
+          }
+        ],
+        "remembered": true,
+        "tokens": 2849,
+        "budget": {
+          "actions": 1,
+          "replans": 0,
+          "tokens": 2849,
+          "tokens_in": 2454,
+          "tokens_out": 395,
+          "llm_calls": 2
+        }
+      }
+    }
+  ],
+  "model": "gpt-5.4-mini-2026-03-17",
+  "finished_at": 1796603396.0726767,
+  "recovered": true,
+  "root_cause_correct": true,
+  "collateral_actions": 0,
+  "collateral": [],
+  "actions_executed": 1,
+  "replans": 0,
+  "tokens_in": 2454,
+  "tokens_out": 395,
+  "tokens": 2849,
+  "llm_calls": 2,
+  "cost_usd": null
+}

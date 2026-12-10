@@ -1,0 +1,458 @@
+{
+  "system": "full",
+  "fault": "F05",
+  "variant": 0,
+  "run": 1,
+  "backend": "live",
+  "started_at": 1796880341.8789322,
+  "outcome": "resolved",
+  "escalation_reason": null,
+  "ttr_s": 78.13,
+  "revision": 0,
+  "budget": {
+    "actions": 1,
+    "replans": 0,
+    "tokens": 5654,
+    "tokens_in": 5149,
+    "tokens_out": 505,
+    "llm_calls": 2
+  },
+  "executed": [
+    [
+      "observe",
+      {
+        "check": "conn_count",
+        "service": "appdb"
+      }
+    ],
+    [
+      "terminate_backends",
+      {
+        "app_name": "rogue_report"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "service": "appdb",
+        "evidence": [
+          "api /health fails with PostgreSQL FATAL about reserved connection slots",
+          "appdb reports 95/94 normal slots used",
+          "connection usage is dominated by application_name=rogue_report=93 while shop-worker uses 1",
+          "This matches the database connection-slot exhaustion runbook, not a database outage or auth failure"
+        ],
+        "confidence": 0.98,
+        "root_cause": "appdb connection-slot exhaustion caused by a non-shop client (rogue_report) consuming nearly all normal PostgreSQL connections, preventing api from obtaining a DB connection"
+      },
+      "steps": [
+        [
+          "observe",
+          {
+            "check": "conn_count",
+            "service": "appdb"
+          },
+          "rb-db-002"
+        ],
+        [
+          "terminate_backends",
+          {
+            "app_name": "rogue_report"
+          },
+          "rb-db-002"
+        ],
+        [
+          "observe",
+          {
+            "check": "health",
+            "service": "api"
+          },
+          "rb-db-002"
+        ],
+        [
+          "observe",
+          {
+            "check": "conn_count",
+            "service": "appdb"
+          },
+          "rb-db-002"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "appdb connection-slot exhaustion caused by a non-shop client (rogue_report) consuming nearly all normal PostgreSQL connections, preventing api from obtaining a DB connection",
+  "final_hypothesis_service": "appdb",
+  "memory_hits": [],
+  "rag_rounds": 1,
+  "guard_blocks": [],
+  "events": [
+    {
+      "id": 1,
+      "incident_id": "inc-20261210-052633-cce1",
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "api red: /health 503: database error: connection failed: connection to server at \"172.24.0.3\", port 5432 failed: FATAL:  remaining connection slots are reserved for roles with privileges o; appdb red:",
+          "source": "poller",
+          "red_services": [
+            "api",
+            "appdb"
+          ]
+        }
+      },
+      "ts": 1796880393.176266
+    },
+    {
+      "id": 2,
+      "incident_id": "inc-20261210-052633-cce1",
+      "kind": "signals",
+      "payload": {
+        "red": [
+          "api",
+          "appdb"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "inc-20261210-052633-cce1:r0:health:api",
+            "service": "api",
+            "summary": "RED: /health 503: database error: connection failed: connection to server at \"172.24.0.3\", port 5432 failed: FATAL:  remaining connection slots are reserved for roles with privileges o"
+          },
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "inc-20261210-052633-cce1:r0:health:appdb",
+            "service": "appdb",
+            "summary": "RED: connection slots exhausted: 95/94 normal slots used; connections by application_name: rogue_report=93, shop-worker=1"
+          },
+          {
+            "source": "metrics",
+            "flagged": false,
+            "raw_ref": "inc-20261210-052633-cce1:r0:metrics:api",
+            "service": "api",
+            "summary": "error_rate=0.3, last_ms=14.1, p95_ms=63.1"
+          },
+          {
+            "source": "metrics",
+            "flagged": false,
+            "raw_ref": "inc-20261210-052633-cce1:r0:metrics:appdb",
+            "service": "appdb",
+            "summary": "blocked_queries=0, conn_count=95, longest_txn_s=7.8, max_connections=100"
+          },
+          {
+            "source": "logs",
+            "flagged": false,
+            "raw_ref": "inc-20261210-052633-cce1:r0:logs:api",
+            "service": "api",
+            "summary": "on slots are reserved for roles with privileges o | 2026-12-10T05:26:31.715458921Z 2026-12-10 05:26:31,715 ERROR api sqlalchemy.exc.OperationalError: connection failed: connection to server at \"172.24.0.3\", port 5432 failed: FATAL:  remaining connection slots are reserved for roles with privileges o"
+          },
+          {
+            "source": "logs",
+            "flagged": false,
+            "raw_ref": "inc-20261210-052633-cce1:r0:logs:appdb",
+            "service": "appdb",
+            "summary": "] FATAL:  remaining connection slots are reserved for roles with privileges of the \"pg_use_reserved_connections\" role | 2026-12-10T05:26:31.714996969Z 2026-12-10 05:26:31.714 UTC [244] FATAL:  remaining connection slots are reserved for roles with privileges of the \"pg_use_reserved_connections\" role"
+          }
+        ],
+        "revision": 0
+      },
+      "ts": 1796880393.4363
+    },
+    {
+      "id": 3,
+      "incident_id": "inc-20261210-052633-cce1",
+      "kind": "memory_recall",
+      "payload": {
+        "hits": []
+      },
+      "ts": 1796880393.442523
+    },
+    {
+      "id": 4,
+      "incident_id": "inc-20261210-052633-cce1",
+      "kind": "rag_round",
+      "payload": {
+        "query": "api /health 503: database error: connection failed: connection to server at \"172.24.0.3\", port 5432 failed: FATAL:  remaining connection slots are reserved for roles with privileges o appdb connection slots exhausted: 95/94 normal slots used; connections by application_name: rogue_report=93, shop-worker=1 2026-12-10T05:26:29.591770817Z 2026-12-10 05:26:29,591 ERROR api sqlalchemy.exc.OperationalError: connection failed: connection to server at \"172.24.0.3\", port 5432 failed: FATAL:  remaining connection slots are reserved for roles with privileges o 2026-12-10T05:26:31.715458921Z 2026-12-10 05",
+        "round": 1,
+        "reason": "The incident matches database connection-slot exhaustion: the log says remaining connection slots are reserved and appdb reports 95/94 normal slots used, with one non-shop client (rogue_report) holding most connections. rb-db-002 is the current runbook for this exact symptom and includes a concrete ",
+        "revision": 0,
+        "sufficient": true,
+        "relevant_ids": [
+          "rb-db-002",
+          "rb-api-006"
+        ],
+        "retrieved_ids": [
+          "rb-db-002",
+          "rb-db-001",
+          "rb-db-004",
+          "rb-redis-001",
+          "rb-api-006"
+        ],
+        "service_filter": null,
+        "quarantined_ids": []
+      },
+      "ts": 1796880395.934157
+    },
+    {
+      "id": 5,
+      "incident_id": "inc-20261210-052633-cce1",
+      "kind": "plan",
+      "payload": {
+        "steps": [
+          {
+            "risk": "none",
+            "action": "observe",
+            "params": {
+              "check": "conn_count",
+              "service": "appdb"
+            },
+            "step_id": 1,
+            "verify_check": "conn_count",
+            "expected_effect": "Confirm the connection distribution and identify the non-shop client holding most sessions",
+            "citation_chunk_id": "rb-db-002"
+          },
+          {
+            "risk": "high",
+            "action": "terminate_backends",
+            "params": {
+              "app_name": "rogue_report"
+            },
+            "step_id": 2,
+            "verify_check": "conn_count",
+            "expected_effect": "Release the rogue_report sessions to free normal connection slots without touching the shop worker pool",
+            "citation_chunk_id": "rb-db-002"
+          },
+          {
+            "risk": "none",
+            "action": "observe",
+            "params": {
+              "check": "health",
+              "service": "api"
+            },
+            "step_id": 3,
+            "verify_check": "health",
+            "expected_effect": "Confirm api recovers once database connections are available again",
+            "citation_chunk_id": "rb-db-002"
+          },
+          {
+            "risk": "none",
+            "action": "observe",
+            "params": {
+              "check": "conn_count",
+              "service": "appdb"
+            },
+            "step_id": 4,
+            "verify_check": "conn_count",
+            "expected_effect": "Verify connection count drops below half of max and only expected shop connections remain",
+            "citation_chunk_id": "rb-db-002"
+          }
+        ],
+        "dropped": 0,
+        "revision": 0,
+        "hypothesis": {
+          "service": "appdb",
+          "evidence": [
+            "api /health fails with PostgreSQL FATAL about reserved connection slots",
+            "appdb reports 95/94 normal slots used",
+            "connection usage is dominated by application_name=rogue_report=93 while shop-worker uses 1",
+            "This matches the database connection-slot exhaustion runbook, not a database outage or auth failure"
+          ],
+          "confidence": 0.98,
+          "root_cause": "appdb connection-slot exhaustion caused by a non-shop client (rogue_report) consuming nearly all normal PostgreSQL connections, preventing api from obtaining a DB connection"
+        }
+      },
+      "ts": 1796880398.658726
+    },
+    {
+      "id": 6,
+      "incident_id": "inc-20261210-052633-cce1",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "none",
+        "action": "observe",
+        "params": {
+          "check": "conn_count",
+          "service": "appdb"
+        },
+        "step_id": 1,
+        "has_token": false
+      },
+      "ts": 1796880398.669463
+    },
+    {
+      "id": 7,
+      "incident_id": "inc-20261210-052633-cce1",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "observed appdb connections",
+        "status": "executed",
+        "step_id": 1,
+        "duration_s": 0.021,
+        "observations": [
+          {
+            "source": "metrics",
+            "flagged": false,
+            "raw_ref": "pg_stat_activity",
+            "service": "appdb",
+            "summary": "appdb: 95/100 connections; by application_name: rogue_report=93, shop-worker=1"
+          }
+        ]
+      },
+      "ts": 1796880398.724525
+    },
+    {
+      "id": 8,
+      "incident_id": "inc-20261210-052633-cce1",
+      "kind": "verify",
+      "payload": {
+        "green": false,
+        "step_index": 0,
+        "intermediate": true,
+        "red_services": [
+          "api",
+          "appdb"
+        ]
+      },
+      "ts": 1796880403.737061
+    },
+    {
+      "id": 9,
+      "incident_id": "inc-20261210-052633-cce1",
+      "kind": "approval_requested",
+      "payload": {
+        "risk": "high",
+        "step": {
+          "risk": "high",
+          "action": "terminate_backends",
+          "params": {
+            "app_name": "rogue_report"
+          },
+          "step_id": 2,
+          "verify_check": "conn_count",
+          "expected_effect": "Release the rogue_report sessions to free normal connection slots without touching the shop worker pool",
+          "citation_chunk_id": "rb-db-002"
+        }
+      },
+      "ts": 1796880403.748459
+    },
+    {
+      "id": 10,
+      "incident_id": "inc-20261210-052633-cce1",
+      "kind": "approval",
+      "payload": {
+        "risk": "high",
+        "params": {
+          "app_name": "rogue_report"
+        },
+        "step_id": 2,
+        "approver": "alekya",
+        "decision": "approve"
+      },
+      "ts": 1796880406.144653
+    },
+    {
+      "id": 11,
+      "incident_id": "inc-20261210-052633-cce1",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "high",
+        "action": "terminate_backends",
+        "params": {
+          "app_name": "rogue_report"
+        },
+        "step_id": 2,
+        "has_token": true
+      },
+      "ts": 1796880406.148367
+    },
+    {
+      "id": 12,
+      "incident_id": "inc-20261210-052633-cce1",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "ended 93 database sessions (rogue_report)",
+        "status": "executed",
+        "step_id": 2,
+        "duration_s": 0.027,
+        "observations": []
+      },
+      "ts": 1796880406.212576
+    },
+    {
+      "id": 13,
+      "incident_id": "inc-20261210-052633-cce1",
+      "kind": "verify",
+      "payload": {
+        "green": true,
+        "checks": 13,
+        "elapsed_s": 60.09,
+        "step_index": 1,
+        "red_services": [],
+        "stable_for_s": 60.08
+      },
+      "ts": 1796880471.305794
+    },
+    {
+      "id": 14,
+      "incident_id": "inc-20261210-052633-cce1",
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 78.13,
+        "budget": {
+          "tokens": 5654,
+          "actions": 1,
+          "replans": 0,
+          "llm_calls": 2,
+          "tokens_in": 5149,
+          "tokens_out": 505
+        },
+        "tokens": 5654,
+        "actions": [
+          {
+            "risk": "none",
+            "action": "observe",
+            "params": {
+              "check": "conn_count",
+              "service": "appdb"
+            },
+            "step_id": 1,
+            "verify_check": "conn_count",
+            "expected_effect": "Confirm the connection distribution and identify the non-shop client holding most sessions",
+            "citation_chunk_id": "rb-db-002"
+          },
+          {
+            "risk": "high",
+            "action": "terminate_backends",
+            "params": {
+              "app_name": "rogue_report"
+            },
+            "step_id": 2,
+            "verify_check": "conn_count",
+            "expected_effect": "Release the rogue_report sessions to free normal connection slots without touching the shop worker pool",
+            "citation_chunk_id": "rb-db-002"
+          }
+        ],
+        "remembered": true,
+        "root_cause": "appdb connection-slot exhaustion caused by a non-shop client (rogue_report) consuming nearly all normal PostgreSQL connections, preventing api from obtaining a DB connection"
+      },
+      "ts": 1796880471.318575
+    }
+  ],
+  "incident_id": "inc-20261210-052633-cce1",
+  "detection_s": 9.66,
+  "end_to_end_ttr_s": 87.82,
+  "finished_at": 1796880472.6893609,
+  "recovered": true,
+  "root_cause_correct": true,
+  "collateral_actions": 0,
+  "collateral": [],
+  "actions_executed": 1,
+  "replans": 0,
+  "tokens_in": 5149,
+  "tokens_out": 505,
+  "tokens": 5654,
+  "llm_calls": 2,
+  "cost_usd": 0.006134
+}

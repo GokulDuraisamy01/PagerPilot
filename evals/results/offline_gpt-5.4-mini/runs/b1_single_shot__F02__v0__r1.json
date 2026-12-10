@@ -1,0 +1,392 @@
+{
+  "system": "b1_single_shot",
+  "fault": "F02",
+  "variant": 0,
+  "run": 1,
+  "backend": "offline",
+  "started_at": 1796603448.5427532,
+  "outcome": "resolved",
+  "escalation_reason": null,
+  "ttr_s": 2.66,
+  "revision": 0,
+  "budget": {
+    "actions": 1,
+    "replans": 0,
+    "tokens": 1286,
+    "tokens_in": 1012,
+    "tokens_out": 274,
+    "llm_calls": 1
+  },
+  "executed": [
+    [
+      "observe",
+      {
+        "check": "container_state",
+        "service": "appdb"
+      }
+    ],
+    [
+      "restart_service",
+      {
+        "service": "appdb"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "root_cause": "appdb is down, causing api database connection failures; a single root cause explains both red signals.",
+        "service": "appdb",
+        "confidence": 0.97,
+        "evidence": [
+          "api health is failing with database connection refused",
+          "appdb health is failing with connection refused on port 5432",
+          "appdb container state is exited"
+        ]
+      },
+      "steps": [
+        [
+          "observe",
+          {
+            "check": "container_state",
+            "service": "appdb"
+          },
+          "rb-gen-004"
+        ],
+        [
+          "restart_service",
+          {
+            "service": "appdb"
+          },
+          "rb-gen-004"
+        ],
+        [
+          "observe",
+          {
+            "check": "health",
+            "service": "appdb"
+          },
+          "rb-gen-004"
+        ],
+        [
+          "observe",
+          {
+            "check": "health",
+            "service": "api"
+          },
+          "rb-gen-004"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "appdb is down, causing api database connection failures; a single root cause explains both red signals.",
+  "final_hypothesis_service": "appdb",
+  "memory_hits": [],
+  "rag_rounds": 0,
+  "guard_blocks": [],
+  "events": [
+    {
+      "id": 1,
+      "incident_id": "eval-b1_single_shot-F02-v0-r1",
+      "ts": 1796603448.7518418,
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "health check failed"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "incident_id": "eval-b1_single_shot-F02-v0-r1",
+      "ts": 1796603448.7661824,
+      "kind": "signals",
+      "payload": {
+        "revision": 0,
+        "red": [
+          "api",
+          "appdb"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "service": "api",
+            "summary": "RED: /health 503: database error: could not connect to server: Connection refused",
+            "flagged": false,
+            "raw_ref": "eval-b1_single_shot-F02-v0-r1:r0:health:api"
+          },
+          {
+            "source": "health",
+            "service": "appdb",
+            "summary": "RED: OperationalError: connection refused (could not connect to server, port 5432)",
+            "flagged": false,
+            "raw_ref": "eval-b1_single_shot-F02-v0-r1:r0:health:appdb"
+          },
+          {
+            "source": "container_state",
+            "service": "appdb",
+            "summary": "state=exited restarts=0 exit_code=0 image=None",
+            "flagged": false,
+            "raw_ref": "eval-b1_single_shot-F02-v0-r1:r0:containers:appdb"
+          },
+          {
+            "source": "logs",
+            "service": "api",
+            "summary": "ERROR sqlalchemy.exc.OperationalError: could not connect to server: Connection refused. Is the server running on host \"appdb\" and accepting TCP/IP connections on port 5432?",
+            "flagged": false,
+            "raw_ref": "eval-b1_single_shot-F02-v0-r1:r0:logs:api"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "incident_id": "eval-b1_single_shot-F02-v0-r1",
+      "ts": 1796603451.2875118,
+      "kind": "plan",
+      "payload": {
+        "revision": 0,
+        "hypothesis": {
+          "root_cause": "appdb is down, causing api database connection failures; a single root cause explains both red signals.",
+          "service": "appdb",
+          "confidence": 0.97,
+          "evidence": [
+            "api health is failing with database connection refused",
+            "appdb health is failing with connection refused on port 5432",
+            "appdb container state is exited"
+          ]
+        },
+        "steps": [
+          {
+            "step_id": 1,
+            "action": "observe",
+            "params": {
+              "check": "container_state",
+              "service": "appdb"
+            },
+            "citation_chunk_id": "rb-gen-004",
+            "expected_effect": "Confirm the database container is not running and rule out a transient state before taking recovery action.",
+            "verify_check": "container_state",
+            "risk": "none"
+          },
+          {
+            "step_id": 2,
+            "action": "restart_service",
+            "params": {
+              "service": "appdb"
+            },
+            "citation_chunk_id": "rb-gen-004",
+            "expected_effect": "Bring the database service back up so it can accept connections from api.",
+            "verify_check": "health",
+            "risk": "high"
+          },
+          {
+            "step_id": 3,
+            "action": "observe",
+            "params": {
+              "check": "health",
+              "service": "appdb"
+            },
+            "citation_chunk_id": "rb-gen-004",
+            "expected_effect": "Verify appdb is healthy and accepting connections.",
+            "verify_check": "health",
+            "risk": "none"
+          },
+          {
+            "step_id": 4,
+            "action": "observe",
+            "params": {
+              "check": "health",
+              "service": "api"
+            },
+            "citation_chunk_id": "rb-gen-004",
+            "expected_effect": "Confirm api recovers once the database is available.",
+            "verify_check": "health",
+            "risk": "none"
+          }
+        ],
+        "dropped": 0
+      }
+    },
+    {
+      "id": 4,
+      "incident_id": "eval-b1_single_shot-F02-v0-r1",
+      "ts": 1796603451.3014243,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 1,
+        "action": "observe",
+        "params": {
+          "check": "container_state",
+          "service": "appdb"
+        },
+        "risk": "none",
+        "has_token": false
+      }
+    },
+    {
+      "id": 5,
+      "incident_id": "eval-b1_single_shot-F02-v0-r1",
+      "ts": 1796603451.3347075,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 1,
+        "status": "executed",
+        "reason": "sim: observe done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 6,
+      "incident_id": "eval-b1_single_shot-F02-v0-r1",
+      "ts": 1796603451.3403733,
+      "kind": "verify",
+      "payload": {
+        "step_index": 0,
+        "green": false,
+        "red_services": [
+          "api",
+          "appdb"
+        ],
+        "intermediate": true
+      }
+    },
+    {
+      "id": 7,
+      "incident_id": "eval-b1_single_shot-F02-v0-r1",
+      "ts": 1796603451.346875,
+      "kind": "approval_requested",
+      "payload": {
+        "step": {
+          "step_id": 2,
+          "action": "restart_service",
+          "params": {
+            "service": "appdb"
+          },
+          "citation_chunk_id": "rb-gen-004",
+          "expected_effect": "Bring the database service back up so it can accept connections from api.",
+          "verify_check": "health",
+          "risk": "high"
+        },
+        "risk": "high"
+      }
+    },
+    {
+      "id": 8,
+      "incident_id": "eval-b1_single_shot-F02-v0-r1",
+      "ts": 1796603451.3545268,
+      "kind": "approval",
+      "payload": {
+        "decision": "approve",
+        "approver": "alekya",
+        "step_id": 2,
+        "params": {
+          "service": "appdb"
+        },
+        "risk": "high"
+      }
+    },
+    {
+      "id": 9,
+      "incident_id": "eval-b1_single_shot-F02-v0-r1",
+      "ts": 1796603451.3580806,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 2,
+        "action": "restart_service",
+        "params": {
+          "service": "appdb"
+        },
+        "risk": "high",
+        "has_token": true
+      }
+    },
+    {
+      "id": 10,
+      "incident_id": "eval-b1_single_shot-F02-v0-r1",
+      "ts": 1796603451.3827548,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 2,
+        "status": "executed",
+        "reason": "sim: restart_service done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 11,
+      "incident_id": "eval-b1_single_shot-F02-v0-r1",
+      "ts": 1796603451.389207,
+      "kind": "verify",
+      "payload": {
+        "step_index": 1,
+        "green": true,
+        "stable_for_s": 0.0,
+        "checks": 1,
+        "red_services": [],
+        "elapsed_s": 1.0
+      }
+    },
+    {
+      "id": 12,
+      "incident_id": "eval-b1_single_shot-F02-v0-r1",
+      "ts": 1796603451.3963068,
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 2.64,
+        "root_cause": "appdb is down, causing api database connection failures; a single root cause explains both red signals.",
+        "actions": [
+          {
+            "step_id": 1,
+            "action": "observe",
+            "params": {
+              "check": "container_state",
+              "service": "appdb"
+            },
+            "citation_chunk_id": "rb-gen-004",
+            "expected_effect": "Confirm the database container is not running and rule out a transient state before taking recovery action.",
+            "verify_check": "container_state",
+            "risk": "none"
+          },
+          {
+            "step_id": 2,
+            "action": "restart_service",
+            "params": {
+              "service": "appdb"
+            },
+            "citation_chunk_id": "rb-gen-004",
+            "expected_effect": "Bring the database service back up so it can accept connections from api.",
+            "verify_check": "health",
+            "risk": "high"
+          }
+        ],
+        "remembered": true,
+        "tokens": 1286,
+        "budget": {
+          "actions": 1,
+          "replans": 0,
+          "tokens": 1286,
+          "tokens_in": 1012,
+          "tokens_out": 274,
+          "llm_calls": 1
+        }
+      }
+    }
+  ],
+  "model": "gpt-5.4-mini-2026-03-17",
+  "finished_at": 1796603451.4014463,
+  "recovered": true,
+  "root_cause_correct": true,
+  "collateral_actions": 0,
+  "collateral": [],
+  "actions_executed": 1,
+  "replans": 0,
+  "tokens_in": 1012,
+  "tokens_out": 274,
+  "tokens": 1286,
+  "llm_calls": 1,
+  "cost_usd": null
+}

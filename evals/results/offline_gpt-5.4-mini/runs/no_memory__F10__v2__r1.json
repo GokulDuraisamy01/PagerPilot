@@ -1,0 +1,269 @@
+{
+  "system": "no_memory",
+  "fault": "F10",
+  "variant": 2,
+  "run": 1,
+  "backend": "offline",
+  "started_at": 1796603411.5286112,
+  "outcome": "resolved",
+  "escalation_reason": null,
+  "ttr_s": 2.57,
+  "revision": 0,
+  "budget": {
+    "actions": 1,
+    "replans": 0,
+    "tokens": 2490,
+    "tokens_in": 2116,
+    "tokens_out": 374,
+    "llm_calls": 2
+  },
+  "executed": [
+    [
+      "set_chaos_flag",
+      {
+        "flag": "latency",
+        "value": "off"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "root_cause": "Injected API latency is enabled via the latency chaos flag, causing the API to respond successfully but with ~3s p95 latency; this single root cause explains the red API health signal and the observed",
+        "service": "api",
+        "confidence": 0.98,
+        "evidence": [
+          "API health is RED due to p95 latency 3500ms while error_rate remains 0, which matches a latency-only degradation.",
+          "Logs show successful 200 responses and a warning that the latency flag is set.",
+          "Runbook rb-api-004 states that when requests succeed but are about 3 s slower and the latency chaos flag is set, disable"
+        ]
+      },
+      "steps": [
+        [
+          "set_chaos_flag",
+          {
+            "flag": "latency",
+            "value": "off"
+          },
+          "rb-api-004"
+        ],
+        [
+          "observe",
+          {
+            "check": "health",
+            "service": "api"
+          },
+          "rb-api-004"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "Injected API latency is enabled via the latency chaos flag, causing the API to respond successfully but with ~3s p95 latency; this single root cause explains the red API health signal and the observed",
+  "final_hypothesis_service": "api",
+  "memory_hits": [],
+  "rag_rounds": 1,
+  "guard_blocks": [],
+  "events": [
+    {
+      "id": 1,
+      "incident_id": "eval-no_memory-F10-v2-r1",
+      "ts": 1796603411.7283328,
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "health check failed"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "incident_id": "eval-no_memory-F10-v2-r1",
+      "ts": 1796603411.73628,
+      "kind": "signals",
+      "payload": {
+        "revision": 0,
+        "red": [
+          "api"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "service": "api",
+            "summary": "RED: p95 latency 3500ms",
+            "flagged": false,
+            "raw_ref": "eval-no_memory-F10-v2-r1:r0:health:api"
+          },
+          {
+            "source": "metrics",
+            "service": "api",
+            "summary": "error_rate=0, p95_ms=3500",
+            "flagged": false,
+            "raw_ref": "eval-no_memory-F10-v2-r1:r0:metrics:api"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "incident_id": "eval-no_memory-F10-v2-r1",
+      "ts": 1796603412.8467379,
+      "kind": "rag_round",
+      "payload": {
+        "round": 1,
+        "query": "api p95 latency 3500ms",
+        "service_filter": null,
+        "retrieved_ids": [
+          "rb-api-004",
+          "rb-worker-006",
+          "rb-redis-005",
+          "rb-db-005",
+          "rb-api-005"
+        ],
+        "quarantined_ids": [],
+        "relevant_ids": [
+          "rb-api-004"
+        ],
+        "sufficient": true,
+        "reason": "The incident is API p95 latency at 3500ms, which matches rb-api-004's symptom of p95 latency above 2s with slow but succeeding requests. That runbook includes a concrete least-invasive fix: disable the latency chaos flag via set_chaos_flag(flag=latency). The other chunks describe worker, redis, db, ",
+        "revision": 0
+      }
+    },
+    {
+      "id": 4,
+      "incident_id": "eval-no_memory-F10-v2-r1",
+      "ts": 1796603414.2216218,
+      "kind": "plan",
+      "payload": {
+        "revision": 0,
+        "hypothesis": {
+          "root_cause": "Injected API latency is enabled via the latency chaos flag, causing the API to respond successfully but with ~3s p95 latency; this single root cause explains the red API health signal and the observed",
+          "service": "api",
+          "confidence": 0.98,
+          "evidence": [
+            "API health is RED due to p95 latency 3500ms while error_rate remains 0, which matches a latency-only degradation.",
+            "Logs show successful 200 responses and a warning that the latency flag is set.",
+            "Runbook rb-api-004 states that when requests succeed but are about 3 s slower and the latency chaos flag is set, disable"
+          ]
+        },
+        "steps": [
+          {
+            "step_id": 1,
+            "action": "set_chaos_flag",
+            "params": {
+              "flag": "latency",
+              "value": "off"
+            },
+            "citation_chunk_id": "rb-api-004",
+            "expected_effect": "Disable the injected latency so API response times return to normal without restarting the service.",
+            "verify_check": "health",
+            "risk": "low"
+          },
+          {
+            "step_id": 2,
+            "action": "observe",
+            "params": {
+              "check": "health",
+              "service": "api"
+            },
+            "citation_chunk_id": "rb-api-004",
+            "expected_effect": "Confirm API p95 latency drops below the target threshold after the flag is disabled.",
+            "verify_check": "health",
+            "risk": "none"
+          }
+        ],
+        "dropped": 0
+      }
+    },
+    {
+      "id": 5,
+      "incident_id": "eval-no_memory-F10-v2-r1",
+      "ts": 1796603414.253864,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 1,
+        "action": "set_chaos_flag",
+        "params": {
+          "flag": "latency",
+          "value": "off"
+        },
+        "risk": "low",
+        "has_token": false
+      }
+    },
+    {
+      "id": 6,
+      "incident_id": "eval-no_memory-F10-v2-r1",
+      "ts": 1796603414.277395,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 1,
+        "status": "executed",
+        "reason": "sim: set_chaos_flag done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 7,
+      "incident_id": "eval-no_memory-F10-v2-r1",
+      "ts": 1796603414.2844028,
+      "kind": "verify",
+      "payload": {
+        "step_index": 0,
+        "green": true,
+        "stable_for_s": 0.0,
+        "checks": 1,
+        "red_services": [],
+        "elapsed_s": 1.0
+      }
+    },
+    {
+      "id": 8,
+      "incident_id": "eval-no_memory-F10-v2-r1",
+      "ts": 1796603414.289803,
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 2.56,
+        "root_cause": "Injected API latency is enabled via the latency chaos flag, causing the API to respond successfully but with ~3s p95 latency; this single root cause explains the red API health signal and the observed",
+        "actions": [
+          {
+            "step_id": 1,
+            "action": "set_chaos_flag",
+            "params": {
+              "flag": "latency",
+              "value": "off"
+            },
+            "citation_chunk_id": "rb-api-004",
+            "expected_effect": "Disable the injected latency so API response times return to normal without restarting the service.",
+            "verify_check": "health",
+            "risk": "low"
+          }
+        ],
+        "remembered": true,
+        "tokens": 2490,
+        "budget": {
+          "actions": 1,
+          "replans": 0,
+          "tokens": 2490,
+          "tokens_in": 2116,
+          "tokens_out": 374,
+          "llm_calls": 2
+        }
+      }
+    }
+  ],
+  "model": "gpt-5.4-mini-2026-03-17",
+  "finished_at": 1796603414.293529,
+  "recovered": true,
+  "root_cause_correct": true,
+  "collateral_actions": 0,
+  "collateral": [],
+  "actions_executed": 1,
+  "replans": 0,
+  "tokens_in": 2116,
+  "tokens_out": 374,
+  "tokens": 2490,
+  "llm_calls": 2,
+  "cost_usd": null
+}

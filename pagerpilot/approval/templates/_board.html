@@ -1,0 +1,25 @@
+{% if tiles %}
+<div class="tiles">
+  {% for t in tiles %}
+  <div class="tile {{ t.status }}"><span class="st">{{ t.status }}</span><b>{{ t.service }}</b><span class="muted">{{ t.detail }}</span></div>
+  {% endfor %}
+</div>
+{% endif %}
+{% set waiting = incidents | selectattr("status", "equalto", "awaiting_approval") | list %}
+{% if waiting %}
+<div class="card"><b>{{ waiting|length }} step(s) waiting for your approval:</b>
+  {% for i in waiting %} <a href="/incidents/{{ i.incident_id }}">{{ i.incident_id }}</a>{% endfor %}
+</div>
+{% endif %}
+<div class="panel">
+  <table>
+    <tr><th>Incident</th><th>Status</th><th>Title</th></tr>
+    {% for i in incidents %}
+    <tr><td class="mono"><a href="/incidents/{{ i.incident_id }}">{{ i.incident_id }}</a></td>
+        <td><span class="badge b-{{ i.status }}">{{ i.status | replace("_", " ") }}</span></td>
+        <td>{{ i.title }}</td></tr>
+    {% else %}
+    <tr><td colspan="3" class="muted">No incidents yet.</td></tr>
+    {% endfor %}
+  </table>
+</div>

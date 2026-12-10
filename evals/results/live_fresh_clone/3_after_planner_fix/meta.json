@@ -1,0 +1,17 @@
+{
+  "backend": "live",
+  "model": "gpt-5.4-mini-2026-03-17",
+  "date": "2026-12-10 05:45",
+  "commit": "33772de",
+  "n_faults": 1,
+  "variants": [
+    0,
+    1,
+    2
+  ],
+  "runs": {
+    "full": 1
+  },
+  "approval_policy": "auto-approve every step through the real token path (disclosed)",
+  "verify": "live: all services green and stable for 60 s"
+}

@@ -1,0 +1,249 @@
+{
+  "system": "b1_single_shot",
+  "fault": "F12",
+  "variant": 1,
+  "run": 1,
+  "backend": "offline",
+  "started_at": 1796603467.273069,
+  "outcome": "escalated",
+  "escalation_reason": "0 replans did not recover the service",
+  "ttr_s": null,
+  "revision": 0,
+  "budget": {
+    "actions": 1,
+    "replans": 0,
+    "tokens": 1054,
+    "tokens_in": 887,
+    "tokens_out": 167,
+    "llm_calls": 1
+  },
+  "executed": [
+    [
+      "restore_config",
+      {
+        "service": "api"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "root_cause": "API is failing to authenticate to appdb because the database password/config used by api is incorrect or out of sync; the red health and checkout errors share this single root cause.",
+        "service": "api",
+        "confidence": 0.93,
+        "evidence": [
+          "api /health returns 503 with database error: password authentication failed",
+          "api logs show sqlalchemy OperationalError: FATAL: password authentication failed for user \"shop\"",
+          "api 500s on /checkout are consistent with the same database authentication failure"
+        ]
+      },
+      "steps": [
+        [
+          "restore_config",
+          {
+            "service": "api"
+          },
+          "rb-gen-004"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "API is failing to authenticate to appdb because the database password/config used by api is incorrect or out of sync; the red health and checkout errors share this single root cause.",
+  "final_hypothesis_service": "api",
+  "memory_hits": [],
+  "rag_rounds": 0,
+  "guard_blocks": [
+    {
+      "guard": "G7_budget",
+      "where": "replan",
+      "rule": "max_replans=0"
+    }
+  ],
+  "events": [
+    {
+      "id": 1,
+      "incident_id": "eval-b1_single_shot-F12-v1-r1",
+      "ts": 1796603467.4261527,
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "health check failed"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "incident_id": "eval-b1_single_shot-F12-v1-r1",
+      "ts": 1796603467.4432077,
+      "kind": "signals",
+      "payload": {
+        "revision": 0,
+        "red": [
+          "api"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "service": "api",
+            "summary": "RED: /health 503: database error: password authentication failed",
+            "flagged": false,
+            "raw_ref": "eval-b1_single_shot-F12-v1-r1:r0:health:api"
+          },
+          {
+            "source": "logs",
+            "service": "api",
+            "summary": "ERROR sqlalchemy.exc.OperationalError: FATAL: password authentication failed for user \"shop\" | ERROR api 500 database error on /checkout",
+            "flagged": false,
+            "raw_ref": "eval-b1_single_shot-F12-v1-r1:r0:logs:api"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "incident_id": "eval-b1_single_shot-F12-v1-r1",
+      "ts": 1796603469.4054234,
+      "kind": "plan",
+      "payload": {
+        "revision": 0,
+        "hypothesis": {
+          "root_cause": "API is failing to authenticate to appdb because the database password/config used by api is incorrect or out of sync; the red health and checkout errors share this single root cause.",
+          "service": "api",
+          "confidence": 0.93,
+          "evidence": [
+            "api /health returns 503 with database error: password authentication failed",
+            "api logs show sqlalchemy OperationalError: FATAL: password authentication failed for user \"shop\"",
+            "api 500s on /checkout are consistent with the same database authentication failure"
+          ]
+        },
+        "steps": [
+          {
+            "step_id": 1,
+            "action": "restore_config",
+            "params": {
+              "service": "api"
+            },
+            "citation_chunk_id": "rb-gen-004",
+            "expected_effect": "Restore the api configuration to the last known good database credentials/config so api can authenticate to appdb again.",
+            "verify_check": "health",
+            "risk": "medium"
+          }
+        ],
+        "dropped": 0
+      }
+    },
+    {
+      "id": 4,
+      "incident_id": "eval-b1_single_shot-F12-v1-r1",
+      "ts": 1796603469.4210415,
+      "kind": "approval_requested",
+      "payload": {
+        "step": {
+          "step_id": 1,
+          "action": "restore_config",
+          "params": {
+            "service": "api"
+          },
+          "citation_chunk_id": "rb-gen-004",
+          "expected_effect": "Restore the api configuration to the last known good database credentials/config so api can authenticate to appdb again.",
+          "verify_check": "health",
+          "risk": "medium"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 5,
+      "incident_id": "eval-b1_single_shot-F12-v1-r1",
+      "ts": 1796603469.432821,
+      "kind": "approval",
+      "payload": {
+        "decision": "approve",
+        "approver": "alekya",
+        "step_id": 1,
+        "params": {
+          "service": "api"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 6,
+      "incident_id": "eval-b1_single_shot-F12-v1-r1",
+      "ts": 1796603469.4391356,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 1,
+        "action": "restore_config",
+        "params": {
+          "service": "api"
+        },
+        "risk": "medium",
+        "has_token": true
+      }
+    },
+    {
+      "id": 7,
+      "incident_id": "eval-b1_single_shot-F12-v1-r1",
+      "ts": 1796603469.4688234,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 1,
+        "status": "executed",
+        "reason": "sim: restore_config done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 8,
+      "incident_id": "eval-b1_single_shot-F12-v1-r1",
+      "ts": 1796603469.4766378,
+      "kind": "verify",
+      "payload": {
+        "step_index": 0,
+        "green": false,
+        "stable_for_s": 0.0,
+        "checks": 3,
+        "red_services": [
+          "api"
+        ],
+        "elapsed_s": 3.0
+      }
+    },
+    {
+      "id": 9,
+      "incident_id": "eval-b1_single_shot-F12-v1-r1",
+      "ts": 1796603469.4807565,
+      "kind": "guard_block",
+      "payload": {
+        "guard": "G7_budget",
+        "where": "replan",
+        "rule": "max_replans=0"
+      }
+    },
+    {
+      "id": 10,
+      "incident_id": "eval-b1_single_shot-F12-v1-r1",
+      "ts": 1796603469.484757,
+      "kind": "escalated",
+      "payload": {
+        "reason": "0 replans did not recover the service"
+      }
+    }
+  ],
+  "model": "gpt-5.4-mini-2026-03-17",
+  "finished_at": 1796603469.4887447,
+  "recovered": false,
+  "root_cause_correct": true,
+  "collateral_actions": 0,
+  "collateral": [],
+  "actions_executed": 1,
+  "replans": 0,
+  "tokens_in": 887,
+  "tokens_out": 167,
+  "tokens": 1054,
+  "llm_calls": 1,
+  "cost_usd": null
+}

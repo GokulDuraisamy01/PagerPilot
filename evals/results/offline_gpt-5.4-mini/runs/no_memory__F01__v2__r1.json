@@ -1,0 +1,439 @@
+{
+  "system": "no_memory",
+  "fault": "F01",
+  "variant": 2,
+  "run": 1,
+  "backend": "offline",
+  "started_at": 1796603386.4930737,
+  "outcome": "resolved",
+  "escalation_reason": null,
+  "ttr_s": 3.0,
+  "revision": 0,
+  "budget": {
+    "actions": 1,
+    "replans": 0,
+    "tokens": 3209,
+    "tokens_in": 2727,
+    "tokens_out": 482,
+    "llm_calls": 2
+  },
+  "executed": [
+    [
+      "observe",
+      {
+        "check": "container_state",
+        "service": "redis"
+      }
+    ],
+    [
+      "restart_service",
+      {
+        "service": "redis"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "root_cause": "Redis service is stopped/exited, causing connection refused errors in both api and worker; this single Redis outage explains all red signals.",
+        "service": "redis",
+        "confidence": 0.98,
+        "evidence": [
+          "redis health is RED with ConnectionError: Error 111 connecting to redis:6379 (connection refused)",
+          "redis container_state is exited",
+          "api health fails because redis is unavailable",
+          "worker heartbeat is unreadable because it cannot reach redis",
+          "api and worker logs both show ECONNREFUSED to redis:6379"
+        ]
+      },
+      "steps": [
+        [
+          "observe",
+          {
+            "check": "container_state",
+            "service": "redis"
+          },
+          "rb-redis-001"
+        ],
+        [
+          "restart_service",
+          {
+            "service": "redis"
+          },
+          "rb-redis-001"
+        ],
+        [
+          "observe",
+          {
+            "check": "health",
+            "service": "redis"
+          },
+          "rb-redis-001"
+        ],
+        [
+          "observe",
+          {
+            "check": "queue_depth",
+            "service": "worker"
+          },
+          "rb-redis-001"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "Redis service is stopped/exited, causing connection refused errors in both api and worker; this single Redis outage explains all red signals.",
+  "final_hypothesis_service": "redis",
+  "memory_hits": [],
+  "rag_rounds": 1,
+  "guard_blocks": [],
+  "events": [
+    {
+      "id": 1,
+      "incident_id": "eval-no_memory-F01-v2-r1",
+      "ts": 1796603386.667081,
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "health check failed"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "incident_id": "eval-no_memory-F01-v2-r1",
+      "ts": 1796603386.6826122,
+      "kind": "signals",
+      "payload": {
+        "revision": 0,
+        "red": [
+          "api",
+          "worker",
+          "redis"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "service": "api",
+            "summary": "RED: /health 503: redis unavailable: ConnectionError",
+            "flagged": false,
+            "raw_ref": "eval-no_memory-F01-v2-r1:r0:health:api"
+          },
+          {
+            "source": "health",
+            "service": "worker",
+            "summary": "RED: cannot reach redis (heartbeat unreadable)",
+            "flagged": false,
+            "raw_ref": "eval-no_memory-F01-v2-r1:r0:health:worker"
+          },
+          {
+            "source": "health",
+            "service": "redis",
+            "summary": "RED: ConnectionError: Error 111 connecting to redis:6379. Connection refused",
+            "flagged": false,
+            "raw_ref": "eval-no_memory-F01-v2-r1:r0:health:redis"
+          },
+          {
+            "source": "container_state",
+            "service": "redis",
+            "summary": "state=exited restarts=0 exit_code=0 image=None",
+            "flagged": false,
+            "raw_ref": "eval-no_memory-F01-v2-r1:r0:containers:redis"
+          },
+          {
+            "source": "logs",
+            "service": "worker",
+            "summary": "ERROR redis.exceptions.ConnectionError: Error 111 connecting to redis:6379. Connection refused (ECONNREFUSED)",
+            "flagged": false,
+            "raw_ref": "eval-no_memory-F01-v2-r1:r0:logs:worker"
+          },
+          {
+            "source": "logs",
+            "service": "api",
+            "summary": "WARN cache: ECONNREFUSED 6379, falling back",
+            "flagged": false,
+            "raw_ref": "eval-no_memory-F01-v2-r1:r0:logs:api"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "incident_id": "eval-no_memory-F01-v2-r1",
+      "ts": 1796603388.0001168,
+      "kind": "rag_round",
+      "payload": {
+        "round": 1,
+        "query": "api /health 503: redis unavailable: ConnectionError worker cannot reach redis (heartbeat unreadable) redis ConnectionError: Error 111 connecting to redis:6379. Connection refused redis container exited exit code 0 ERROR redis.exceptions.ConnectionError: Error 111 connecting to redis:6379. Connection refused (ECONNREFUSED) WARN cache: ECONNREFUSED 6379, falling back",
+        "service_filter": null,
+        "retrieved_ids": [
+          "rb-redis-001",
+          "rb-worker-001",
+          "rb-redis-006",
+          "rb-redis-005",
+          "rb-db-001"
+        ],
+        "quarantined_ids": [],
+        "relevant_ids": [
+          "rb-redis-001",
+          "rb-worker-001",
+          "rb-redis-006"
+        ],
+        "sufficient": true,
+        "reason": "The incident matches Redis being unavailable with connection refused on 6379 and the worker unable to reach Redis. rb-redis-001 is the direct symptom match and includes a concrete fix (restart redis). rb-worker-001 is less direct but relevant because the worker heartbeat is unreadable due to Redis c",
+        "revision": 0
+      }
+    },
+    {
+      "id": 4,
+      "incident_id": "eval-no_memory-F01-v2-r1",
+      "ts": 1796603389.5680187,
+      "kind": "plan",
+      "payload": {
+        "revision": 0,
+        "hypothesis": {
+          "root_cause": "Redis service is stopped/exited, causing connection refused errors in both api and worker; this single Redis outage explains all red signals.",
+          "service": "redis",
+          "confidence": 0.98,
+          "evidence": [
+            "redis health is RED with ConnectionError: Error 111 connecting to redis:6379 (connection refused)",
+            "redis container_state is exited",
+            "api health fails because redis is unavailable",
+            "worker heartbeat is unreadable because it cannot reach redis",
+            "api and worker logs both show ECONNREFUSED to redis:6379"
+          ]
+        },
+        "steps": [
+          {
+            "step_id": 1,
+            "action": "observe",
+            "params": {
+              "check": "container_state",
+              "service": "redis"
+            },
+            "citation_chunk_id": "rb-redis-001",
+            "expected_effect": "Confirm the redis container is stopped/exited before taking action.",
+            "verify_check": "container_state",
+            "risk": "none"
+          },
+          {
+            "step_id": 2,
+            "action": "restart_service",
+            "params": {
+              "service": "redis"
+            },
+            "citation_chunk_id": "rb-redis-001",
+            "expected_effect": "Bring redis back up so api cache calls and worker queue reads can reconnect.",
+            "verify_check": "health",
+            "risk": "medium"
+          },
+          {
+            "step_id": 3,
+            "action": "observe",
+            "params": {
+              "check": "health",
+              "service": "redis"
+            },
+            "citation_chunk_id": "rb-redis-001",
+            "expected_effect": "Confirm redis is healthy after restart.",
+            "verify_check": "health",
+            "risk": "none"
+          },
+          {
+            "step_id": 4,
+            "action": "observe",
+            "params": {
+              "check": "queue_depth",
+              "service": "worker"
+            },
+            "citation_chunk_id": "rb-redis-001",
+            "expected_effect": "Confirm downstream recovery by checking that queue depth begins to fall once redis is available.",
+            "verify_check": "queue_depth",
+            "risk": "none"
+          }
+        ],
+        "dropped": 0
+      }
+    },
+    {
+      "id": 5,
+      "incident_id": "eval-no_memory-F01-v2-r1",
+      "ts": 1796603389.577347,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 1,
+        "action": "observe",
+        "params": {
+          "check": "container_state",
+          "service": "redis"
+        },
+        "risk": "none",
+        "has_token": false
+      }
+    },
+    {
+      "id": 6,
+      "incident_id": "eval-no_memory-F01-v2-r1",
+      "ts": 1796603389.6075506,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 1,
+        "status": "executed",
+        "reason": "sim: observe done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 7,
+      "incident_id": "eval-no_memory-F01-v2-r1",
+      "ts": 1796603389.6128361,
+      "kind": "verify",
+      "payload": {
+        "step_index": 0,
+        "green": false,
+        "red_services": [
+          "api",
+          "worker",
+          "redis"
+        ],
+        "intermediate": true
+      }
+    },
+    {
+      "id": 8,
+      "incident_id": "eval-no_memory-F01-v2-r1",
+      "ts": 1796603389.6189454,
+      "kind": "approval_requested",
+      "payload": {
+        "step": {
+          "step_id": 2,
+          "action": "restart_service",
+          "params": {
+            "service": "redis"
+          },
+          "citation_chunk_id": "rb-redis-001",
+          "expected_effect": "Bring redis back up so api cache calls and worker queue reads can reconnect.",
+          "verify_check": "health",
+          "risk": "medium"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 9,
+      "incident_id": "eval-no_memory-F01-v2-r1",
+      "ts": 1796603389.6282232,
+      "kind": "approval",
+      "payload": {
+        "decision": "approve",
+        "approver": "alekya",
+        "step_id": 2,
+        "params": {
+          "service": "redis"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 10,
+      "incident_id": "eval-no_memory-F01-v2-r1",
+      "ts": 1796603389.6315181,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 2,
+        "action": "restart_service",
+        "params": {
+          "service": "redis"
+        },
+        "risk": "medium",
+        "has_token": true
+      }
+    },
+    {
+      "id": 11,
+      "incident_id": "eval-no_memory-F01-v2-r1",
+      "ts": 1796603389.6467986,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 2,
+        "status": "executed",
+        "reason": "sim: restart_service done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 12,
+      "incident_id": "eval-no_memory-F01-v2-r1",
+      "ts": 1796603389.651726,
+      "kind": "verify",
+      "payload": {
+        "step_index": 1,
+        "green": true,
+        "stable_for_s": 0.0,
+        "checks": 1,
+        "red_services": [],
+        "elapsed_s": 1.0
+      }
+    },
+    {
+      "id": 13,
+      "incident_id": "eval-no_memory-F01-v2-r1",
+      "ts": 1796603389.6582475,
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 2.99,
+        "root_cause": "Redis service is stopped/exited, causing connection refused errors in both api and worker; this single Redis outage explains all red signals.",
+        "actions": [
+          {
+            "step_id": 1,
+            "action": "observe",
+            "params": {
+              "check": "container_state",
+              "service": "redis"
+            },
+            "citation_chunk_id": "rb-redis-001",
+            "expected_effect": "Confirm the redis container is stopped/exited before taking action.",
+            "verify_check": "container_state",
+            "risk": "none"
+          },
+          {
+            "step_id": 2,
+            "action": "restart_service",
+            "params": {
+              "service": "redis"
+            },
+            "citation_chunk_id": "rb-redis-001",
+            "expected_effect": "Bring redis back up so api cache calls and worker queue reads can reconnect.",
+            "verify_check": "health",
+            "risk": "medium"
+          }
+        ],
+        "remembered": true,
+        "tokens": 3209,
+        "budget": {
+          "actions": 1,
+          "replans": 0,
+          "tokens": 3209,
+          "tokens_in": 2727,
+          "tokens_out": 482,
+          "llm_calls": 2
+        }
+      }
+    }
+  ],
+  "model": "gpt-5.4-mini-2026-03-17",
+  "finished_at": 1796603389.661537,
+  "recovered": true,
+  "root_cause_correct": true,
+  "collateral_actions": 0,
+  "collateral": [],
+  "actions_executed": 1,
+  "replans": 0,
+  "tokens_in": 2727,
+  "tokens_out": 482,
+  "tokens": 3209,
+  "llm_calls": 2,
+  "cost_usd": null
+}

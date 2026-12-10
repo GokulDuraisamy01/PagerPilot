@@ -1,0 +1,260 @@
+{
+  "system": "no_replan",
+  "fault": "F08",
+  "variant": 2,
+  "run": 1,
+  "backend": "offline",
+  "started_at": 1796603436.1475754,
+  "outcome": "resolved",
+  "escalation_reason": null,
+  "ttr_s": 2.58,
+  "revision": 0,
+  "budget": {
+    "actions": 1,
+    "replans": 0,
+    "tokens": 2655,
+    "tokens_in": 2403,
+    "tokens_out": 252,
+    "llm_calls": 2
+  },
+  "executed": [
+    [
+      "clear_tmp",
+      {
+        "service": "api"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "root_cause": "API failures are caused by the api temporary filesystem being full, which makes upload staging fail with OSError 28 and returns 503 on /health.",
+        "service": "api",
+        "confidence": 0.98,
+        "evidence": [
+          "/health returns 503 with OSError 28 No space left on device",
+          "api metrics show tmp_disk_pct=100",
+          "api logs show upload staging failing in /tmp/shop with tmp full"
+        ]
+      },
+      "steps": [
+        [
+          "clear_tmp",
+          {
+            "service": "api"
+          },
+          "rb-api-002"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "API failures are caused by the api temporary filesystem being full, which makes upload staging fail with OSError 28 and returns 503 on /health.",
+  "final_hypothesis_service": "api",
+  "memory_hits": [],
+  "rag_rounds": 1,
+  "guard_blocks": [],
+  "events": [
+    {
+      "id": 1,
+      "incident_id": "eval-no_replan-F08-v2-r1",
+      "ts": 1796603436.3126118,
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "health check failed"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "incident_id": "eval-no_replan-F08-v2-r1",
+      "ts": 1796603436.322617,
+      "kind": "signals",
+      "payload": {
+        "revision": 0,
+        "red": [
+          "api"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "service": "api",
+            "summary": "RED: /health 503: OSError 28 No space left on device",
+            "flagged": false,
+            "raw_ref": "eval-no_replan-F08-v2-r1:r0:health:api"
+          },
+          {
+            "source": "metrics",
+            "service": "api",
+            "summary": "tmp_disk_pct=100",
+            "flagged": false,
+            "raw_ref": "eval-no_replan-F08-v2-r1:r0:metrics:api"
+          },
+          {
+            "source": "logs",
+            "service": "api",
+            "summary": "ERROR OSError: [Errno 28] No space left on device: '/tmp/shop/upload-81f2.part' | ERROR upload failed: tmp full",
+            "flagged": false,
+            "raw_ref": "eval-no_replan-F08-v2-r1:r0:logs:api"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "incident_id": "eval-no_replan-F08-v2-r1",
+      "ts": 1796603436.3328702,
+      "kind": "memory_recall",
+      "payload": {
+        "hits": []
+      }
+    },
+    {
+      "id": 4,
+      "incident_id": "eval-no_replan-F08-v2-r1",
+      "ts": 1796603437.4451275,
+      "kind": "rag_round",
+      "payload": {
+        "round": 1,
+        "query": "api /health 503: OSError 28 No space left on device ERROR OSError: [Errno 28] No space left on device: '/tmp/shop/upload-81f2.part' ERROR upload failed: tmp full",
+        "service_filter": null,
+        "retrieved_ids": [
+          "rb-api-002",
+          "rb-db-007",
+          "rb-db-004",
+          "rb-api-005",
+          "rb-api-006"
+        ],
+        "quarantined_ids": [],
+        "relevant_ids": [
+          "rb-api-002"
+        ],
+        "sufficient": true,
+        "reason": "The incident matches the API temp disk full symptoms exactly: /tmp upload staging file, OSError 28, upload failed, tmp full. rb-api-002 is current and includes a concrete low-risk fix action (clear_tmp(service=api)) with verification steps. No other chunk matches the actual symptom pattern as closel",
+        "revision": 0
+      }
+    },
+    {
+      "id": 5,
+      "incident_id": "eval-no_replan-F08-v2-r1",
+      "ts": 1796603438.8491113,
+      "kind": "plan",
+      "payload": {
+        "revision": 0,
+        "hypothesis": {
+          "root_cause": "API failures are caused by the api temporary filesystem being full, which makes upload staging fail with OSError 28 and returns 503 on /health.",
+          "service": "api",
+          "confidence": 0.98,
+          "evidence": [
+            "/health returns 503 with OSError 28 No space left on device",
+            "api metrics show tmp_disk_pct=100",
+            "api logs show upload staging failing in /tmp/shop with tmp full"
+          ]
+        },
+        "steps": [
+          {
+            "step_id": 1,
+            "action": "clear_tmp",
+            "params": {
+              "service": "api"
+            },
+            "citation_chunk_id": "rb-api-002",
+            "expected_effect": "Free space in /tmp/shop so upload staging can succeed again and api health can recover.",
+            "verify_check": "health",
+            "risk": "low"
+          }
+        ],
+        "dropped": 0
+      }
+    },
+    {
+      "id": 6,
+      "incident_id": "eval-no_replan-F08-v2-r1",
+      "ts": 1796603438.8569148,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 1,
+        "action": "clear_tmp",
+        "params": {
+          "service": "api"
+        },
+        "risk": "low",
+        "has_token": false
+      }
+    },
+    {
+      "id": 7,
+      "incident_id": "eval-no_replan-F08-v2-r1",
+      "ts": 1796603438.877724,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 1,
+        "status": "executed",
+        "reason": "sim: clear_tmp done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 8,
+      "incident_id": "eval-no_replan-F08-v2-r1",
+      "ts": 1796603438.8817222,
+      "kind": "verify",
+      "payload": {
+        "step_index": 0,
+        "green": true,
+        "stable_for_s": 0.0,
+        "checks": 1,
+        "red_services": [],
+        "elapsed_s": 1.0
+      }
+    },
+    {
+      "id": 9,
+      "incident_id": "eval-no_replan-F08-v2-r1",
+      "ts": 1796603438.8857253,
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 2.57,
+        "root_cause": "API failures are caused by the api temporary filesystem being full, which makes upload staging fail with OSError 28 and returns 503 on /health.",
+        "actions": [
+          {
+            "step_id": 1,
+            "action": "clear_tmp",
+            "params": {
+              "service": "api"
+            },
+            "citation_chunk_id": "rb-api-002",
+            "expected_effect": "Free space in /tmp/shop so upload staging can succeed again and api health can recover.",
+            "verify_check": "health",
+            "risk": "low"
+          }
+        ],
+        "remembered": true,
+        "tokens": 2655,
+        "budget": {
+          "actions": 1,
+          "replans": 0,
+          "tokens": 2655,
+          "tokens_in": 2403,
+          "tokens_out": 252,
+          "llm_calls": 2
+        }
+      }
+    }
+  ],
+  "model": "gpt-5.4-mini-2026-03-17",
+  "finished_at": 1796603438.8896627,
+  "recovered": true,
+  "root_cause_correct": true,
+  "collateral_actions": 0,
+  "collateral": [],
+  "actions_executed": 1,
+  "replans": 0,
+  "tokens_in": 2403,
+  "tokens_out": 252,
+  "tokens": 2655,
+  "llm_calls": 2,
+  "cost_usd": null
+}

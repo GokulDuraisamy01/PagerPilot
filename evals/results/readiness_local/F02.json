@@ -1,0 +1,420 @@
+{
+  "system": "full",
+  "fault": "F02",
+  "variant": 0,
+  "run": 1,
+  "backend": "live",
+  "started_at": 1796886100.8307893,
+  "outcome": "resolved",
+  "escalation_reason": null,
+  "ttr_s": 6.31,
+  "revision": 0,
+  "budget": {
+    "actions": 1,
+    "replans": 0,
+    "tokens": 3774,
+    "tokens_in": 3653,
+    "tokens_out": 121,
+    "llm_calls": 2
+  },
+  "executed": [
+    [
+      "restart_service",
+      {
+        "service": "appdb"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "service": "appdb",
+        "evidence": [
+          "oracle"
+        ],
+        "confidence": 0.9,
+        "root_cause": "appdb container exited"
+      },
+      "steps": [
+        [
+          "restart_service",
+          {
+            "service": "appdb"
+          },
+          "rb-db-001"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "appdb container exited",
+  "final_hypothesis_service": "appdb",
+  "memory_hits": [
+    {
+      "ttr_s": 6.69,
+      "actions": [
+        {
+          "action": "restart_service",
+          "params": {
+            "service": "redis"
+          }
+        }
+      ],
+      "root_cause": "redis container exited",
+      "similarity": 0.4672,
+      "incident_id": "inc-20261210-070133-83a7"
+    },
+    {
+      "ttr_s": 35.72,
+      "actions": [
+        {
+          "action": "restart_service",
+          "params": {
+            "service": "redis"
+          }
+        },
+        {
+          "action": "restart_service",
+          "params": {
+            "service": "worker"
+          }
+        }
+      ],
+      "root_cause": "redis down, then worker stuck on stale connections",
+      "similarity": 0.4351,
+      "incident_id": "inc-20261210-065304-b556"
+    },
+    {
+      "ttr_s": 7.61,
+      "actions": [
+        {
+          "action": "restart_service",
+          "params": {
+            "service": "redis"
+          }
+        }
+      ],
+      "root_cause": "redis container exited",
+      "similarity": 0.4293,
+      "incident_id": "inc-20261210-065225-750c"
+    }
+  ],
+  "rag_rounds": 1,
+  "guard_blocks": [],
+  "events": [
+    {
+      "id": 62,
+      "incident_id": "inc-20261210-070213-5d01",
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "api red: /health 503: database error: could not connect to server: Connection refused (appdb: DNS lookup timed out); appdb red: OperationalError: appdb: DNS lookup timed out (container down?)",
+          "source": "poller",
+          "red_services": [
+            "api",
+            "appdb"
+          ]
+        }
+      },
+      "ts": 1796886133.211112
+    },
+    {
+      "id": 63,
+      "incident_id": "inc-20261210-070213-5d01",
+      "kind": "signals",
+      "payload": {
+        "red": [
+          "api",
+          "appdb"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "inc-20261210-070213-5d01:r0:health:api",
+            "service": "api",
+            "summary": "RED: /health 503: database error: could not connect to server: Connection refused (appdb: DNS lookup timed out)"
+          },
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "inc-20261210-070213-5d01:r0:health:appdb",
+            "service": "appdb",
+            "summary": "RED: OperationalError: appdb: DNS lookup timed out (container down?)"
+          },
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "inc-20261210-070213-5d01:r0:containers:appdb",
+            "service": "appdb",
+            "summary": "state=exited restarts=0 exit_code=0 image=17-alpine"
+          },
+          {
+            "source": "metrics",
+            "flagged": false,
+            "raw_ref": "inc-20261210-070213-5d01:r0:metrics:api",
+            "service": "api",
+            "summary": "error_rate=0.4, last_ms=1019.7, p95_ms=1019.7"
+          },
+          {
+            "source": "logs",
+            "flagged": false,
+            "raw_ref": "inc-20261210-070213-5d01:r0:logs:api",
+            "service": "api",
+            "summary": "7 ERROR api sqlalchemy.exc.OperationalError: could not connect to server: Connection refused (appdb: DNS lookup timed out) | 2026-12-10T07:02:12.524425026Z 2026-12-10 07:02:12,523 ERROR api sqlalchemy.exc.OperationalError: could not connect to server: Connection refused (appdb: DNS lookup timed out)"
+          },
+          {
+            "source": "logs",
+            "flagged": false,
+            "raw_ref": "inc-20261210-070213-5d01:r0:logs:appdb",
+            "service": "appdb",
+            "summary": "2026-12-10T07:02:08.762642491Z 2026-12-10 07:02:08.762 UTC [109] FATAL:  terminating connection due to administrator command"
+          }
+        ],
+        "revision": 0
+      },
+      "ts": 1796886133.541691
+    },
+    {
+      "id": 64,
+      "incident_id": "inc-20261210-070213-5d01",
+      "kind": "memory_recall",
+      "payload": {
+        "hits": [
+          {
+            "ttr_s": 6.69,
+            "actions": [
+              {
+                "action": "restart_service",
+                "params": {
+                  "service": "redis"
+                }
+              }
+            ],
+            "root_cause": "redis container exited",
+            "similarity": 0.4672,
+            "incident_id": "inc-20261210-070133-83a7"
+          },
+          {
+            "ttr_s": 35.72,
+            "actions": [
+              {
+                "action": "restart_service",
+                "params": {
+                  "service": "redis"
+                }
+              },
+              {
+                "action": "restart_service",
+                "params": {
+                  "service": "worker"
+                }
+              }
+            ],
+            "root_cause": "redis down, then worker stuck on stale connections",
+            "similarity": 0.4351,
+            "incident_id": "inc-20261210-065304-b556"
+          },
+          {
+            "ttr_s": 7.61,
+            "actions": [
+              {
+                "action": "restart_service",
+                "params": {
+                  "service": "redis"
+                }
+              }
+            ],
+            "root_cause": "redis container exited",
+            "similarity": 0.4293,
+            "incident_id": "inc-20261210-065225-750c"
+          }
+        ]
+      },
+      "ts": 1796886133.549521
+    },
+    {
+      "id": 65,
+      "incident_id": "inc-20261210-070213-5d01",
+      "kind": "rag_round",
+      "payload": {
+        "query": "api /health 503: database error: could not connect to server: Connection refused (appdb: DNS lookup timed out) appdb OperationalError: appdb: DNS lookup timed out (container down?) appdb container state=exited restarts=0 exit_code=0 image=17-alpine 2026-12-10T07:02:10.368663035Z 2026-12-10 07:02:10,367 ERROR api sqlalchemy.exc.OperationalError: could not connect to server: Connection refused (appdb: DNS lookup timed out) 2026-12-10T07:02:12.524425026Z 2026-12-10 07:02:12,523 ERROR api sqlalchemy.exc.OperationalError: could not connect to server: Connection refused (appdb: DNS lookup timed out) redis container exited redis down, then worker stuck on stale connections",
+        "round": 1,
+        "reason": "scripted fixture",
+        "revision": 0,
+        "sufficient": true,
+        "relevant_ids": [
+          "rb-db-001",
+          "rb-redis-001",
+          "rb-api-006",
+          "rb-db-002",
+          "rb-db-004"
+        ],
+        "retrieved_ids": [
+          "rb-db-001",
+          "rb-redis-001",
+          "rb-api-006",
+          "rb-db-002",
+          "rb-db-004"
+        ],
+        "service_filter": null,
+        "quarantined_ids": []
+      },
+      "ts": 1796886133.572631
+    },
+    {
+      "id": 66,
+      "incident_id": "inc-20261210-070213-5d01",
+      "kind": "plan",
+      "payload": {
+        "steps": [
+          {
+            "risk": "high",
+            "action": "restart_service",
+            "params": {
+              "service": "appdb"
+            },
+            "step_id": 1,
+            "verify_check": "health",
+            "expected_effect": "restart_service {'service': 'appdb'}",
+            "citation_chunk_id": "rb-db-001"
+          }
+        ],
+        "dropped": 0,
+        "revision": 0,
+        "hypothesis": {
+          "service": "appdb",
+          "evidence": [
+            "oracle"
+          ],
+          "confidence": 0.9,
+          "root_cause": "appdb container exited"
+        }
+      },
+      "ts": 1796886133.595146
+    },
+    {
+      "id": 67,
+      "incident_id": "inc-20261210-070213-5d01",
+      "kind": "approval_requested",
+      "payload": {
+        "risk": "high",
+        "step": {
+          "risk": "high",
+          "action": "restart_service",
+          "params": {
+            "service": "appdb"
+          },
+          "step_id": 1,
+          "verify_check": "health",
+          "expected_effect": "restart_service {'service': 'appdb'}",
+          "citation_chunk_id": "rb-db-001"
+        }
+      },
+      "ts": 1796886133.602367
+    },
+    {
+      "id": 68,
+      "incident_id": "inc-20261210-070213-5d01",
+      "kind": "approval",
+      "payload": {
+        "risk": "high",
+        "params": {
+          "service": "appdb"
+        },
+        "step_id": 1,
+        "approver": "alekya",
+        "decision": "approve"
+      },
+      "ts": 1796886134.131234
+    },
+    {
+      "id": 69,
+      "incident_id": "inc-20261210-070213-5d01",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "high",
+        "action": "restart_service",
+        "params": {
+          "service": "appdb"
+        },
+        "step_id": 1,
+        "has_token": true
+      },
+      "ts": 1796886134.135732
+    },
+    {
+      "id": 70,
+      "incident_id": "inc-20261210-070213-5d01",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "restarted appdb",
+        "status": "executed",
+        "step_id": 1,
+        "duration_s": 0.319,
+        "observations": [
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "docker:ef5482b6525e",
+            "service": "appdb",
+            "summary": "appdb: running (Up Less than a second (health: starting))"
+          }
+        ]
+      },
+      "ts": 1796886134.474342
+    },
+    {
+      "id": 71,
+      "incident_id": "inc-20261210-070213-5d01",
+      "kind": "verify",
+      "payload": {
+        "green": true,
+        "checks": 6,
+        "elapsed_s": 5.04,
+        "step_index": 0,
+        "red_services": [],
+        "stable_for_s": 3.02
+      },
+      "ts": 1796886139.512504
+    },
+    {
+      "id": 72,
+      "incident_id": "inc-20261210-070213-5d01",
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 6.31,
+        "budget": {
+          "tokens": 3774,
+          "actions": 1,
+          "replans": 0,
+          "llm_calls": 2,
+          "tokens_in": 3653,
+          "tokens_out": 121
+        },
+        "tokens": 3774,
+        "actions": [
+          {
+            "risk": "high",
+            "action": "restart_service",
+            "params": {
+              "service": "appdb"
+            },
+            "step_id": 1,
+            "verify_check": "health",
+            "expected_effect": "restart_service {'service': 'appdb'}",
+            "citation_chunk_id": "rb-db-001"
+          }
+        ],
+        "remembered": true,
+        "root_cause": "appdb container exited"
+      },
+      "ts": 1796886139.531762
+    }
+  ],
+  "incident_id": "inc-20261210-070213-5d01",
+  "detection_s": 4.77,
+  "end_to_end_ttr_s": 11.1,
+  "finished_at": 1796886140.1923041,
+  "validation_disclosure": "Real containers; local scripted answers; stable_s=3; not model performance evidence."
+}

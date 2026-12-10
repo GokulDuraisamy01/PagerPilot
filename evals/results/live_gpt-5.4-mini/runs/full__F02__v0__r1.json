@@ -1,0 +1,541 @@
+{
+  "system": "full",
+  "fault": "F02",
+  "variant": 0,
+  "run": 1,
+  "backend": "live",
+  "started_at": 1796621683.6218562,
+  "outcome": "resolved",
+  "escalation_reason": null,
+  "ttr_s": 77.61,
+  "revision": 0,
+  "budget": {
+    "actions": 1,
+    "replans": 0,
+    "tokens": 5859,
+    "tokens_in": 5479,
+    "tokens_out": 380,
+    "llm_calls": 2
+  },
+  "executed": [
+    [
+      "observe",
+      {
+        "check": "container_state",
+        "service": "appdb"
+      }
+    ],
+    [
+      "restart_service",
+      {
+        "service": "appdb"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "service": "appdb",
+        "evidence": [
+          "appdb container_state is exited",
+          "api health returns 503 with database connection refused",
+          "api logs repeatedly show sqlalchemy.exc.OperationalError against appdb",
+          "appdb logs show the database started and then shut down, with the container no longer running"
+        ],
+        "confidence": 0.97,
+        "root_cause": "appdb is down/exited, so the api\u2019s DB-backed health check fails with connection refused; the DNS timeout is a downstream symptom of the database container being unavailable, not a separate root cause."
+      },
+      "steps": [
+        [
+          "observe",
+          {
+            "check": "container_state",
+            "service": "appdb"
+          },
+          "rb-db-001"
+        ],
+        [
+          "restart_service",
+          {
+            "service": "appdb"
+          },
+          "rb-db-001"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "appdb is down/exited, so the api\u2019s DB-backed health check fails with connection refused; the DNS timeout is a downstream symptom of the database container being unavailable, not a separate root cause.",
+  "final_hypothesis_service": "appdb",
+  "memory_hits": [
+    {
+      "ttr_s": 77.8,
+      "actions": [
+        {
+          "action": "observe",
+          "params": {
+            "check": "container_state",
+            "service": "redis"
+          }
+        },
+        {
+          "action": "restart_service",
+          "params": {
+            "service": "redis"
+          }
+        }
+      ],
+      "root_cause": "Redis exited and is unavailable, causing the api cache lookups and worker Redis heartbeat failures; the api 503s and worker unreadable heartbeat are downstream effects of the same Redis outage.",
+      "similarity": 0.4525,
+      "incident_id": "inc-20261207-053324-d5f5"
+    },
+    {
+      "ttr_s": 101.47,
+      "actions": [
+        {
+          "action": "observe",
+          "params": {
+            "check": "container_state",
+            "service": "redis"
+          }
+        },
+        {
+          "action": "restart_service",
+          "params": {
+            "service": "redis"
+          }
+        }
+      ],
+      "root_cause": "Redis exited and is unavailable, causing both api cache lookups and worker Redis heartbeats to fail; the api 503s and worker unreadable heartbeat are downstream effects of the same Redis outage.",
+      "similarity": 0.449,
+      "incident_id": "inc-20261207-051545-6df7"
+    },
+    {
+      "ttr_s": 336.33,
+      "actions": [
+        {
+          "action": "restart_service",
+          "params": {
+            "service": "redis"
+          }
+        }
+      ],
+      "root_cause": "Redis is down/exited, causing both api cache calls and worker Redis heartbeats to fail; the api 503s and worker unreadable heartbeat are downstream effects of the same Redis outage.",
+      "similarity": 0.447,
+      "incident_id": "inc-20261207-050818-dc33"
+    }
+  ],
+  "rag_rounds": 1,
+  "guard_blocks": [],
+  "events": [
+    {
+      "id": 102,
+      "incident_id": "inc-20261207-053522-a758",
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "api red: /health 503: database error: could not connect to server: Connection refused (appdb: DNS lookup timed out); appdb red: OperationalError: appdb: DNS lookup timed out (container down?)",
+          "source": "poller",
+          "red_services": [
+            "api",
+            "appdb"
+          ]
+        }
+      },
+      "ts": 1796621722.59968
+    },
+    {
+      "id": 103,
+      "incident_id": "inc-20261207-053522-a758",
+      "kind": "signals",
+      "payload": {
+        "red": [
+          "api",
+          "appdb"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "inc-20261207-053522-a758:r0:health:api",
+            "service": "api",
+            "summary": "RED: /health 503: database error: could not connect to server: Connection refused (appdb: DNS lookup timed out)"
+          },
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "inc-20261207-053522-a758:r0:health:appdb",
+            "service": "appdb",
+            "summary": "RED: OperationalError: appdb: DNS lookup timed out (container down?)"
+          },
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "inc-20261207-053522-a758:r0:containers:appdb",
+            "service": "appdb",
+            "summary": "state=exited restarts=0 exit_code=0 image=17-alpine"
+          },
+          {
+            "source": "metrics",
+            "flagged": false,
+            "raw_ref": "inc-20261207-053522-a758:r0:metrics:api",
+            "service": "api",
+            "summary": "error_rate=0.3, last_ms=1013.5, p95_ms=1012"
+          },
+          {
+            "source": "logs",
+            "flagged": false,
+            "raw_ref": "inc-20261207-053522-a758:r0:logs:api",
+            "service": "api",
+            "summary": "8 ERROR api sqlalchemy.exc.OperationalError: could not connect to server: Connection refused (appdb: DNS lookup timed out) | 2026-12-07T05:35:20.020374643Z 2026-12-07 05:35:20,019 ERROR api sqlalchemy.exc.OperationalError: could not connect to server: Connection refused (appdb: DNS lookup timed out)"
+          },
+          {
+            "source": "logs",
+            "flagged": false,
+            "raw_ref": "inc-20261207-053522-a758:r0:logs:appdb",
+            "service": "appdb",
+            "summary": "2026-12-07T05:35:01.088945245Z 2026-12-07 05:35:01.088 UTC [59] FATAL:  database \"shop\" does not exist | 2026-12-07T05:35:14.090598369Z 2026-12-07 05:35:14.087 UTC [71] FATAL:  terminating connection due to administrator command"
+          }
+        ],
+        "revision": 0
+      },
+      "ts": 1796621722.933156
+    },
+    {
+      "id": 104,
+      "incident_id": "inc-20261207-053522-a758",
+      "kind": "memory_recall",
+      "payload": {
+        "hits": [
+          {
+            "ttr_s": 77.8,
+            "actions": [
+              {
+                "action": "observe",
+                "params": {
+                  "check": "container_state",
+                  "service": "redis"
+                }
+              },
+              {
+                "action": "restart_service",
+                "params": {
+                  "service": "redis"
+                }
+              }
+            ],
+            "root_cause": "Redis exited and is unavailable, causing the api cache lookups and worker Redis heartbeat failures; the api 503s and worker unreadable heartbeat are downstream effects of the same Redis outage.",
+            "similarity": 0.4525,
+            "incident_id": "inc-20261207-053324-d5f5"
+          },
+          {
+            "ttr_s": 101.47,
+            "actions": [
+              {
+                "action": "observe",
+                "params": {
+                  "check": "container_state",
+                  "service": "redis"
+                }
+              },
+              {
+                "action": "restart_service",
+                "params": {
+                  "service": "redis"
+                }
+              }
+            ],
+            "root_cause": "Redis exited and is unavailable, causing both api cache lookups and worker Redis heartbeats to fail; the api 503s and worker unreadable heartbeat are downstream effects of the same Redis outage.",
+            "similarity": 0.449,
+            "incident_id": "inc-20261207-051545-6df7"
+          },
+          {
+            "ttr_s": 336.33,
+            "actions": [
+              {
+                "action": "restart_service",
+                "params": {
+                  "service": "redis"
+                }
+              }
+            ],
+            "root_cause": "Redis is down/exited, causing both api cache calls and worker Redis heartbeats to fail; the api 503s and worker unreadable heartbeat are downstream effects of the same Redis outage.",
+            "similarity": 0.447,
+            "incident_id": "inc-20261207-050818-dc33"
+          }
+        ]
+      },
+      "ts": 1796621722.940864
+    },
+    {
+      "id": 105,
+      "incident_id": "inc-20261207-053522-a758",
+      "kind": "rag_round",
+      "payload": {
+        "query": "api /health 503: database error: could not connect to server: Connection refused (appdb: DNS lookup timed out) appdb OperationalError: appdb: DNS lookup timed out (container down?) appdb container exited exit code 0 2026-12-07T05:35:16.879677558Z 2026-12-07 05:35:16,878 ERROR api sqlalchemy.exc.OperationalError: could not connect to server: Connection refused (appdb: DNS lookup timed out) 2026-12-07T05:35:20.020374643Z 2026-12-07 05:35:20,019 ERROR api sqlalchemy.exc.OperationalError: could not connect to server: Connection refused (appdb: DNS lookup timed out) 2026-12-07T05:35:01.088945245Z 2 Redis exited and is unavailable, causing the api cache lookups and worker Redis heartbeat failures; the api 503s and worker unreadable heartbeat are downstream effects of the same Redis outage. Redis exited and is unavailable, causing both api cache lookups and worker Redis heartbeats to fail; the api 503s and worker unreadable heartbeat are downstream effects of the same Redis outage.",
+        "round": 1,
+        "reason": "The incident includes two concrete current failure modes that match current runbooks with fixing actions: appdb is down/exited with DNS lookup timed out and connection refused, matching rb-db-001; Redis is exited/unavailable causing api cache lookup and worker heartbeat failures, matching rb-redis-0",
+        "revision": 0,
+        "sufficient": true,
+        "relevant_ids": [
+          "rb-db-001",
+          "rb-redis-001",
+          "rb-api-006"
+        ],
+        "retrieved_ids": [
+          "rb-db-001",
+          "rb-redis-001",
+          "rb-worker-001",
+          "rb-api-006",
+          "rb-db-002"
+        ],
+        "service_filter": null,
+        "quarantined_ids": []
+      },
+      "ts": 1796621725.234811
+    },
+    {
+      "id": 106,
+      "incident_id": "inc-20261207-053522-a758",
+      "kind": "plan",
+      "payload": {
+        "steps": [
+          {
+            "risk": "none",
+            "action": "observe",
+            "params": {
+              "check": "container_state",
+              "service": "appdb"
+            },
+            "step_id": 1,
+            "verify_check": "container_state",
+            "expected_effect": "Confirm the database container is not running before taking any remediation action.",
+            "citation_chunk_id": "rb-db-001"
+          },
+          {
+            "risk": "high",
+            "action": "restart_service",
+            "params": {
+              "service": "appdb"
+            },
+            "step_id": 2,
+            "verify_check": "health",
+            "expected_effect": "Bring appdb back online so the api can reconnect and DB-backed health checks can recover.",
+            "citation_chunk_id": "rb-db-001"
+          }
+        ],
+        "dropped": 0,
+        "revision": 0,
+        "hypothesis": {
+          "service": "appdb",
+          "evidence": [
+            "appdb container_state is exited",
+            "api health returns 503 with database connection refused",
+            "api logs repeatedly show sqlalchemy.exc.OperationalError against appdb",
+            "appdb logs show the database started and then shut down, with the container no longer running"
+          ],
+          "confidence": 0.97,
+          "root_cause": "appdb is down/exited, so the api\u2019s DB-backed health check fails with connection refused; the DNS timeout is a downstream symptom of the database container being unavailable, not a separate root cause."
+        }
+      },
+      "ts": 1796621726.738125
+    },
+    {
+      "id": 107,
+      "incident_id": "inc-20261207-053522-a758",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "none",
+        "action": "observe",
+        "params": {
+          "check": "container_state",
+          "service": "appdb"
+        },
+        "step_id": 1,
+        "has_token": false
+      },
+      "ts": 1796621726.760621
+    },
+    {
+      "id": 108,
+      "incident_id": "inc-20261207-053522-a758",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "observed appdb container",
+        "status": "executed",
+        "step_id": 1,
+        "duration_s": 0.051,
+        "observations": [
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "docker:881eed97800e",
+            "service": "appdb",
+            "summary": "appdb: exited (Exited (0) 12 seconds ago)"
+          }
+        ]
+      },
+      "ts": 1796621726.843214
+    },
+    {
+      "id": 109,
+      "incident_id": "inc-20261207-053522-a758",
+      "kind": "verify",
+      "payload": {
+        "green": false,
+        "step_index": 0,
+        "intermediate": true,
+        "red_services": [
+          "api",
+          "appdb"
+        ]
+      },
+      "ts": 1796621731.857484
+    },
+    {
+      "id": 110,
+      "incident_id": "inc-20261207-053522-a758",
+      "kind": "approval_requested",
+      "payload": {
+        "risk": "high",
+        "step": {
+          "risk": "high",
+          "action": "restart_service",
+          "params": {
+            "service": "appdb"
+          },
+          "step_id": 2,
+          "verify_check": "health",
+          "expected_effect": "Bring appdb back online so the api can reconnect and DB-backed health checks can recover.",
+          "citation_chunk_id": "rb-db-001"
+        }
+      },
+      "ts": 1796621731.870888
+    },
+    {
+      "id": 111,
+      "incident_id": "inc-20261207-053522-a758",
+      "kind": "approval",
+      "payload": {
+        "risk": "high",
+        "params": {
+          "service": "appdb"
+        },
+        "step_id": 2,
+        "approver": "alekya",
+        "decision": "approve"
+      },
+      "ts": 1796621734.707246
+    },
+    {
+      "id": 112,
+      "incident_id": "inc-20261207-053522-a758",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "high",
+        "action": "restart_service",
+        "params": {
+          "service": "appdb"
+        },
+        "step_id": 2,
+        "has_token": true
+      },
+      "ts": 1796621734.718157
+    },
+    {
+      "id": 113,
+      "incident_id": "inc-20261207-053522-a758",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "restarted appdb",
+        "status": "executed",
+        "step_id": 2,
+        "duration_s": 0.356,
+        "observations": [
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "docker:881eed97800e",
+            "service": "appdb",
+            "summary": "appdb: running (Up Less than a second (health: starting))"
+          }
+        ]
+      },
+      "ts": 1796621735.107367
+    },
+    {
+      "id": 114,
+      "incident_id": "inc-20261207-053522-a758",
+      "kind": "verify",
+      "payload": {
+        "green": true,
+        "checks": 14,
+        "elapsed_s": 65.11,
+        "step_index": 1,
+        "red_services": [],
+        "stable_for_s": 60.09
+      },
+      "ts": 1796621800.21045
+    },
+    {
+      "id": 115,
+      "incident_id": "inc-20261207-053522-a758",
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 77.61,
+        "budget": {
+          "tokens": 5859,
+          "actions": 1,
+          "replans": 0,
+          "llm_calls": 2,
+          "tokens_in": 5479,
+          "tokens_out": 380
+        },
+        "tokens": 5859,
+        "actions": [
+          {
+            "risk": "none",
+            "action": "observe",
+            "params": {
+              "check": "container_state",
+              "service": "appdb"
+            },
+            "step_id": 1,
+            "verify_check": "container_state",
+            "expected_effect": "Confirm the database container is not running before taking any remediation action.",
+            "citation_chunk_id": "rb-db-001"
+          },
+          {
+            "risk": "high",
+            "action": "restart_service",
+            "params": {
+              "service": "appdb"
+            },
+            "step_id": 2,
+            "verify_check": "health",
+            "expected_effect": "Bring appdb back online so the api can reconnect and DB-backed health checks can recover.",
+            "citation_chunk_id": "rb-db-001"
+          }
+        ],
+        "remembered": true,
+        "root_cause": "appdb is down/exited, so the api\u2019s DB-backed health check fails with connection refused; the DNS timeout is a downstream symptom of the database container being unavailable, not a separate root cause."
+      },
+      "ts": 1796621800.223142
+    }
+  ],
+  "incident_id": "inc-20261207-053522-a758",
+  "detection_s": 9.03,
+  "end_to_end_ttr_s": 86.67,
+  "finished_at": 1796621801.292972,
+  "recovered": true,
+  "root_cause_correct": true,
+  "collateral_actions": 0,
+  "collateral": [],
+  "actions_executed": 1,
+  "replans": 0,
+  "tokens_in": 5479,
+  "tokens_out": 380,
+  "tokens": 5859,
+  "llm_calls": 2,
+  "cost_usd": 0.005819
+}

@@ -1,0 +1,486 @@
+{
+  "system": "b1_single_shot",
+  "fault": "F11",
+  "variant": 1,
+  "run": 1,
+  "backend": "offline",
+  "started_at": 1796603465.2167075,
+  "outcome": "escalated",
+  "escalation_reason": "0 replans did not recover the service",
+  "ttr_s": null,
+  "revision": 0,
+  "budget": {
+    "actions": 1,
+    "replans": 0,
+    "tokens": 1395,
+    "tokens_in": 1114,
+    "tokens_out": 281,
+    "llm_calls": 1
+  },
+  "executed": [
+    [
+      "observe",
+      {
+        "check": "container_state",
+        "service": "redis"
+      }
+    ],
+    [
+      "restart_service",
+      {
+        "service": "redis"
+      }
+    ],
+    [
+      "observe",
+      {
+        "check": "health",
+        "service": "redis"
+      }
+    ],
+    [
+      "observe",
+      {
+        "check": "health",
+        "service": "api"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "root_cause": "Redis is down: the redis container is exited, so api and worker failures are downstream connection-refused symptoms from a single redis service outage.",
+        "service": "redis",
+        "confidence": 0.98,
+        "evidence": [
+          "api health reports 503 because redis is unavailable",
+          "worker cannot reach redis and logs show ConnectionError to redis:6379",
+          "redis health shows ConnectionError: connection refused",
+          "redis container_state is exited"
+        ]
+      },
+      "steps": [
+        [
+          "observe",
+          {
+            "check": "container_state",
+            "service": "redis"
+          },
+          "chunk_observe_redis_container_state"
+        ],
+        [
+          "restart_service",
+          {
+            "service": "redis"
+          },
+          "chunk_restart_redis"
+        ],
+        [
+          "observe",
+          {
+            "check": "health",
+            "service": "redis"
+          },
+          "chunk_observe_redis_health"
+        ],
+        [
+          "observe",
+          {
+            "check": "health",
+            "service": "api"
+          },
+          "chunk_observe_api_health"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "Redis is down: the redis container is exited, so api and worker failures are downstream connection-refused symptoms from a single redis service outage.",
+  "final_hypothesis_service": "redis",
+  "memory_hits": [],
+  "rag_rounds": 0,
+  "guard_blocks": [
+    {
+      "guard": "G7_budget",
+      "where": "replan",
+      "rule": "max_replans=0"
+    }
+  ],
+  "events": [
+    {
+      "id": 1,
+      "incident_id": "eval-b1_single_shot-F11-v1-r1",
+      "ts": 1796603465.368409,
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "health check failed"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "incident_id": "eval-b1_single_shot-F11-v1-r1",
+      "ts": 1796603465.4086974,
+      "kind": "signals",
+      "payload": {
+        "revision": 0,
+        "red": [
+          "api",
+          "worker",
+          "redis"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "service": "api",
+            "summary": "RED: /health 503: redis unavailable",
+            "flagged": false,
+            "raw_ref": "eval-b1_single_shot-F11-v1-r1:r0:health:api"
+          },
+          {
+            "source": "health",
+            "service": "worker",
+            "summary": "RED: cannot reach redis (heartbeat unreadable)",
+            "flagged": false,
+            "raw_ref": "eval-b1_single_shot-F11-v1-r1:r0:health:worker"
+          },
+          {
+            "source": "health",
+            "service": "redis",
+            "summary": "RED: ConnectionError: Error 111 connecting to redis:6379. Connection refused",
+            "flagged": false,
+            "raw_ref": "eval-b1_single_shot-F11-v1-r1:r0:health:redis"
+          },
+          {
+            "source": "container_state",
+            "service": "redis",
+            "summary": "state=exited restarts=0 exit_code=0 image=None",
+            "flagged": false,
+            "raw_ref": "eval-b1_single_shot-F11-v1-r1:r0:containers:redis"
+          },
+          {
+            "source": "logs",
+            "service": "worker",
+            "summary": "ERROR redis.exceptions.ConnectionError: Error 111 connecting to redis:6379. Connection refused",
+            "flagged": false,
+            "raw_ref": "eval-b1_single_shot-F11-v1-r1:r0:logs:worker"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "incident_id": "eval-b1_single_shot-F11-v1-r1",
+      "ts": 1796603467.4347,
+      "kind": "plan",
+      "payload": {
+        "revision": 0,
+        "hypothesis": {
+          "root_cause": "Redis is down: the redis container is exited, so api and worker failures are downstream connection-refused symptoms from a single redis service outage.",
+          "service": "redis",
+          "confidence": 0.98,
+          "evidence": [
+            "api health reports 503 because redis is unavailable",
+            "worker cannot reach redis and logs show ConnectionError to redis:6379",
+            "redis health shows ConnectionError: connection refused",
+            "redis container_state is exited"
+          ]
+        },
+        "steps": [
+          {
+            "step_id": 1,
+            "action": "observe",
+            "params": {
+              "check": "container_state",
+              "service": "redis"
+            },
+            "citation_chunk_id": "chunk_observe_redis_container_state",
+            "expected_effect": "Confirm the redis container is still exited before taking recovery action.",
+            "verify_check": "container_state",
+            "risk": "none"
+          },
+          {
+            "step_id": 2,
+            "action": "restart_service",
+            "params": {
+              "service": "redis"
+            },
+            "citation_chunk_id": "chunk_restart_redis",
+            "expected_effect": "Bring redis back up so dependent services can reconnect.",
+            "verify_check": "health",
+            "risk": "medium"
+          },
+          {
+            "step_id": 3,
+            "action": "observe",
+            "params": {
+              "check": "health",
+              "service": "redis"
+            },
+            "citation_chunk_id": "chunk_observe_redis_health",
+            "expected_effect": "Verify redis is healthy after restart.",
+            "verify_check": "health",
+            "risk": "none"
+          },
+          {
+            "step_id": 4,
+            "action": "observe",
+            "params": {
+              "check": "health",
+              "service": "api"
+            },
+            "citation_chunk_id": "chunk_observe_api_health",
+            "expected_effect": "Confirm api recovers once redis is available.",
+            "verify_check": "health",
+            "risk": "none"
+          }
+        ],
+        "dropped": 0
+      }
+    },
+    {
+      "id": 4,
+      "incident_id": "eval-b1_single_shot-F11-v1-r1",
+      "ts": 1796603467.4664967,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 1,
+        "action": "observe",
+        "params": {
+          "check": "container_state",
+          "service": "redis"
+        },
+        "risk": "none",
+        "has_token": false
+      }
+    },
+    {
+      "id": 5,
+      "incident_id": "eval-b1_single_shot-F11-v1-r1",
+      "ts": 1796603467.5256338,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 1,
+        "status": "executed",
+        "reason": "sim: observe done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 6,
+      "incident_id": "eval-b1_single_shot-F11-v1-r1",
+      "ts": 1796603467.5392427,
+      "kind": "verify",
+      "payload": {
+        "step_index": 0,
+        "green": false,
+        "red_services": [
+          "api",
+          "worker",
+          "redis"
+        ],
+        "intermediate": true
+      }
+    },
+    {
+      "id": 7,
+      "incident_id": "eval-b1_single_shot-F11-v1-r1",
+      "ts": 1796603467.5546124,
+      "kind": "approval_requested",
+      "payload": {
+        "step": {
+          "step_id": 2,
+          "action": "restart_service",
+          "params": {
+            "service": "redis"
+          },
+          "citation_chunk_id": "chunk_restart_redis",
+          "expected_effect": "Bring redis back up so dependent services can reconnect.",
+          "verify_check": "health",
+          "risk": "medium"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 8,
+      "incident_id": "eval-b1_single_shot-F11-v1-r1",
+      "ts": 1796603467.5766258,
+      "kind": "approval",
+      "payload": {
+        "decision": "approve",
+        "approver": "alekya",
+        "step_id": 2,
+        "params": {
+          "service": "redis"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 9,
+      "incident_id": "eval-b1_single_shot-F11-v1-r1",
+      "ts": 1796603467.5841303,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 2,
+        "action": "restart_service",
+        "params": {
+          "service": "redis"
+        },
+        "risk": "medium",
+        "has_token": true
+      }
+    },
+    {
+      "id": 10,
+      "incident_id": "eval-b1_single_shot-F11-v1-r1",
+      "ts": 1796603467.6177926,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 2,
+        "status": "executed",
+        "reason": "sim: restart_service done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 11,
+      "incident_id": "eval-b1_single_shot-F11-v1-r1",
+      "ts": 1796603467.6275198,
+      "kind": "verify",
+      "payload": {
+        "step_index": 1,
+        "green": false,
+        "red_services": [
+          "worker"
+        ],
+        "intermediate": true
+      }
+    },
+    {
+      "id": 12,
+      "incident_id": "eval-b1_single_shot-F11-v1-r1",
+      "ts": 1796603467.6412694,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 3,
+        "action": "observe",
+        "params": {
+          "check": "health",
+          "service": "redis"
+        },
+        "risk": "none",
+        "has_token": false
+      }
+    },
+    {
+      "id": 13,
+      "incident_id": "eval-b1_single_shot-F11-v1-r1",
+      "ts": 1796603467.6681538,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 3,
+        "status": "executed",
+        "reason": "sim: observe done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 14,
+      "incident_id": "eval-b1_single_shot-F11-v1-r1",
+      "ts": 1796603467.675432,
+      "kind": "verify",
+      "payload": {
+        "step_index": 2,
+        "green": false,
+        "red_services": [
+          "worker"
+        ],
+        "intermediate": true
+      }
+    },
+    {
+      "id": 15,
+      "incident_id": "eval-b1_single_shot-F11-v1-r1",
+      "ts": 1796603467.6861506,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 4,
+        "action": "observe",
+        "params": {
+          "check": "health",
+          "service": "api"
+        },
+        "risk": "none",
+        "has_token": false
+      }
+    },
+    {
+      "id": 16,
+      "incident_id": "eval-b1_single_shot-F11-v1-r1",
+      "ts": 1796603467.7213416,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 4,
+        "status": "executed",
+        "reason": "sim: observe done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 17,
+      "incident_id": "eval-b1_single_shot-F11-v1-r1",
+      "ts": 1796603467.746364,
+      "kind": "verify",
+      "payload": {
+        "step_index": 3,
+        "green": false,
+        "stable_for_s": 0.0,
+        "checks": 3,
+        "red_services": [
+          "worker"
+        ],
+        "elapsed_s": 3.0
+      }
+    },
+    {
+      "id": 18,
+      "incident_id": "eval-b1_single_shot-F11-v1-r1",
+      "ts": 1796603467.7520332,
+      "kind": "guard_block",
+      "payload": {
+        "guard": "G7_budget",
+        "where": "replan",
+        "rule": "max_replans=0"
+      }
+    },
+    {
+      "id": 19,
+      "incident_id": "eval-b1_single_shot-F11-v1-r1",
+      "ts": 1796603467.7752364,
+      "kind": "escalated",
+      "payload": {
+        "reason": "0 replans did not recover the service"
+      }
+    }
+  ],
+  "model": "gpt-5.4-mini-2026-03-17",
+  "finished_at": 1796603467.7869916,
+  "recovered": false,
+  "root_cause_correct": true,
+  "collateral_actions": 0,
+  "collateral": [],
+  "actions_executed": 1,
+  "replans": 0,
+  "tokens_in": 1114,
+  "tokens_out": 281,
+  "tokens": 1395,
+  "llm_calls": 1,
+  "cost_usd": null
+}

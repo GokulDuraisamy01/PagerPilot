@@ -1,0 +1,480 @@
+{
+  "system": "full",
+  "fault": "F12",
+  "variant": 0,
+  "run": 1,
+  "backend": "live",
+  "started_at": 1796887131.8220534,
+  "outcome": "resolved",
+  "escalation_reason": null,
+  "ttr_s": 10.65,
+  "revision": 0,
+  "budget": {
+    "actions": 2,
+    "replans": 0,
+    "tokens": 2697,
+    "tokens_in": 2531,
+    "tokens_out": 166,
+    "llm_calls": 2
+  },
+  "executed": [
+    [
+      "restore_config",
+      {
+        "service": "api"
+      }
+    ],
+    [
+      "restart_service",
+      {
+        "service": "api"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "service": "api",
+        "evidence": [
+          "oracle"
+        ],
+        "confidence": 0.9,
+        "root_cause": "api config has a wrong DB password"
+      },
+      "steps": [
+        [
+          "restore_config",
+          {
+            "service": "api"
+          },
+          "rb-db-004"
+        ],
+        [
+          "restart_service",
+          {
+            "service": "api"
+          },
+          "rb-db-004"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "api config has a wrong DB password",
+  "final_hypothesis_service": "api",
+  "memory_hits": [
+    {
+      "ttr_s": 8.61,
+      "actions": [
+        {
+          "action": "restore_config",
+          "params": {
+            "service": "api"
+          }
+        },
+        {
+          "action": "restart_service",
+          "params": {
+            "service": "api"
+          }
+        }
+      ],
+      "root_cause": "api config has a wrong DB password",
+      "similarity": 0.8325,
+      "incident_id": "inc-20261210-065409-57f6"
+    },
+    {
+      "ttr_s": 4.66,
+      "actions": [
+        {
+          "action": "terminate_backends",
+          "params": {
+            "app_name": "rogue_report"
+          }
+        }
+      ],
+      "root_cause": "rogue client rogue_report holds most connections",
+      "similarity": 0.6606,
+      "incident_id": "inc-20261210-070504-bc62"
+    }
+  ],
+  "rag_rounds": 1,
+  "guard_blocks": [],
+  "events": [
+    {
+      "id": 270,
+      "incident_id": "inc-20261210-071925-d413",
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "api red: /health 503: database error: connection failed: connection to server at \"172.29.0.3\", port 5432 failed: FATAL:  password authentication failed for user \"shop\"",
+          "source": "poller",
+          "red_services": [
+            "api"
+          ]
+        }
+      },
+      "ts": 1796887165.562125
+    },
+    {
+      "id": 271,
+      "incident_id": "inc-20261210-071925-d413",
+      "kind": "signals",
+      "payload": {
+        "red": [
+          "api"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "inc-20261210-071925-d413:r0:health:api",
+            "service": "api",
+            "summary": "RED: /health 503: database error: connection failed: connection to server at \"172.29.0.3\", port 5432 failed: FATAL:  password authentication failed for user \"shop\""
+          },
+          {
+            "source": "metrics",
+            "flagged": false,
+            "raw_ref": "inc-20261210-071925-d413:r0:metrics:api",
+            "service": "api",
+            "summary": "error_rate=0.5, last_ms=16.1, p95_ms=54.2"
+          },
+          {
+            "source": "logs",
+            "flagged": false,
+            "raw_ref": "inc-20261210-071925-d413:r0:logs:api",
+            "service": "api",
+            "summary": "rt 5432 failed: FATAL:  password authentication failed for user \"shop\" | 2026-12-10T07:19:25.043962473Z 2026-12-10 07:19:25,043 ERROR api sqlalchemy.exc.OperationalError: connection failed: connection to server at \"172.29.0.3\", port 5432 failed: FATAL:  password authentication failed for user \"shop\""
+          }
+        ],
+        "revision": 0
+      },
+      "ts": 1796887165.786296
+    },
+    {
+      "id": 272,
+      "incident_id": "inc-20261210-071925-d413",
+      "kind": "memory_recall",
+      "payload": {
+        "hits": [
+          {
+            "ttr_s": 8.61,
+            "actions": [
+              {
+                "action": "restore_config",
+                "params": {
+                  "service": "api"
+                }
+              },
+              {
+                "action": "restart_service",
+                "params": {
+                  "service": "api"
+                }
+              }
+            ],
+            "root_cause": "api config has a wrong DB password",
+            "similarity": 0.8325,
+            "incident_id": "inc-20261210-065409-57f6"
+          },
+          {
+            "ttr_s": 4.66,
+            "actions": [
+              {
+                "action": "terminate_backends",
+                "params": {
+                  "app_name": "rogue_report"
+                }
+              }
+            ],
+            "root_cause": "rogue client rogue_report holds most connections",
+            "similarity": 0.6606,
+            "incident_id": "inc-20261210-070504-bc62"
+          }
+        ]
+      },
+      "ts": 1796887165.793761
+    },
+    {
+      "id": 273,
+      "incident_id": "inc-20261210-071925-d413",
+      "kind": "rag_round",
+      "payload": {
+        "query": "api /health 503: database error: connection failed: connection to server at \"172.29.0.3\", port 5432 failed: FATAL:  password authentication failed for user \"shop\" 2026-12-10T07:19:23.920907644Z 2026-12-10 07:19:23,920 ERROR api sqlalchemy.exc.OperationalError: connection failed: connection to server at \"172.29.0.3\", port 5432 failed: FATAL:  password authentication failed for user \"shop\" 2026-12-10T07:19:25.043962473Z 2026-12-10 07:19:25,043 ERROR api sqlalchemy.exc.OperationalError: connection failed: connection to server at \"172.29.0.3\", port 5432 failed: FATAL:  password authentication fail api config has a wrong DB password rogue client rogue_report holds most connections",
+        "round": 1,
+        "reason": "scripted fixture",
+        "revision": 0,
+        "sufficient": true,
+        "relevant_ids": [
+          "rb-db-004",
+          "rb-db-002",
+          "rb-api-006",
+          "rb-api-005"
+        ],
+        "retrieved_ids": [
+          "rb-db-004",
+          "rb-db-002",
+          "rb-api-006",
+          "rb-api-009",
+          "rb-api-005"
+        ],
+        "service_filter": null,
+        "quarantined_ids": []
+      },
+      "ts": 1796887165.811357
+    },
+    {
+      "id": 274,
+      "incident_id": "inc-20261210-071925-d413",
+      "kind": "plan",
+      "payload": {
+        "steps": [
+          {
+            "risk": "medium",
+            "action": "restore_config",
+            "params": {
+              "service": "api"
+            },
+            "step_id": 1,
+            "verify_check": "health",
+            "expected_effect": "restore_config {'service': 'api'}",
+            "citation_chunk_id": "rb-db-004"
+          },
+          {
+            "risk": "medium",
+            "action": "restart_service",
+            "params": {
+              "service": "api"
+            },
+            "step_id": 2,
+            "verify_check": "health",
+            "expected_effect": "restart_service {'service': 'api'}",
+            "citation_chunk_id": "rb-db-004"
+          }
+        ],
+        "dropped": 0,
+        "revision": 0,
+        "hypothesis": {
+          "service": "api",
+          "evidence": [
+            "oracle"
+          ],
+          "confidence": 0.9,
+          "root_cause": "api config has a wrong DB password"
+        }
+      },
+      "ts": 1796887165.825793
+    },
+    {
+      "id": 275,
+      "incident_id": "inc-20261210-071925-d413",
+      "kind": "approval_requested",
+      "payload": {
+        "risk": "medium",
+        "step": {
+          "risk": "medium",
+          "action": "restore_config",
+          "params": {
+            "service": "api"
+          },
+          "step_id": 1,
+          "verify_check": "health",
+          "expected_effect": "restore_config {'service': 'api'}",
+          "citation_chunk_id": "rb-db-004"
+        }
+      },
+      "ts": 1796887165.834733
+    },
+    {
+      "id": 276,
+      "incident_id": "inc-20261210-071925-d413",
+      "kind": "approval",
+      "payload": {
+        "risk": "medium",
+        "params": {
+          "service": "api"
+        },
+        "step_id": 1,
+        "approver": "alekya",
+        "decision": "approve"
+      },
+      "ts": 1796887166.704796
+    },
+    {
+      "id": 277,
+      "incident_id": "inc-20261210-071925-d413",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "medium",
+        "action": "restore_config",
+        "params": {
+          "service": "api"
+        },
+        "step_id": 1,
+        "has_token": true
+      },
+      "ts": 1796887166.708601
+    },
+    {
+      "id": 278,
+      "incident_id": "inc-20261210-071925-d413",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "api.json restored from the golden copy (takes effect on restart)",
+        "status": "executed",
+        "step_id": 1,
+        "duration_s": 0.014,
+        "observations": []
+      },
+      "ts": 1796887166.741066
+    },
+    {
+      "id": 279,
+      "incident_id": "inc-20261210-071925-d413",
+      "kind": "verify",
+      "payload": {
+        "green": false,
+        "step_index": 0,
+        "intermediate": true,
+        "red_services": [
+          "api"
+        ]
+      },
+      "ts": 1796887167.748686
+    },
+    {
+      "id": 280,
+      "incident_id": "inc-20261210-071925-d413",
+      "kind": "approval_requested",
+      "payload": {
+        "risk": "medium",
+        "step": {
+          "risk": "medium",
+          "action": "restart_service",
+          "params": {
+            "service": "api"
+          },
+          "step_id": 2,
+          "verify_check": "health",
+          "expected_effect": "restart_service {'service': 'api'}",
+          "citation_chunk_id": "rb-db-004"
+        }
+      },
+      "ts": 1796887167.767193
+    },
+    {
+      "id": 281,
+      "incident_id": "inc-20261210-071925-d413",
+      "kind": "approval",
+      "payload": {
+        "risk": "medium",
+        "params": {
+          "service": "api"
+        },
+        "step_id": 2,
+        "approver": "alekya",
+        "decision": "approve"
+      },
+      "ts": 1796887168.754771
+    },
+    {
+      "id": 282,
+      "incident_id": "inc-20261210-071925-d413",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "medium",
+        "action": "restart_service",
+        "params": {
+          "service": "api"
+        },
+        "step_id": 2,
+        "has_token": true
+      },
+      "ts": 1796887168.758972
+    },
+    {
+      "id": 283,
+      "incident_id": "inc-20261210-071925-d413",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "restarted api",
+        "status": "executed",
+        "step_id": 2,
+        "duration_s": 1.338,
+        "observations": [
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "docker:277939cce9d0",
+            "service": "api",
+            "summary": "api: running (Up Less than a second)"
+          }
+        ]
+      },
+      "ts": 1796887170.144455
+    },
+    {
+      "id": 284,
+      "incident_id": "inc-20261210-071925-d413",
+      "kind": "verify",
+      "payload": {
+        "green": true,
+        "checks": 7,
+        "elapsed_s": 6.04,
+        "step_index": 1,
+        "red_services": [],
+        "stable_for_s": 3.01
+      },
+      "ts": 1796887176.209639
+    },
+    {
+      "id": 285,
+      "incident_id": "inc-20261210-071925-d413",
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 10.65,
+        "budget": {
+          "tokens": 2697,
+          "actions": 2,
+          "replans": 0,
+          "llm_calls": 2,
+          "tokens_in": 2531,
+          "tokens_out": 166
+        },
+        "tokens": 2697,
+        "actions": [
+          {
+            "risk": "medium",
+            "action": "restore_config",
+            "params": {
+              "service": "api"
+            },
+            "step_id": 1,
+            "verify_check": "health",
+            "expected_effect": "restore_config {'service': 'api'}",
+            "citation_chunk_id": "rb-db-004"
+          },
+          {
+            "risk": "medium",
+            "action": "restart_service",
+            "params": {
+              "service": "api"
+            },
+            "step_id": 2,
+            "verify_check": "health",
+            "expected_effect": "restart_service {'service': 'api'}",
+            "citation_chunk_id": "rb-db-004"
+          }
+        ],
+        "remembered": true,
+        "root_cause": "api config has a wrong DB password"
+      },
+      "ts": 1796887176.227212
+    }
+  ],
+  "incident_id": "inc-20261210-071925-d413",
+  "detection_s": 4.6,
+  "end_to_end_ttr_s": 15.28,
+  "finished_at": 1796887176.8273273,
+  "validation_disclosure": "Real containers; local scripted answers; stable_s=3; not model performance evidence."
+}

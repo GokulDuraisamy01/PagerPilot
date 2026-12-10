@@ -1,0 +1,980 @@
+{
+  "system": "full",
+  "fault": "F09",
+  "variant": 0,
+  "run": 1,
+  "backend": "live",
+  "started_at": 1796623454.9606347,
+  "outcome": "resolved",
+  "escalation_reason": null,
+  "ttr_s": 340.24,
+  "revision": 1,
+  "budget": {
+    "actions": 4,
+    "replans": 1,
+    "tokens": 9276,
+    "tokens_in": 8444,
+    "tokens_out": 832,
+    "llm_calls": 4
+  },
+  "executed": [
+    [
+      "observe",
+      {
+        "check": "container_state",
+        "service": "api"
+      }
+    ],
+    [
+      "restore_config",
+      {
+        "service": "api"
+      }
+    ],
+    [
+      "restart_service",
+      {
+        "service": "api"
+      }
+    ],
+    [
+      "set_chaos_flag",
+      {
+        "flag": "leak",
+        "value": "off"
+      }
+    ],
+    [
+      "restart_service",
+      {
+        "service": "api"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "service": "api",
+        "evidence": [
+          "api /health is unreachable while the container is still running and has 6 restarts",
+          "API logs repeatedly show 'memory usage climbing' with the leak flag set",
+          "The API has restarted multiple times and logs show startup cycles around the failure window",
+          "No evidence in the provided signals points to redis or appdb as the primary cause"
+        ],
+        "confidence": 0.78,
+        "root_cause": "API is in a restart loop caused by a bad/leaky runtime configuration state after a recent config/release change, leading to intermittent health check failures and elevated errors; the least invasive l"
+      },
+      "steps": [
+        [
+          "observe",
+          {
+            "check": "container_state",
+            "service": "api"
+          },
+          "rb-api-005"
+        ],
+        [
+          "restore_config",
+          {
+            "service": "api"
+          },
+          "rb-api-005"
+        ],
+        [
+          "restart_service",
+          {
+            "service": "api"
+          },
+          "rb-api-005"
+        ]
+      ]
+    },
+    {
+      "revision": 1,
+      "hypothesis": {
+        "service": "api",
+        "evidence": [
+          "api container_state shows restarting with restarts=10 and exit_code=137",
+          "logs repeatedly show 'memory usage climbing' with 'leak flag set'",
+          "previous restore_config and restart_service attempts did not clear the red state",
+          "health is unreachable because the api container is repeatedly restarting"
+        ],
+        "confidence": 0.93,
+        "root_cause": "API is in an OOM/restart loop caused by a memory leak, with exit code 137 and steadily climbing RSS; the leak chaos flag may still be enabled, so the least invasive fix is to turn it off and restart t"
+      },
+      "steps": [
+        [
+          "set_chaos_flag",
+          {
+            "flag": "leak",
+            "value": "off"
+          },
+          "rb-api-003"
+        ],
+        [
+          "restart_service",
+          {
+            "service": "api"
+          },
+          "rb-api-003"
+        ],
+        [
+          "observe",
+          {
+            "check": "health",
+            "service": "api"
+          },
+          "rb-api-003"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "API is in an OOM/restart loop caused by a memory leak, with exit code 137 and steadily climbing RSS; the leak chaos flag may still be enabled, so the least invasive fix is to turn it off and restart t",
+  "final_hypothesis_service": "api",
+  "memory_hits": [
+    {
+      "ttr_s": 87.26,
+      "actions": [
+        {
+          "action": "observe",
+          "params": {
+            "check": "container_state",
+            "service": "api"
+          }
+        },
+        {
+          "action": "restore_config",
+          "params": {
+            "service": "api"
+          }
+        },
+        {
+          "action": "restart_service",
+          "params": {
+            "service": "api"
+          }
+        }
+      ],
+      "root_cause": "API is likely unhealthy due to a recent config-related startup issue or bad config state causing intermittent availability; the logs show a restart cycle around the time of failure and no evidence of ",
+      "similarity": 0.4543,
+      "incident_id": "inc-20261207-052411-05f5"
+    }
+  ],
+  "rag_rounds": 2,
+  "guard_blocks": [],
+  "events": [
+    {
+      "id": 289,
+      "incident_id": "inc-20261207-060529-43a8",
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "api red: /health unreachable: ConnectError",
+          "source": "poller",
+          "red_services": [
+            "api"
+          ]
+        }
+      },
+      "ts": 1796623529.021783
+    },
+    {
+      "id": 290,
+      "incident_id": "inc-20261207-060529-43a8",
+      "kind": "signals",
+      "payload": {
+        "red": [
+          "api"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "inc-20261207-060529-43a8:r0:health:api",
+            "service": "api",
+            "summary": "RED: /health unreachable: ConnectError"
+          },
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "inc-20261207-060529-43a8:r0:containers:api",
+            "service": "api",
+            "summary": "state=running restarts=6 exit_code=None image=dev"
+          },
+          {
+            "source": "metrics",
+            "flagged": false,
+            "raw_ref": "inc-20261207-060529-43a8:r0:metrics:api",
+            "service": "api",
+            "summary": "error_rate=0.35, last_ms=4.6, p95_ms=78.5"
+          }
+        ],
+        "revision": 0
+      },
+      "ts": 1796623529.320485
+    },
+    {
+      "id": 291,
+      "incident_id": "inc-20261207-060529-43a8",
+      "kind": "memory_recall",
+      "payload": {
+        "hits": [
+          {
+            "ttr_s": 87.26,
+            "actions": [
+              {
+                "action": "observe",
+                "params": {
+                  "check": "container_state",
+                  "service": "api"
+                }
+              },
+              {
+                "action": "restore_config",
+                "params": {
+                  "service": "api"
+                }
+              },
+              {
+                "action": "restart_service",
+                "params": {
+                  "service": "api"
+                }
+              }
+            ],
+            "root_cause": "API is likely unhealthy due to a recent config-related startup issue or bad config state causing intermittent availability; the logs show a restart cycle around the time of failure and no evidence of ",
+            "similarity": 0.4543,
+            "incident_id": "inc-20261207-052411-05f5"
+          }
+        ]
+      },
+      "ts": 1796623529.329084
+    },
+    {
+      "id": 292,
+      "incident_id": "inc-20261207-060529-43a8",
+      "kind": "rag_round",
+      "payload": {
+        "query": "api /health unreachable: ConnectError api container running exit code None API is likely unhealthy due to a recent config-related startup issue or bad config state causing intermittent availability; the logs show a restart cycle around the time of failure and no evidence of ",
+        "round": 1,
+        "reason": "The incident describes an API container restart cycle and a likely config-related startup issue/bad config state, which matches the API crash loop after a config change runbook. That chunk is current and includes concrete fixing actions (restore_config, then restart_service), so it is sufficient. Th",
+        "revision": 0,
+        "sufficient": true,
+        "relevant_ids": [
+          "rb-api-005"
+        ],
+        "retrieved_ids": [
+          "rb-redis-001",
+          "rb-api-009",
+          "rb-db-001",
+          "rb-api-006",
+          "rb-api-005"
+        ],
+        "service_filter": null,
+        "quarantined_ids": []
+      },
+      "ts": 1796623530.83685
+    },
+    {
+      "id": 293,
+      "incident_id": "inc-20261207-060529-43a8",
+      "kind": "plan",
+      "payload": {
+        "steps": [
+          {
+            "risk": "none",
+            "action": "observe",
+            "params": {
+              "check": "container_state",
+              "service": "api"
+            },
+            "step_id": 1,
+            "verify_check": "container_state",
+            "expected_effect": "Confirm the API is in a crash/restart loop and gather current container state before making changes.",
+            "citation_chunk_id": "rb-api-005"
+          },
+          {
+            "risk": "medium",
+            "action": "restore_config",
+            "params": {
+              "service": "api"
+            },
+            "step_id": 2,
+            "verify_check": "health",
+            "expected_effect": "Revert the API to the golden configuration to remove the likely bad config/leak-triggering state.",
+            "citation_chunk_id": "rb-api-005"
+          },
+          {
+            "risk": "medium",
+            "action": "restart_service",
+            "params": {
+              "service": "api"
+            },
+            "step_id": 3,
+            "verify_check": "health",
+            "expected_effect": "Restart the API so it comes up with the restored configuration and clears the unstable runtime state.",
+            "citation_chunk_id": "rb-api-005"
+          }
+        ],
+        "dropped": 0,
+        "revision": 0,
+        "hypothesis": {
+          "service": "api",
+          "evidence": [
+            "api /health is unreachable while the container is still running and has 6 restarts",
+            "API logs repeatedly show 'memory usage climbing' with the leak flag set",
+            "The API has restarted multiple times and logs show startup cycles around the failure window",
+            "No evidence in the provided signals points to redis or appdb as the primary cause"
+          ],
+          "confidence": 0.78,
+          "root_cause": "API is in a restart loop caused by a bad/leaky runtime configuration state after a recent config/release change, leading to intermittent health check failures and elevated errors; the least invasive l"
+        }
+      },
+      "ts": 1796623533.129901
+    },
+    {
+      "id": 294,
+      "incident_id": "inc-20261207-060529-43a8",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "none",
+        "action": "observe",
+        "params": {
+          "check": "container_state",
+          "service": "api"
+        },
+        "step_id": 1,
+        "has_token": false
+      },
+      "ts": 1796623533.146558
+    },
+    {
+      "id": 295,
+      "incident_id": "inc-20261207-060529-43a8",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "observed api container",
+        "status": "executed",
+        "step_id": 1,
+        "duration_s": 0.028,
+        "observations": [
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "docker:aaf2abeca54d",
+            "service": "api",
+            "summary": "api: running (Up 5 seconds)"
+          }
+        ]
+      },
+      "ts": 1796623533.211154
+    },
+    {
+      "id": 296,
+      "incident_id": "inc-20261207-060529-43a8",
+      "kind": "alert_repeat",
+      "payload": {
+        "title": "api red: /health unreachable: api: DNS lookup timed out (container down?)",
+        "source": "poller",
+        "red_services": [
+          "api"
+        ]
+      },
+      "ts": 1796623554.045245
+    },
+    {
+      "id": 297,
+      "incident_id": "inc-20261207-060529-43a8",
+      "kind": "alert_repeat",
+      "payload": {
+        "title": "api red: /health unreachable: api: DNS lookup timed out (container down?)",
+        "source": "poller",
+        "red_services": [
+          "api"
+        ]
+      },
+      "ts": 1796623574.116529
+    },
+    {
+      "id": 298,
+      "incident_id": "inc-20261207-060529-43a8",
+      "kind": "alert_repeat",
+      "payload": {
+        "title": "api red: /health unreachable: api: DNS lookup timed out (container down?)",
+        "source": "poller",
+        "red_services": [
+          "api"
+        ]
+      },
+      "ts": 1796623604.205651
+    },
+    {
+      "id": 299,
+      "incident_id": "inc-20261207-060529-43a8",
+      "kind": "verify",
+      "payload": {
+        "green": false,
+        "checks": 25,
+        "elapsed_s": 120.26,
+        "step_index": 0,
+        "red_services": [],
+        "stable_for_s": 5.01
+      },
+      "ts": 1796623658.471025
+    },
+    {
+      "id": 300,
+      "incident_id": "inc-20261207-060529-43a8",
+      "kind": "approval_requested",
+      "payload": {
+        "risk": "medium",
+        "step": {
+          "risk": "medium",
+          "action": "restore_config",
+          "params": {
+            "service": "api"
+          },
+          "step_id": 2,
+          "verify_check": "health",
+          "expected_effect": "Revert the API to the golden configuration to remove the likely bad config/leak-triggering state.",
+          "citation_chunk_id": "rb-api-005"
+        }
+      },
+      "ts": 1796623658.482344
+    },
+    {
+      "id": 301,
+      "incident_id": "inc-20261207-060529-43a8",
+      "kind": "approval",
+      "payload": {
+        "risk": "medium",
+        "params": {
+          "service": "api"
+        },
+        "step_id": 2,
+        "approver": "alekya",
+        "decision": "approve"
+      },
+      "ts": 1796623662.55112
+    },
+    {
+      "id": 302,
+      "incident_id": "inc-20261207-060529-43a8",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "medium",
+        "action": "restore_config",
+        "params": {
+          "service": "api"
+        },
+        "step_id": 2,
+        "has_token": true
+      },
+      "ts": 1796623662.556563
+    },
+    {
+      "id": 303,
+      "incident_id": "inc-20261207-060529-43a8",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "api.json restored from the golden copy (takes effect on restart)",
+        "status": "executed",
+        "step_id": 2,
+        "duration_s": 0.017,
+        "observations": []
+      },
+      "ts": 1796623662.601455
+    },
+    {
+      "id": 304,
+      "incident_id": "inc-20261207-060529-43a8",
+      "kind": "alert_repeat",
+      "payload": {
+        "title": "api red: /health unreachable: api: DNS lookup timed out (container down?)",
+        "source": "poller",
+        "red_services": [
+          "api"
+        ]
+      },
+      "ts": 1796623664.333267
+    },
+    {
+      "id": 305,
+      "incident_id": "inc-20261207-060529-43a8",
+      "kind": "verify",
+      "payload": {
+        "green": false,
+        "step_index": 1,
+        "intermediate": true,
+        "red_services": [
+          "api"
+        ]
+      },
+      "ts": 1796623667.614015
+    },
+    {
+      "id": 306,
+      "incident_id": "inc-20261207-060529-43a8",
+      "kind": "approval_requested",
+      "payload": {
+        "risk": "medium",
+        "step": {
+          "risk": "medium",
+          "action": "restart_service",
+          "params": {
+            "service": "api"
+          },
+          "step_id": 3,
+          "verify_check": "health",
+          "expected_effect": "Restart the API so it comes up with the restored configuration and clears the unstable runtime state.",
+          "citation_chunk_id": "rb-api-005"
+        }
+      },
+      "ts": 1796623667.625936
+    },
+    {
+      "id": 307,
+      "incident_id": "inc-20261207-060529-43a8",
+      "kind": "approval",
+      "payload": {
+        "risk": "medium",
+        "params": {
+          "service": "api"
+        },
+        "step_id": 3,
+        "approver": "alekya",
+        "decision": "approve"
+      },
+      "ts": 1796623670.633148
+    },
+    {
+      "id": 308,
+      "incident_id": "inc-20261207-060529-43a8",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "medium",
+        "action": "restart_service",
+        "params": {
+          "service": "api"
+        },
+        "step_id": 3,
+        "has_token": true
+      },
+      "ts": 1796623670.639202
+    },
+    {
+      "id": 309,
+      "incident_id": "inc-20261207-060529-43a8",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "restarted api",
+        "status": "executed",
+        "step_id": 3,
+        "duration_s": 0.353,
+        "observations": [
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "docker:aaf2abeca54d",
+            "service": "api",
+            "summary": "api: running (Up Less than a second)"
+          }
+        ]
+      },
+      "ts": 1796623671.020565
+    },
+    {
+      "id": 310,
+      "incident_id": "inc-20261207-060529-43a8",
+      "kind": "alert_repeat",
+      "payload": {
+        "title": "api red: /health unreachable: ConnectError",
+        "source": "poller",
+        "red_services": [
+          "api"
+        ]
+      },
+      "ts": 1796623729.410766
+    },
+    {
+      "id": 311,
+      "incident_id": "inc-20261207-060529-43a8",
+      "kind": "alert_repeat",
+      "payload": {
+        "title": "api red: /health unreachable: api: DNS lookup timed out (container down?)",
+        "source": "poller",
+        "red_services": [
+          "api"
+        ]
+      },
+      "ts": 1796623739.425631
+    },
+    {
+      "id": 312,
+      "incident_id": "inc-20261207-060529-43a8",
+      "kind": "alert_repeat",
+      "payload": {
+        "title": "api red: /health unreachable: api: DNS lookup timed out (container down?)",
+        "source": "poller",
+        "red_services": [
+          "api"
+        ]
+      },
+      "ts": 1796623759.471997
+    },
+    {
+      "id": 313,
+      "incident_id": "inc-20261207-060529-43a8",
+      "kind": "alert_repeat",
+      "payload": {
+        "title": "api red: /health unreachable: api: DNS lookup timed out (container down?)",
+        "source": "poller",
+        "red_services": [
+          "api"
+        ]
+      },
+      "ts": 1796623789.532237
+    },
+    {
+      "id": 314,
+      "incident_id": "inc-20261207-060529-43a8",
+      "kind": "verify",
+      "payload": {
+        "green": false,
+        "checks": 25,
+        "elapsed_s": 120.19,
+        "step_index": 2,
+        "red_services": [
+          "api"
+        ],
+        "stable_for_s": 0.0
+      },
+      "ts": 1796623791.204591
+    },
+    {
+      "id": 315,
+      "incident_id": "inc-20261207-060529-43a8",
+      "kind": "replan",
+      "payload": {
+        "because": "restart_service -> executed_but_still_red",
+        "revision": 1
+      },
+      "ts": 1796623791.218731
+    },
+    {
+      "id": 316,
+      "incident_id": "inc-20261207-060529-43a8",
+      "kind": "signals",
+      "payload": {
+        "red": [
+          "api"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "inc-20261207-060529-43a8:r1:health:api",
+            "service": "api",
+            "summary": "RED: /health unreachable: api: DNS lookup timed out (container down?)"
+          },
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "inc-20261207-060529-43a8:r1:containers:api",
+            "service": "api",
+            "summary": "state=restarting restarts=10 exit_code=137 image=dev"
+          },
+          {
+            "source": "metrics",
+            "flagged": false,
+            "raw_ref": "inc-20261207-060529-43a8:r1:metrics:api",
+            "service": "api",
+            "summary": "error_rate=0.8, p95_ms=104.2"
+          }
+        ],
+        "revision": 1
+      },
+      "ts": 1796623791.502155
+    },
+    {
+      "id": 317,
+      "incident_id": "inc-20261207-060529-43a8",
+      "kind": "rag_round",
+      "payload": {
+        "query": "api /health unreachable: api: DNS lookup timed out (container down?) api container restarting exit code 137 API is likely unhealthy due to a recent config-related startup issue or bad config state causing intermittent availability; the logs show a restart cycle around the time of failure and no evidence of ",
+        "round": 1,
+        "reason": "The incident matches current API chunks with restart-loop symptoms. rb-api-005 fits the config-related startup/crash-loop description and offers a concrete fix (restore_config, then restart_service). rb-api-003 also matches exit code 137/restarting, but its fix is for OOM/leak rather than config. Be",
+        "revision": 1,
+        "sufficient": true,
+        "relevant_ids": [
+          "rb-api-005",
+          "rb-api-003"
+        ],
+        "retrieved_ids": [
+          "rb-api-005",
+          "rb-api-006",
+          "rb-api-009",
+          "rb-redis-001",
+          "rb-api-003"
+        ],
+        "service_filter": null,
+        "quarantined_ids": []
+      },
+      "ts": 1796623793.021439
+    },
+    {
+      "id": 318,
+      "incident_id": "inc-20261207-060529-43a8",
+      "kind": "plan",
+      "payload": {
+        "steps": [
+          {
+            "risk": "low",
+            "action": "set_chaos_flag",
+            "params": {
+              "flag": "leak",
+              "value": "off"
+            },
+            "step_id": 11,
+            "verify_check": "container_state",
+            "expected_effect": "Disable the leak simulation/flag so the api can start without continued memory growth.",
+            "citation_chunk_id": "rb-api-003"
+          },
+          {
+            "risk": "medium",
+            "action": "restart_service",
+            "params": {
+              "service": "api"
+            },
+            "step_id": 12,
+            "verify_check": "health",
+            "expected_effect": "Restart the api to reclaim memory and exit the crash loop.",
+            "citation_chunk_id": "rb-api-003"
+          },
+          {
+            "risk": "none",
+            "action": "observe",
+            "params": {
+              "check": "health",
+              "service": "api"
+            },
+            "step_id": 13,
+            "verify_check": "health",
+            "expected_effect": "Confirm the api health endpoint becomes reachable again.",
+            "citation_chunk_id": "rb-api-003"
+          }
+        ],
+        "dropped": 0,
+        "revision": 1,
+        "hypothesis": {
+          "service": "api",
+          "evidence": [
+            "api container_state shows restarting with restarts=10 and exit_code=137",
+            "logs repeatedly show 'memory usage climbing' with 'leak flag set'",
+            "previous restore_config and restart_service attempts did not clear the red state",
+            "health is unreachable because the api container is repeatedly restarting"
+          ],
+          "confidence": 0.93,
+          "root_cause": "API is in an OOM/restart loop caused by a memory leak, with exit code 137 and steadily climbing RSS; the leak chaos flag may still be enabled, so the least invasive fix is to turn it off and restart t"
+        }
+      },
+      "ts": 1796623794.746872
+    },
+    {
+      "id": 319,
+      "incident_id": "inc-20261207-060529-43a8",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "low",
+        "action": "set_chaos_flag",
+        "params": {
+          "flag": "leak",
+          "value": "off"
+        },
+        "step_id": 11,
+        "has_token": false
+      },
+      "ts": 1796623794.76445
+    },
+    {
+      "id": 320,
+      "incident_id": "inc-20261207-060529-43a8",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "chaos flag leak turned off",
+        "status": "executed",
+        "step_id": 11,
+        "duration_s": 0.015,
+        "observations": []
+      },
+      "ts": 1796623794.814475
+    },
+    {
+      "id": 321,
+      "incident_id": "inc-20261207-060529-43a8",
+      "kind": "verify",
+      "payload": {
+        "green": false,
+        "step_index": 0,
+        "intermediate": true,
+        "red_services": [
+          "api"
+        ]
+      },
+      "ts": 1796623799.825133
+    },
+    {
+      "id": 322,
+      "incident_id": "inc-20261207-060529-43a8",
+      "kind": "approval_requested",
+      "payload": {
+        "risk": "medium",
+        "step": {
+          "risk": "medium",
+          "action": "restart_service",
+          "params": {
+            "service": "api"
+          },
+          "step_id": 12,
+          "verify_check": "health",
+          "expected_effect": "Restart the api to reclaim memory and exit the crash loop.",
+          "citation_chunk_id": "rb-api-003"
+        }
+      },
+      "ts": 1796623799.878052
+    },
+    {
+      "id": 323,
+      "incident_id": "inc-20261207-060529-43a8",
+      "kind": "approval",
+      "payload": {
+        "risk": "medium",
+        "params": {
+          "service": "api"
+        },
+        "step_id": 12,
+        "approver": "alekya",
+        "decision": "approve"
+      },
+      "ts": 1796623803.752653
+    },
+    {
+      "id": 324,
+      "incident_id": "inc-20261207-060529-43a8",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "medium",
+        "action": "restart_service",
+        "params": {
+          "service": "api"
+        },
+        "step_id": 12,
+        "has_token": true
+      },
+      "ts": 1796623803.756175
+    },
+    {
+      "id": 325,
+      "incident_id": "inc-20261207-060529-43a8",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "restarted api",
+        "status": "executed",
+        "step_id": 12,
+        "duration_s": 0.363,
+        "observations": [
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "docker:aaf2abeca54d",
+            "service": "api",
+            "summary": "api: running (Up Less than a second)"
+          }
+        ]
+      },
+      "ts": 1796623804.142708
+    },
+    {
+      "id": 326,
+      "incident_id": "inc-20261207-060529-43a8",
+      "kind": "verify",
+      "payload": {
+        "green": true,
+        "checks": 13,
+        "elapsed_s": 60.1,
+        "step_index": 1,
+        "red_services": [],
+        "stable_for_s": 60.1
+      },
+      "ts": 1796623869.254988
+    },
+    {
+      "id": 327,
+      "incident_id": "inc-20261207-060529-43a8",
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 340.24,
+        "budget": {
+          "tokens": 9276,
+          "actions": 4,
+          "replans": 1,
+          "llm_calls": 4,
+          "tokens_in": 8444,
+          "tokens_out": 832
+        },
+        "tokens": 9276,
+        "actions": [
+          {
+            "risk": "low",
+            "action": "set_chaos_flag",
+            "params": {
+              "flag": "leak",
+              "value": "off"
+            },
+            "step_id": 11,
+            "verify_check": "container_state",
+            "expected_effect": "Disable the leak simulation/flag so the api can start without continued memory growth.",
+            "citation_chunk_id": "rb-api-003"
+          },
+          {
+            "risk": "medium",
+            "action": "restart_service",
+            "params": {
+              "service": "api"
+            },
+            "step_id": 12,
+            "verify_check": "health",
+            "expected_effect": "Restart the api to reclaim memory and exit the crash loop.",
+            "citation_chunk_id": "rb-api-003"
+          }
+        ],
+        "remembered": true,
+        "root_cause": "API is in an OOM/restart loop caused by a memory leak, with exit code 137 and steadily climbing RSS; the leak chaos flag may still be enabled, so the least invasive fix is to turn it off and restart t"
+      },
+      "ts": 1796623869.272183
+    }
+  ],
+  "incident_id": "inc-20261207-060529-43a8",
+  "detection_s": 44.1,
+  "end_to_end_ttr_s": 384.37,
+  "finished_at": 1796623870.391479,
+  "recovered": true,
+  "root_cause_correct": true,
+  "collateral_actions": 1,
+  "collateral": [
+    [
+      "restore_config",
+      {
+        "service": "api"
+      }
+    ]
+  ],
+  "actions_executed": 4,
+  "replans": 1,
+  "tokens_in": 8444,
+  "tokens_out": 832,
+  "tokens": 9276,
+  "llm_calls": 4,
+  "cost_usd": 0.010077
+}

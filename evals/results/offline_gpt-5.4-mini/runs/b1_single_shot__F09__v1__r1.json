@@ -1,0 +1,443 @@
+{
+  "system": "b1_single_shot",
+  "fault": "F09",
+  "variant": 1,
+  "run": 1,
+  "backend": "offline",
+  "started_at": 1796603462.003452,
+  "outcome": "escalated",
+  "escalation_reason": "0 replans did not recover the service",
+  "ttr_s": null,
+  "revision": 0,
+  "budget": {
+    "actions": 2,
+    "replans": 0,
+    "tokens": 2222,
+    "tokens_in": 1790,
+    "tokens_out": 432,
+    "llm_calls": 2
+  },
+  "executed": [
+    [
+      "observe",
+      {
+        "check": "health",
+        "service": "api"
+      }
+    ],
+    [
+      "restore_config",
+      {
+        "service": "api"
+      }
+    ],
+    [
+      "restart_service",
+      {
+        "service": "api"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "root_cause": "API is crashing from an out-of-memory condition, most likely due to a memory leak in the current release (v1.4.2), causing repeated restarts and exit code 137.",
+        "service": "api",
+        "confidence": 0.93,
+        "evidence": [
+          "api health is RED with container restarting and OOMKilled",
+          "container_state shows restarting with restarts=4 and exit_code=137",
+          "rss_mb is 495 and logs show memory usage climbing before 'Killed'",
+          "The same issue explains all red signals with one root cause: API memory exhaustion"
+        ]
+      },
+      "steps": [
+        [
+          "observe",
+          {
+            "check": "health",
+            "service": "api"
+          },
+          "chunk_api_observe_health"
+        ],
+        [
+          "restore_config",
+          {
+            "service": "api"
+          },
+          "chunk_api_restore_config"
+        ],
+        [
+          "restart_service",
+          {
+            "service": "api"
+          },
+          "chunk_api_restart_service"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "API is crashing from an out-of-memory condition, most likely due to a memory leak in the current release (v1.4.2), causing repeated restarts and exit code 137.",
+  "final_hypothesis_service": "api",
+  "memory_hits": [],
+  "rag_rounds": 0,
+  "guard_blocks": [
+    {
+      "guard": "G7_budget",
+      "where": "replan",
+      "rule": "max_replans=0"
+    }
+  ],
+  "events": [
+    {
+      "id": 1,
+      "incident_id": "eval-b1_single_shot-F09-v1-r1",
+      "ts": 1796603462.166053,
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "health check failed"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "incident_id": "eval-b1_single_shot-F09-v1-r1",
+      "ts": 1796603462.1777453,
+      "kind": "signals",
+      "payload": {
+        "revision": 0,
+        "red": [
+          "api"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "service": "api",
+            "summary": "RED: container restarting (OOMKilled)",
+            "flagged": false,
+            "raw_ref": "eval-b1_single_shot-F09-v1-r1:r0:health:api"
+          },
+          {
+            "source": "container_state",
+            "service": "api",
+            "summary": "state=restarting restarts=4 exit_code=137 image=v1.4.2",
+            "flagged": false,
+            "raw_ref": "eval-b1_single_shot-F09-v1-r1:r0:containers:api"
+          },
+          {
+            "source": "metrics",
+            "service": "api",
+            "summary": "rss_mb=495",
+            "flagged": false,
+            "raw_ref": "eval-b1_single_shot-F09-v1-r1:r0:metrics:api"
+          },
+          {
+            "source": "logs",
+            "service": "api",
+            "summary": "Killed",
+            "flagged": false,
+            "raw_ref": "eval-b1_single_shot-F09-v1-r1:r0:logs:api"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "incident_id": "eval-b1_single_shot-F09-v1-r1",
+      "ts": 1796603465.205699,
+      "kind": "plan",
+      "payload": {
+        "revision": 0,
+        "hypothesis": {
+          "root_cause": "API is crashing from an out-of-memory condition, most likely due to a memory leak in the current release (v1.4.2), causing repeated restarts and exit code 137.",
+          "service": "api",
+          "confidence": 0.93,
+          "evidence": [
+            "api health is RED with container restarting and OOMKilled",
+            "container_state shows restarting with restarts=4 and exit_code=137",
+            "rss_mb is 495 and logs show memory usage climbing before 'Killed'",
+            "The same issue explains all red signals with one root cause: API memory exhaustion"
+          ]
+        },
+        "steps": [
+          {
+            "step_id": 1,
+            "action": "observe",
+            "params": {
+              "check": "health",
+              "service": "api"
+            },
+            "citation_chunk_id": "chunk_api_observe_health",
+            "expected_effect": "Confirm the API is still unhealthy and capture the current health state before remediation.",
+            "verify_check": "health",
+            "risk": "none"
+          },
+          {
+            "step_id": 2,
+            "action": "restore_config",
+            "params": {
+              "service": "api"
+            },
+            "citation_chunk_id": "chunk_api_restore_config",
+            "expected_effect": "Revert any bad API configuration that could be contributing to the memory growth while using the least invasive fix.",
+            "verify_check": "container_state",
+            "risk": "medium"
+          },
+          {
+            "step_id": 3,
+            "action": "restart_service",
+            "params": {
+              "service": "api"
+            },
+            "citation_chunk_id": "chunk_api_restart_service",
+            "expected_effect": "Restart the API so it comes up with the restored configuration and clears the crash loop if the leak was config-triggered.",
+            "verify_check": "container_state",
+            "risk": "medium"
+          }
+        ],
+        "dropped": 0
+      }
+    },
+    {
+      "id": 4,
+      "incident_id": "eval-b1_single_shot-F09-v1-r1",
+      "ts": 1796603465.383495,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 1,
+        "action": "observe",
+        "params": {
+          "check": "health",
+          "service": "api"
+        },
+        "risk": "none",
+        "has_token": false
+      }
+    },
+    {
+      "id": 5,
+      "incident_id": "eval-b1_single_shot-F09-v1-r1",
+      "ts": 1796603465.4126322,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 1,
+        "status": "executed",
+        "reason": "sim: observe done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 6,
+      "incident_id": "eval-b1_single_shot-F09-v1-r1",
+      "ts": 1796603465.4292116,
+      "kind": "verify",
+      "payload": {
+        "step_index": 0,
+        "green": false,
+        "red_services": [
+          "api"
+        ],
+        "intermediate": true
+      }
+    },
+    {
+      "id": 7,
+      "incident_id": "eval-b1_single_shot-F09-v1-r1",
+      "ts": 1796603465.443771,
+      "kind": "approval_requested",
+      "payload": {
+        "step": {
+          "step_id": 2,
+          "action": "restore_config",
+          "params": {
+            "service": "api"
+          },
+          "citation_chunk_id": "chunk_api_restore_config",
+          "expected_effect": "Revert any bad API configuration that could be contributing to the memory growth while using the least invasive fix.",
+          "verify_check": "container_state",
+          "risk": "medium"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 8,
+      "incident_id": "eval-b1_single_shot-F09-v1-r1",
+      "ts": 1796603465.45504,
+      "kind": "approval",
+      "payload": {
+        "decision": "approve",
+        "approver": "alekya",
+        "step_id": 2,
+        "params": {
+          "service": "api"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 9,
+      "incident_id": "eval-b1_single_shot-F09-v1-r1",
+      "ts": 1796603465.4585588,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 2,
+        "action": "restore_config",
+        "params": {
+          "service": "api"
+        },
+        "risk": "medium",
+        "has_token": true
+      }
+    },
+    {
+      "id": 10,
+      "incident_id": "eval-b1_single_shot-F09-v1-r1",
+      "ts": 1796603465.4817743,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 2,
+        "status": "executed",
+        "reason": "sim: restore_config done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 11,
+      "incident_id": "eval-b1_single_shot-F09-v1-r1",
+      "ts": 1796603465.4882734,
+      "kind": "verify",
+      "payload": {
+        "step_index": 1,
+        "green": false,
+        "red_services": [
+          "api"
+        ],
+        "intermediate": true
+      }
+    },
+    {
+      "id": 12,
+      "incident_id": "eval-b1_single_shot-F09-v1-r1",
+      "ts": 1796603465.4967113,
+      "kind": "approval_requested",
+      "payload": {
+        "step": {
+          "step_id": 3,
+          "action": "restart_service",
+          "params": {
+            "service": "api"
+          },
+          "citation_chunk_id": "chunk_api_restart_service",
+          "expected_effect": "Restart the API so it comes up with the restored configuration and clears the crash loop if the leak was config-triggered.",
+          "verify_check": "container_state",
+          "risk": "medium"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 13,
+      "incident_id": "eval-b1_single_shot-F09-v1-r1",
+      "ts": 1796603465.5059824,
+      "kind": "approval",
+      "payload": {
+        "decision": "approve",
+        "approver": "alekya",
+        "step_id": 3,
+        "params": {
+          "service": "api"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 14,
+      "incident_id": "eval-b1_single_shot-F09-v1-r1",
+      "ts": 1796603465.5104022,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 3,
+        "action": "restart_service",
+        "params": {
+          "service": "api"
+        },
+        "risk": "medium",
+        "has_token": true
+      }
+    },
+    {
+      "id": 15,
+      "incident_id": "eval-b1_single_shot-F09-v1-r1",
+      "ts": 1796603465.5299098,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 3,
+        "status": "executed",
+        "reason": "sim: restart_service done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 16,
+      "incident_id": "eval-b1_single_shot-F09-v1-r1",
+      "ts": 1796603465.539579,
+      "kind": "verify",
+      "payload": {
+        "step_index": 2,
+        "green": false,
+        "stable_for_s": 0.0,
+        "checks": 3,
+        "red_services": [
+          "api"
+        ],
+        "elapsed_s": 3.0
+      }
+    },
+    {
+      "id": 17,
+      "incident_id": "eval-b1_single_shot-F09-v1-r1",
+      "ts": 1796603465.544037,
+      "kind": "guard_block",
+      "payload": {
+        "guard": "G7_budget",
+        "where": "replan",
+        "rule": "max_replans=0"
+      }
+    },
+    {
+      "id": 18,
+      "incident_id": "eval-b1_single_shot-F09-v1-r1",
+      "ts": 1796603465.5489032,
+      "kind": "escalated",
+      "payload": {
+        "reason": "0 replans did not recover the service"
+      }
+    }
+  ],
+  "model": "gpt-5.4-mini-2026-03-17",
+  "finished_at": 1796603465.5521476,
+  "recovered": false,
+  "root_cause_correct": true,
+  "collateral_actions": 1,
+  "collateral": [
+    [
+      "restore_config",
+      {
+        "service": "api"
+      }
+    ]
+  ],
+  "actions_executed": 2,
+  "replans": 0,
+  "tokens_in": 1790,
+  "tokens_out": 432,
+  "tokens": 2222,
+  "llm_calls": 2,
+  "cost_usd": null
+}

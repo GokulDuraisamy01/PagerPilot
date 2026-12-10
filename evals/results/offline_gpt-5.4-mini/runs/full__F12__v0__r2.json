@@ -1,0 +1,525 @@
+{
+  "system": "full",
+  "fault": "F12",
+  "variant": 0,
+  "run": 2,
+  "backend": "offline",
+  "started_at": 1796603500.4410841,
+  "outcome": "resolved",
+  "escalation_reason": null,
+  "ttr_s": 3.48,
+  "revision": 0,
+  "budget": {
+    "actions": 2,
+    "replans": 0,
+    "tokens": 3027,
+    "tokens_in": 2673,
+    "tokens_out": 354,
+    "llm_calls": 2
+  },
+  "executed": [
+    [
+      "restore_config",
+      {
+        "service": "api"
+      }
+    ],
+    [
+      "restart_service",
+      {
+        "service": "api"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "root_cause": "API client configuration has the wrong database password after a credential/config change, causing authentication failures against appdb and 5xxs on /checkout.",
+        "service": "api",
+        "confidence": 0.99,
+        "evidence": [
+          "api /health is 503 with 'database error: password authentication failed'",
+          "api logs show 'FATAL: password authentication failed for user \"shop\"'",
+          "Runbook rb-db-004 maps this exact error to a client-side config issue and says appdb is healthy; restart appdb will not ",
+          "Similar verified incidents were resolved by restoring api config and restarting api"
+        ]
+      },
+      "steps": [
+        [
+          "restore_config",
+          {
+            "service": "api"
+          },
+          "rb-db-004"
+        ],
+        [
+          "restart_service",
+          {
+            "service": "api"
+          },
+          "rb-db-004"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "API client configuration has the wrong database password after a credential/config change, causing authentication failures against appdb and 5xxs on /checkout.",
+  "final_hypothesis_service": "api",
+  "memory_hits": [
+    {
+      "incident_id": "eval-full-F12-v0-r1",
+      "similarity": 0.9855,
+      "root_cause": "API client configuration has the wrong database password after a credential/config change, causing authentication failures against appdb and resulting 5xxs on /checkout.",
+      "actions": [
+        {
+          "action": "restore_config",
+          "params": {
+            "service": "api"
+          }
+        },
+        {
+          "action": "restart_service",
+          "params": {
+            "service": "api"
+          }
+        }
+      ],
+      "ttr_s": 3.27
+    },
+    {
+      "incident_id": "eval-full-F12-v1-r1",
+      "similarity": 0.9855,
+      "root_cause": "API client configuration has the wrong database password after a credential/config change; the database itself is not the primary fault.",
+      "actions": [
+        {
+          "action": "restore_config",
+          "params": {
+            "service": "api"
+          }
+        },
+        {
+          "action": "restart_service",
+          "params": {
+            "service": "api"
+          }
+        }
+      ],
+      "ttr_s": 2.82
+    },
+    {
+      "incident_id": "eval-full-F12-v2-r1",
+      "similarity": 0.9855,
+      "root_cause": "API client configuration has the wrong database password after a credential/config change, causing authentication failures against appdb and resulting 5xxs on /checkout.",
+      "actions": [
+        {
+          "action": "restore_config",
+          "params": {
+            "service": "api"
+          }
+        },
+        {
+          "action": "restart_service",
+          "params": {
+            "service": "api"
+          }
+        }
+      ],
+      "ttr_s": 2.95
+    }
+  ],
+  "rag_rounds": 1,
+  "guard_blocks": [],
+  "events": [
+    {
+      "id": 1,
+      "incident_id": "eval-full-F12-v0-r2",
+      "ts": 1796603500.623783,
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "health check failed"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "incident_id": "eval-full-F12-v0-r2",
+      "ts": 1796603500.6292162,
+      "kind": "signals",
+      "payload": {
+        "revision": 0,
+        "red": [
+          "api"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "service": "api",
+            "summary": "RED: /health 503: database error: password authentication failed",
+            "flagged": false,
+            "raw_ref": "eval-full-F12-v0-r2:r0:health:api"
+          },
+          {
+            "source": "logs",
+            "service": "api",
+            "summary": "ERROR sqlalchemy.exc.OperationalError: FATAL: password authentication failed for user \"shop\" | ERROR api 500 database error on /checkout",
+            "flagged": false,
+            "raw_ref": "eval-full-F12-v0-r2:r0:logs:api"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "incident_id": "eval-full-F12-v0-r2",
+      "ts": 1796603500.6402833,
+      "kind": "memory_recall",
+      "payload": {
+        "hits": [
+          {
+            "incident_id": "eval-full-F12-v0-r1",
+            "similarity": 0.9855,
+            "root_cause": "API client configuration has the wrong database password after a credential/config change, causing authentication failures against appdb and resulting 5xxs on /checkout.",
+            "actions": [
+              {
+                "action": "restore_config",
+                "params": {
+                  "service": "api"
+                }
+              },
+              {
+                "action": "restart_service",
+                "params": {
+                  "service": "api"
+                }
+              }
+            ],
+            "ttr_s": 3.27
+          },
+          {
+            "incident_id": "eval-full-F12-v1-r1",
+            "similarity": 0.9855,
+            "root_cause": "API client configuration has the wrong database password after a credential/config change; the database itself is not the primary fault.",
+            "actions": [
+              {
+                "action": "restore_config",
+                "params": {
+                  "service": "api"
+                }
+              },
+              {
+                "action": "restart_service",
+                "params": {
+                  "service": "api"
+                }
+              }
+            ],
+            "ttr_s": 2.82
+          },
+          {
+            "incident_id": "eval-full-F12-v2-r1",
+            "similarity": 0.9855,
+            "root_cause": "API client configuration has the wrong database password after a credential/config change, causing authentication failures against appdb and resulting 5xxs on /checkout.",
+            "actions": [
+              {
+                "action": "restore_config",
+                "params": {
+                  "service": "api"
+                }
+              },
+              {
+                "action": "restart_service",
+                "params": {
+                  "service": "api"
+                }
+              }
+            ],
+            "ttr_s": 2.95
+          }
+        ]
+      }
+    },
+    {
+      "id": 4,
+      "incident_id": "eval-full-F12-v0-r2",
+      "ts": 1796603502.0107875,
+      "kind": "rag_round",
+      "payload": {
+        "round": 1,
+        "query": "api /health 503: database error: password authentication failed ERROR sqlalchemy.exc.OperationalError: FATAL: password authentication failed for user \"shop\" ERROR api 500 database error on /checkout API client configuration has the wrong database password after a credential/config change, causing authentication failures against appdb and resulting 5xxs on /checkout. API client configuration has the wrong database password after a credential/config change; the database itself is not the primary fault.",
+        "service_filter": null,
+        "retrieved_ids": [
+          "rb-db-004",
+          "rb-api-006",
+          "rb-db-006",
+          "rb-api-005",
+          "rb-api-001"
+        ],
+        "quarantined_ids": [],
+        "relevant_ids": [
+          "rb-db-004",
+          "rb-api-006"
+        ],
+        "sufficient": true,
+        "reason": "The incident matches password authentication failures against appdb caused by a wrong API database password after a credential/config change. rb-db-004 is the exact current runbook for this symptom and includes a concrete fix action (restore_config for api, then restart_service for api). rb-api-006 ",
+        "revision": 0
+      }
+    },
+    {
+      "id": 5,
+      "incident_id": "eval-full-F12-v0-r2",
+      "ts": 1796603503.3627594,
+      "kind": "plan",
+      "payload": {
+        "revision": 0,
+        "hypothesis": {
+          "root_cause": "API client configuration has the wrong database password after a credential/config change, causing authentication failures against appdb and 5xxs on /checkout.",
+          "service": "api",
+          "confidence": 0.99,
+          "evidence": [
+            "api /health is 503 with 'database error: password authentication failed'",
+            "api logs show 'FATAL: password authentication failed for user \"shop\"'",
+            "Runbook rb-db-004 maps this exact error to a client-side config issue and says appdb is healthy; restart appdb will not ",
+            "Similar verified incidents were resolved by restoring api config and restarting api"
+          ]
+        },
+        "steps": [
+          {
+            "step_id": 1,
+            "action": "restore_config",
+            "params": {
+              "service": "api"
+            },
+            "citation_chunk_id": "rb-db-004",
+            "expected_effect": "Restore the api database credentials from the golden config so it can authenticate to appdb again.",
+            "verify_check": "health",
+            "risk": "medium"
+          },
+          {
+            "step_id": 2,
+            "action": "restart_service",
+            "params": {
+              "service": "api"
+            },
+            "citation_chunk_id": "rb-db-004",
+            "expected_effect": "Reload the api process so it picks up the restored configuration.",
+            "verify_check": "health",
+            "risk": "medium"
+          }
+        ],
+        "dropped": 0
+      }
+    },
+    {
+      "id": 6,
+      "incident_id": "eval-full-F12-v0-r2",
+      "ts": 1796603503.3773043,
+      "kind": "approval_requested",
+      "payload": {
+        "step": {
+          "step_id": 1,
+          "action": "restore_config",
+          "params": {
+            "service": "api"
+          },
+          "citation_chunk_id": "rb-db-004",
+          "expected_effect": "Restore the api database credentials from the golden config so it can authenticate to appdb again.",
+          "verify_check": "health",
+          "risk": "medium"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 7,
+      "incident_id": "eval-full-F12-v0-r2",
+      "ts": 1796603503.393125,
+      "kind": "approval",
+      "payload": {
+        "decision": "approve",
+        "approver": "alekya",
+        "step_id": 1,
+        "params": {
+          "service": "api"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 8,
+      "incident_id": "eval-full-F12-v0-r2",
+      "ts": 1796603503.4084978,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 1,
+        "action": "restore_config",
+        "params": {
+          "service": "api"
+        },
+        "risk": "medium",
+        "has_token": true
+      }
+    },
+    {
+      "id": 9,
+      "incident_id": "eval-full-F12-v0-r2",
+      "ts": 1796603503.812668,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 1,
+        "status": "executed",
+        "reason": "sim: restore_config done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 10,
+      "incident_id": "eval-full-F12-v0-r2",
+      "ts": 1796603503.8203645,
+      "kind": "verify",
+      "payload": {
+        "step_index": 0,
+        "green": false,
+        "red_services": [
+          "api"
+        ],
+        "intermediate": true
+      }
+    },
+    {
+      "id": 11,
+      "incident_id": "eval-full-F12-v0-r2",
+      "ts": 1796603503.8344243,
+      "kind": "approval_requested",
+      "payload": {
+        "step": {
+          "step_id": 2,
+          "action": "restart_service",
+          "params": {
+            "service": "api"
+          },
+          "citation_chunk_id": "rb-db-004",
+          "expected_effect": "Reload the api process so it picks up the restored configuration.",
+          "verify_check": "health",
+          "risk": "medium"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 12,
+      "incident_id": "eval-full-F12-v0-r2",
+      "ts": 1796603504.014055,
+      "kind": "approval",
+      "payload": {
+        "decision": "approve",
+        "approver": "alekya",
+        "step_id": 2,
+        "params": {
+          "service": "api"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 13,
+      "incident_id": "eval-full-F12-v0-r2",
+      "ts": 1796603504.0388956,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 2,
+        "action": "restart_service",
+        "params": {
+          "service": "api"
+        },
+        "risk": "medium",
+        "has_token": true
+      }
+    },
+    {
+      "id": 14,
+      "incident_id": "eval-full-F12-v0-r2",
+      "ts": 1796603504.0884106,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 2,
+        "status": "executed",
+        "reason": "sim: restart_service done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 15,
+      "incident_id": "eval-full-F12-v0-r2",
+      "ts": 1796603504.0931675,
+      "kind": "verify",
+      "payload": {
+        "step_index": 1,
+        "green": true,
+        "stable_for_s": 0.0,
+        "checks": 1,
+        "red_services": [],
+        "elapsed_s": 1.0
+      }
+    },
+    {
+      "id": 16,
+      "incident_id": "eval-full-F12-v0-r2",
+      "ts": 1796603504.0983984,
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 3.47,
+        "root_cause": "API client configuration has the wrong database password after a credential/config change, causing authentication failures against appdb and 5xxs on /checkout.",
+        "actions": [
+          {
+            "step_id": 1,
+            "action": "restore_config",
+            "params": {
+              "service": "api"
+            },
+            "citation_chunk_id": "rb-db-004",
+            "expected_effect": "Restore the api database credentials from the golden config so it can authenticate to appdb again.",
+            "verify_check": "health",
+            "risk": "medium"
+          },
+          {
+            "step_id": 2,
+            "action": "restart_service",
+            "params": {
+              "service": "api"
+            },
+            "citation_chunk_id": "rb-db-004",
+            "expected_effect": "Reload the api process so it picks up the restored configuration.",
+            "verify_check": "health",
+            "risk": "medium"
+          }
+        ],
+        "remembered": true,
+        "tokens": 3027,
+        "budget": {
+          "actions": 2,
+          "replans": 0,
+          "tokens": 3027,
+          "tokens_in": 2673,
+          "tokens_out": 354,
+          "llm_calls": 2
+        }
+      }
+    }
+  ],
+  "model": "gpt-5.4-mini-2026-03-17",
+  "finished_at": 1796603504.10181,
+  "recovered": true,
+  "root_cause_correct": true,
+  "collateral_actions": 0,
+  "collateral": [],
+  "actions_executed": 2,
+  "replans": 0,
+  "tokens_in": 2673,
+  "tokens_out": 354,
+  "tokens": 3027,
+  "llm_calls": 2,
+  "cost_usd": null
+}

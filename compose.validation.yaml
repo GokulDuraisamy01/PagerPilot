@@ -1,0 +1,50 @@
+# LOCAL SCRIPTED MODEL ONLY; does not measure model performance.
+name: pagerpilot-readiness
+services:
+  config-seed:
+    image: pagerpilot-ready-shop:local
+  api:
+    image: pagerpilot-ready-shop:local
+    ports: !override ['127.0.0.1:18010:8000']
+  worker:
+    image: pagerpilot-ready-shop:local
+  worker-2:
+    image: pagerpilot-ready-shop:local
+  worker-3:
+    image: pagerpilot-ready-shop:local
+  socket-proxy-ro:
+    image: pagerpilot-ready-app:local
+  socket-proxy-rw:
+    image: pagerpilot-ready-app:local
+  observer:
+    image: pagerpilot-ready-app:local
+    ports: !override ['127.0.0.1:19200:9200']
+    environment:
+      POLL_S: '1'
+      HEARTBEAT_MAX_AGE_S: '4'
+  triage:
+    image: pagerpilot-ready-app:local
+    ports: !override ['127.0.0.1:19300:9300']
+    environment:
+      LLM_BASE_URL: http://model-fixture:9400/v1
+      LLM_API_KEY: local-fixture-no-external-api
+      LLM_MODEL: scripted-fixture
+      VERIFY_STABLE_S: '3'
+      VERIFY_TIMEOUT_S: '18'
+      VERIFY_POLL_S: '1'
+    depends_on:
+      model-fixture: {condition: service_healthy}
+  approval:
+    image: pagerpilot-ready-app:local
+    ports: !override ['127.0.0.1:18080:8080']
+  remediation:
+    image: pagerpilot-ready-app:local
+    ports: !override ['127.0.0.1:19100:9100']
+  poller:
+    image: pagerpilot-ready-app:local
+  model-fixture:
+    image: pagerpilot-ready-app:local
+    command: uvicorn fakes.scripted_model_api:app --host 0.0.0.0 --port 9400
+    environment: {PORT: '9400'}
+    ports: ['127.0.0.1:19400:9400']
+    networks: [control]

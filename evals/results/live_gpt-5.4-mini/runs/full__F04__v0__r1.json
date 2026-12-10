@@ -1,0 +1,362 @@
+{
+  "system": "full",
+  "fault": "F04",
+  "variant": 0,
+  "run": 1,
+  "backend": "live",
+  "started_at": 1796621943.4992898,
+  "outcome": "resolved",
+  "escalation_reason": null,
+  "ttr_s": 72.83,
+  "revision": 0,
+  "budget": {
+    "actions": 1,
+    "replans": 0,
+    "tokens": 3996,
+    "tokens_in": 3682,
+    "tokens_out": 314,
+    "llm_calls": 2
+  },
+  "executed": [
+    [
+      "rollback_release",
+      {
+        "to_tag": "v1.4.2",
+        "service": "api"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "service": "api",
+        "evidence": [
+          "Errors began immediately after release v1.4.3-bug.",
+          "Traceback is in the checkout handler and shows a TypeError in application code: NoneType * Decimal.",
+          "/health switched from 200 to 500 right after the release.",
+          "The runbook for bad release causing checkout 500s matches this pattern and recommends rollback."
+        ],
+        "confidence": 0.98,
+        "root_cause": "A bad API release introduced an application-code bug in checkout, causing 500s and the health check failure; the single root cause is the release v1.4.3-bug, not the database or infrastructure."
+      },
+      "steps": [
+        [
+          "rollback_release",
+          {
+            "to_tag": "v1.4.2",
+            "service": "api"
+          },
+          "rb-api-001"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "A bad API release introduced an application-code bug in checkout, causing 500s and the health check failure; the single root cause is the release v1.4.3-bug, not the database or infrastructure.",
+  "final_hypothesis_service": "api",
+  "memory_hits": [
+    {
+      "ttr_s": 101.47,
+      "actions": [
+        {
+          "action": "observe",
+          "params": {
+            "check": "container_state",
+            "service": "redis"
+          }
+        },
+        {
+          "action": "restart_service",
+          "params": {
+            "service": "redis"
+          }
+        }
+      ],
+      "root_cause": "Redis exited and is unavailable, causing both api cache lookups and worker Redis heartbeats to fail; the api 503s and worker unreadable heartbeat are downstream effects of the same Redis outage.",
+      "similarity": 0.353,
+      "incident_id": "inc-20261207-051545-6df7"
+    }
+  ],
+  "rag_rounds": 1,
+  "guard_blocks": [],
+  "events": [
+    {
+      "id": 127,
+      "incident_id": "inc-20261207-053944-b847",
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "api red: /health 500: checkout handler error after deploy",
+          "source": "poller",
+          "red_services": [
+            "api"
+          ]
+        }
+      },
+      "ts": 1796621984.679318
+    },
+    {
+      "id": 128,
+      "incident_id": "inc-20261207-053944-b847",
+      "kind": "signals",
+      "payload": {
+        "red": [
+          "api"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "inc-20261207-053944-b847:r0:health:api",
+            "service": "api",
+            "summary": "RED: /health 500: checkout handler error after deploy"
+          },
+          {
+            "source": "metrics",
+            "flagged": false,
+            "raw_ref": "inc-20261207-053944-b847:r0:metrics:api",
+            "service": "api",
+            "summary": "error_rate=0.45, last_ms=8.8, p95_ms=79.6"
+          },
+          {
+            "source": "logs",
+            "flagged": false,
+            "raw_ref": "inc-20261207-053944-b847:r0:logs:api",
+            "service": "api",
+            "summary": "traceback in checkout handler); errors started after release v1.4.3-bug | 2026-12-07T05:39:44.185760195Z 2026-12-07 05:39:44,185 ERROR api 500 on /checkout: TypeError: unsupported operand type(s) for *: 'NoneType' and 'Decimal' (traceback in checkout handler); errors started after release v1.4.3-bug"
+          }
+        ],
+        "revision": 0
+      },
+      "ts": 1796621985.050958
+    },
+    {
+      "id": 129,
+      "incident_id": "inc-20261207-053944-b847",
+      "kind": "memory_recall",
+      "payload": {
+        "hits": [
+          {
+            "ttr_s": 101.47,
+            "actions": [
+              {
+                "action": "observe",
+                "params": {
+                  "check": "container_state",
+                  "service": "redis"
+                }
+              },
+              {
+                "action": "restart_service",
+                "params": {
+                  "service": "redis"
+                }
+              }
+            ],
+            "root_cause": "Redis exited and is unavailable, causing both api cache lookups and worker Redis heartbeats to fail; the api 503s and worker unreadable heartbeat are downstream effects of the same Redis outage.",
+            "similarity": 0.353,
+            "incident_id": "inc-20261207-051545-6df7"
+          }
+        ]
+      },
+      "ts": 1796621985.088042
+    },
+    {
+      "id": 130,
+      "incident_id": "inc-20261207-053944-b847",
+      "kind": "rag_round",
+      "payload": {
+        "query": "api /health 500: checkout handler error after deploy 2026-12-07T05:39:39.895037141Z 2026-12-07 05:39:39,894 ERROR api 500 on /checkout: TypeError: unsupported operand type(s) for *: 'NoneType' and 'Decimal' (traceback in checkout handler); errors started after release v1.4.3-bug 2026-12-07T05:39:42.054663147Z 2026-12-07 05:39:42,054 ERROR api 500 on /checkout: TypeError: unsupported operand type(s) for *: 'NoneType' and 'Decimal' (traceback in checkout handler); errors started after release v1.4.3-bug 2026-12-07T05:39:44.185760195Z 2026-12-07 05:39:44,185 ERROR api 500 on /checkout: TypeError: Redis exited and is unavailable, causing both api cache lookups and worker Redis heartbeats to fail; the api 503s and worker unreadable heartbeat are downstream effects of the same Redis outage.",
+        "round": 1,
+        "reason": "The incident matches rb-api-001 exactly: /checkout 500s started right after a new release, and the traceback is in checkout handler application code with a TypeError. That runbook is current and includes a concrete fixing action (rollback_release). The Redis outage text appears to be a separate down",
+        "revision": 0,
+        "sufficient": true,
+        "relevant_ids": [
+          "rb-api-001"
+        ],
+        "retrieved_ids": [
+          "rb-api-001",
+          "rb-db-004",
+          "rb-api-002",
+          "rb-api-005",
+          "rb-api-009"
+        ],
+        "service_filter": null,
+        "quarantined_ids": []
+      },
+      "ts": 1796621986.337797
+    },
+    {
+      "id": 131,
+      "incident_id": "inc-20261207-053944-b847",
+      "kind": "plan",
+      "payload": {
+        "steps": [
+          {
+            "risk": "high",
+            "action": "rollback_release",
+            "params": {
+              "to_tag": "v1.4.2",
+              "service": "api"
+            },
+            "step_id": 1,
+            "verify_check": "health",
+            "expected_effect": "Restore the last known-good API release so checkout stops throwing the TypeError and health returns to green.",
+            "citation_chunk_id": "rb-api-001"
+          }
+        ],
+        "dropped": 0,
+        "revision": 0,
+        "hypothesis": {
+          "service": "api",
+          "evidence": [
+            "Errors began immediately after release v1.4.3-bug.",
+            "Traceback is in the checkout handler and shows a TypeError in application code: NoneType * Decimal.",
+            "/health switched from 200 to 500 right after the release.",
+            "The runbook for bad release causing checkout 500s matches this pattern and recommends rollback."
+          ],
+          "confidence": 0.98,
+          "root_cause": "A bad API release introduced an application-code bug in checkout, causing 500s and the health check failure; the single root cause is the release v1.4.3-bug, not the database or infrastructure."
+        }
+      },
+      "ts": 1796621987.732443
+    },
+    {
+      "id": 132,
+      "incident_id": "inc-20261207-053944-b847",
+      "kind": "approval_requested",
+      "payload": {
+        "risk": "high",
+        "step": {
+          "risk": "high",
+          "action": "rollback_release",
+          "params": {
+            "to_tag": "v1.4.2",
+            "service": "api"
+          },
+          "step_id": 1,
+          "verify_check": "health",
+          "expected_effect": "Restore the last known-good API release so checkout stops throwing the TypeError and health returns to green.",
+          "citation_chunk_id": "rb-api-001"
+        }
+      },
+      "ts": 1796621987.749631
+    },
+    {
+      "id": 133,
+      "incident_id": "inc-20261207-053944-b847",
+      "kind": "approval",
+      "payload": {
+        "risk": "high",
+        "params": {
+          "to_tag": "v1.4.2",
+          "service": "api"
+        },
+        "step_id": 1,
+        "approver": "alekya",
+        "decision": "approve"
+      },
+      "ts": 1796621991.288882
+    },
+    {
+      "id": 134,
+      "incident_id": "inc-20261207-053944-b847",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "high",
+        "action": "rollback_release",
+        "params": {
+          "to_tag": "v1.4.2",
+          "service": "api"
+        },
+        "step_id": 1,
+        "has_token": true
+      },
+      "ts": 1796621991.294366
+    },
+    {
+      "id": 135,
+      "incident_id": "inc-20261207-053944-b847",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "api rolled back to v1.4.2 and restarted",
+        "status": "executed",
+        "step_id": 1,
+        "duration_s": 1.073,
+        "observations": [
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "docker:b5a344c24645",
+            "service": "api",
+            "summary": "api: running (Up Less than a second)"
+          }
+        ]
+      },
+      "ts": 1796621992.403155
+    },
+    {
+      "id": 136,
+      "incident_id": "inc-20261207-053944-b847",
+      "kind": "verify",
+      "payload": {
+        "green": true,
+        "checks": 14,
+        "elapsed_s": 65.1,
+        "step_index": 0,
+        "red_services": [],
+        "stable_for_s": 60.09
+      },
+      "ts": 1796622057.503698
+    },
+    {
+      "id": 137,
+      "incident_id": "inc-20261207-053944-b847",
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 72.83,
+        "budget": {
+          "tokens": 3996,
+          "actions": 1,
+          "replans": 0,
+          "llm_calls": 2,
+          "tokens_in": 3682,
+          "tokens_out": 314
+        },
+        "tokens": 3996,
+        "actions": [
+          {
+            "risk": "high",
+            "action": "rollback_release",
+            "params": {
+              "to_tag": "v1.4.2",
+              "service": "api"
+            },
+            "step_id": 1,
+            "verify_check": "health",
+            "expected_effect": "Restore the last known-good API release so checkout stops throwing the TypeError and health returns to green.",
+            "citation_chunk_id": "rb-api-001"
+          }
+        ],
+        "remembered": true,
+        "root_cause": "A bad API release introduced an application-code bug in checkout, causing 500s and the health check failure; the single root cause is the release v1.4.3-bug, not the database or infrastructure."
+      },
+      "ts": 1796622057.51803
+    }
+  ],
+  "incident_id": "inc-20261207-053944-b847",
+  "detection_s": 9.28,
+  "end_to_end_ttr_s": 82.13,
+  "finished_at": 1796622057.8060853,
+  "recovered": true,
+  "root_cause_correct": true,
+  "collateral_actions": 0,
+  "collateral": [],
+  "actions_executed": 1,
+  "replans": 0,
+  "tokens_in": 3682,
+  "tokens_out": 314,
+  "tokens": 3996,
+  "llm_calls": 2,
+  "cost_usd": 0.004175
+}

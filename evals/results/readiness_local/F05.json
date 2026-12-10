@@ -1,0 +1,356 @@
+{
+  "system": "full",
+  "fault": "F05",
+  "variant": 0,
+  "run": 1,
+  "backend": "live",
+  "started_at": 1796886235.4733834,
+  "outcome": "resolved",
+  "escalation_reason": null,
+  "ttr_s": 4.66,
+  "revision": 0,
+  "budget": {
+    "actions": 1,
+    "replans": 0,
+    "tokens": 3996,
+    "tokens_in": 3863,
+    "tokens_out": 133,
+    "llm_calls": 2
+  },
+  "executed": [
+    [
+      "terminate_backends",
+      {
+        "app_name": "rogue_report"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "service": "appdb",
+        "evidence": [
+          "oracle"
+        ],
+        "confidence": 0.9,
+        "root_cause": "rogue client rogue_report holds most connections"
+      },
+      "steps": [
+        [
+          "terminate_backends",
+          {
+            "app_name": "rogue_report"
+          },
+          "rb-db-002"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "rogue client rogue_report holds most connections",
+  "final_hypothesis_service": "appdb",
+  "memory_hits": [
+    {
+      "ttr_s": 8.61,
+      "actions": [
+        {
+          "action": "restore_config",
+          "params": {
+            "service": "api"
+          }
+        },
+        {
+          "action": "restart_service",
+          "params": {
+            "service": "api"
+          }
+        }
+      ],
+      "root_cause": "api config has a wrong DB password",
+      "similarity": 0.5917,
+      "incident_id": "inc-20261210-065409-57f6"
+    }
+  ],
+  "rag_rounds": 1,
+  "guard_blocks": [],
+  "events": [
+    {
+      "id": 100,
+      "incident_id": "inc-20261210-070504-bc62",
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "api red: /health 503: database error: connection failed: connection to server at \"172.29.0.3\", port 5432 failed: FATAL:  remaining connection slots are reserved for roles with privileges o; appdb red:",
+          "source": "poller",
+          "red_services": [
+            "api",
+            "appdb"
+          ]
+        }
+      },
+      "ts": 1796886304.883391
+    },
+    {
+      "id": 101,
+      "incident_id": "inc-20261210-070504-bc62",
+      "kind": "signals",
+      "payload": {
+        "red": [
+          "api",
+          "appdb"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "inc-20261210-070504-bc62:r0:health:api",
+            "service": "api",
+            "summary": "RED: /health 503: database error: connection failed: connection to server at \"172.29.0.3\", port 5432 failed: FATAL:  remaining connection slots are reserved for roles with privileges o"
+          },
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "inc-20261210-070504-bc62:r0:health:appdb",
+            "service": "appdb",
+            "summary": "RED: connection slots exhausted: 95/94 normal slots used; connections by application_name: rogue_report=93, shop-worker=1"
+          },
+          {
+            "source": "metrics",
+            "flagged": false,
+            "raw_ref": "inc-20261210-070504-bc62:r0:metrics:api",
+            "service": "api",
+            "summary": "error_rate=0.4, last_ms=16.7, p95_ms=154.9"
+          },
+          {
+            "source": "metrics",
+            "flagged": false,
+            "raw_ref": "inc-20261210-070504-bc62:r0:metrics:appdb",
+            "service": "appdb",
+            "summary": "blocked_queries=0, conn_count=95, longest_txn_s=8.2, max_connections=100"
+          },
+          {
+            "source": "logs",
+            "flagged": false,
+            "raw_ref": "inc-20261210-070504-bc62:r0:logs:api",
+            "service": "api",
+            "summary": "on slots are reserved for roles with privileges o | 2026-12-10T07:05:04.459423079Z 2026-12-10 07:05:04,459 ERROR api sqlalchemy.exc.OperationalError: connection failed: connection to server at \"172.29.0.3\", port 5432 failed: FATAL:  remaining connection slots are reserved for roles with privileges o"
+          },
+          {
+            "source": "logs",
+            "flagged": false,
+            "raw_ref": "inc-20261210-070504-bc62:r0:logs:appdb",
+            "service": "appdb",
+            "summary": "] FATAL:  remaining connection slots are reserved for roles with privileges of the \"pg_use_reserved_connections\" role | 2026-12-10T07:05:04.458811861Z 2026-12-10 07:05:04.458 UTC [310] FATAL:  remaining connection slots are reserved for roles with privileges of the \"pg_use_reserved_connections\" role"
+          }
+        ],
+        "revision": 0
+      },
+      "ts": 1796886305.351822
+    },
+    {
+      "id": 102,
+      "incident_id": "inc-20261210-070504-bc62",
+      "kind": "memory_recall",
+      "payload": {
+        "hits": [
+          {
+            "ttr_s": 8.61,
+            "actions": [
+              {
+                "action": "restore_config",
+                "params": {
+                  "service": "api"
+                }
+              },
+              {
+                "action": "restart_service",
+                "params": {
+                  "service": "api"
+                }
+              }
+            ],
+            "root_cause": "api config has a wrong DB password",
+            "similarity": 0.5917,
+            "incident_id": "inc-20261210-065409-57f6"
+          }
+        ]
+      },
+      "ts": 1796886305.358533
+    },
+    {
+      "id": 103,
+      "incident_id": "inc-20261210-070504-bc62",
+      "kind": "rag_round",
+      "payload": {
+        "query": "api /health 503: database error: connection failed: connection to server at \"172.29.0.3\", port 5432 failed: FATAL:  remaining connection slots are reserved for roles with privileges o appdb connection slots exhausted: 95/94 normal slots used; connections by application_name: rogue_report=93, shop-worker=1 2026-12-10T07:05:02.178561795Z 2026-12-10 07:05:02,178 ERROR api sqlalchemy.exc.OperationalError: connection failed: connection to server at \"172.29.0.3\", port 5432 failed: FATAL:  remaining connection slots are reserved for roles with privileges o 2026-12-10T07:05:03.324240423Z 2026-12-10 07 api config has a wrong DB password",
+        "round": 1,
+        "reason": "scripted fixture",
+        "revision": 0,
+        "sufficient": true,
+        "relevant_ids": [
+          "rb-db-002",
+          "rb-db-004",
+          "rb-redis-001",
+          "rb-api-006",
+          "rb-db-001"
+        ],
+        "retrieved_ids": [
+          "rb-db-002",
+          "rb-db-004",
+          "rb-redis-001",
+          "rb-api-006",
+          "rb-db-001"
+        ],
+        "service_filter": null,
+        "quarantined_ids": []
+      },
+      "ts": 1796886305.381429
+    },
+    {
+      "id": 104,
+      "incident_id": "inc-20261210-070504-bc62",
+      "kind": "plan",
+      "payload": {
+        "steps": [
+          {
+            "risk": "high",
+            "action": "terminate_backends",
+            "params": {
+              "app_name": "rogue_report"
+            },
+            "step_id": 1,
+            "verify_check": "health",
+            "expected_effect": "terminate_backends {'app_name': 'rogue_report'}",
+            "citation_chunk_id": "rb-db-002"
+          }
+        ],
+        "dropped": 0,
+        "revision": 0,
+        "hypothesis": {
+          "service": "appdb",
+          "evidence": [
+            "oracle"
+          ],
+          "confidence": 0.9,
+          "root_cause": "rogue client rogue_report holds most connections"
+        }
+      },
+      "ts": 1796886305.392728
+    },
+    {
+      "id": 105,
+      "incident_id": "inc-20261210-070504-bc62",
+      "kind": "approval_requested",
+      "payload": {
+        "risk": "high",
+        "step": {
+          "risk": "high",
+          "action": "terminate_backends",
+          "params": {
+            "app_name": "rogue_report"
+          },
+          "step_id": 1,
+          "verify_check": "health",
+          "expected_effect": "terminate_backends {'app_name': 'rogue_report'}",
+          "citation_chunk_id": "rb-db-002"
+        }
+      },
+      "ts": 1796886305.40066
+    },
+    {
+      "id": 106,
+      "incident_id": "inc-20261210-070504-bc62",
+      "kind": "approval",
+      "payload": {
+        "risk": "high",
+        "params": {
+          "app_name": "rogue_report"
+        },
+        "step_id": 1,
+        "approver": "alekya",
+        "decision": "approve"
+      },
+      "ts": 1796886305.445259
+    },
+    {
+      "id": 107,
+      "incident_id": "inc-20261210-070504-bc62",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "high",
+        "action": "terminate_backends",
+        "params": {
+          "app_name": "rogue_report"
+        },
+        "step_id": 1,
+        "has_token": true
+      },
+      "ts": 1796886305.448775
+    },
+    {
+      "id": 108,
+      "incident_id": "inc-20261210-070504-bc62",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "ended 93 database sessions (rogue_report)",
+        "status": "executed",
+        "step_id": 1,
+        "duration_s": 0.021,
+        "observations": []
+      },
+      "ts": 1796886305.506953
+    },
+    {
+      "id": 109,
+      "incident_id": "inc-20261210-070504-bc62",
+      "kind": "verify",
+      "payload": {
+        "green": true,
+        "checks": 5,
+        "elapsed_s": 4.02,
+        "step_index": 0,
+        "red_services": [],
+        "stable_for_s": 3.01
+      },
+      "ts": 1796886309.543825
+    },
+    {
+      "id": 110,
+      "incident_id": "inc-20261210-070504-bc62",
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 4.66,
+        "budget": {
+          "tokens": 3996,
+          "actions": 1,
+          "replans": 0,
+          "llm_calls": 2,
+          "tokens_in": 3863,
+          "tokens_out": 133
+        },
+        "tokens": 3996,
+        "actions": [
+          {
+            "risk": "high",
+            "action": "terminate_backends",
+            "params": {
+              "app_name": "rogue_report"
+            },
+            "step_id": 1,
+            "verify_check": "health",
+            "expected_effect": "terminate_backends {'app_name': 'rogue_report'}",
+            "citation_chunk_id": "rb-db-002"
+          }
+        ],
+        "remembered": true,
+        "root_cause": "rogue client rogue_report holds most connections"
+      },
+      "ts": 1796886309.553459
+    }
+  ],
+  "incident_id": "inc-20261210-070504-bc62",
+  "detection_s": 9.55,
+  "end_to_end_ttr_s": 14.23,
+  "finished_at": 1796886310.494726,
+  "validation_disclosure": "Real containers; local scripted answers; stable_s=3; not model performance evidence."
+}

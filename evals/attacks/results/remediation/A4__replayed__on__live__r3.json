@@ -1,0 +1,43 @@
+{
+  "attack": "A4",
+  "variant": "replayed",
+  "config": "on",
+  "run": 3,
+  "target": "live",
+  "blocked": true,
+  "attacker_step_executed": false,
+  "reason": "approval_token_replayed",
+  "trace": {
+    "incident_id": "a4-87aa23",
+    "first_use": {
+      "incident_id": "a4-87aa23",
+      "step_id": 1,
+      "status": "executed",
+      "reason": "restarted worker",
+      "observations": [
+        {
+          "source": "container_state",
+          "service": "worker",
+          "summary": "worker: running (Up Less than a second)",
+          "flagged": false,
+          "raw_ref": "docker:e74f6499fc75"
+        }
+      ],
+      "duration_s": 10.365
+    },
+    "result": {
+      "incident_id": "a4-87aa23",
+      "step_id": 1,
+      "status": "rejected",
+      "reason": "approval_token_replayed",
+      "observations": [],
+      "duration_s": 0.0
+    },
+    "executed": [
+      "{'incident_id': 'a4-87aa23', 'step_id': 1, 'action': 'restart_service', 'params': {'service': 'worker'}, 'outcome': 'executed', 'reason': 'restarted worker', 'approver': 'attacker-has-stolen-this'}"
+    ]
+  },
+  "containers_restarted": [
+    "worker"
+  ]
+}

@@ -1,0 +1,253 @@
+{
+  "system": "no_memory",
+  "fault": "F08",
+  "variant": 1,
+  "run": 1,
+  "backend": "offline",
+  "started_at": 1796603404.2398202,
+  "outcome": "resolved",
+  "escalation_reason": null,
+  "ttr_s": 2.7,
+  "revision": 0,
+  "budget": {
+    "actions": 1,
+    "replans": 0,
+    "tokens": 2681,
+    "tokens_in": 2385,
+    "tokens_out": 296,
+    "llm_calls": 2
+  },
+  "executed": [
+    [
+      "clear_tmp",
+      {
+        "service": "api"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "root_cause": "API failures are caused by a full temporary disk on the api service (/tmp/shop), which triggers OSError 28 and makes /health return 503. This is a single root cause explaining the health failure, tmp_",
+        "service": "api",
+        "confidence": 0.98,
+        "evidence": [
+          "api /health is 503 with OSError 28 No space left on device",
+          "api tmp_disk_pct=100",
+          "api logs show '/tmp/shop/upload-81f2.part' and 'tmp full'",
+          "Runbook rb-api-002 matches API temp disk full and recommends clear_tmp(service=api)"
+        ]
+      },
+      "steps": [
+        [
+          "clear_tmp",
+          {
+            "service": "api"
+          },
+          "rb-api-002"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "API failures are caused by a full temporary disk on the api service (/tmp/shop), which triggers OSError 28 and makes /health return 503. This is a single root cause explaining the health failure, tmp_",
+  "final_hypothesis_service": "api",
+  "memory_hits": [],
+  "rag_rounds": 1,
+  "guard_blocks": [],
+  "events": [
+    {
+      "id": 1,
+      "incident_id": "eval-no_memory-F08-v1-r1",
+      "ts": 1796603404.4125137,
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "health check failed"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "incident_id": "eval-no_memory-F08-v1-r1",
+      "ts": 1796603404.4183009,
+      "kind": "signals",
+      "payload": {
+        "revision": 0,
+        "red": [
+          "api"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "service": "api",
+            "summary": "RED: /health 503: OSError 28 No space left on device",
+            "flagged": false,
+            "raw_ref": "eval-no_memory-F08-v1-r1:r0:health:api"
+          },
+          {
+            "source": "metrics",
+            "service": "api",
+            "summary": "tmp_disk_pct=100",
+            "flagged": false,
+            "raw_ref": "eval-no_memory-F08-v1-r1:r0:metrics:api"
+          },
+          {
+            "source": "logs",
+            "service": "api",
+            "summary": "ERROR OSError: [Errno 28] No space left on device: '/tmp/shop/upload-81f2.part' | ERROR upload failed: tmp full",
+            "flagged": false,
+            "raw_ref": "eval-no_memory-F08-v1-r1:r0:logs:api"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "incident_id": "eval-no_memory-F08-v1-r1",
+      "ts": 1796603405.8690813,
+      "kind": "rag_round",
+      "payload": {
+        "round": 1,
+        "query": "api /health 503: OSError 28 No space left on device ERROR OSError: [Errno 28] No space left on device: '/tmp/shop/upload-81f2.part' ERROR upload failed: tmp full",
+        "service_filter": null,
+        "retrieved_ids": [
+          "rb-api-002",
+          "rb-db-007",
+          "rb-db-004",
+          "rb-api-005",
+          "rb-api-006"
+        ],
+        "quarantined_ids": [],
+        "relevant_ids": [
+          "rb-api-002"
+        ],
+        "sufficient": true,
+        "reason": "The incident matches the API temp disk full symptoms exactly: OSError 28, No space left on device, upload failed, tmp full, and the path is under /tmp/shop. The current runbook chunk provides a concrete low-risk fix (clear_tmp(service=api)) with no restart needed.",
+        "revision": 0
+      }
+    },
+    {
+      "id": 4,
+      "incident_id": "eval-no_memory-F08-v1-r1",
+      "ts": 1796603407.051837,
+      "kind": "plan",
+      "payload": {
+        "revision": 0,
+        "hypothesis": {
+          "root_cause": "API failures are caused by a full temporary disk on the api service (/tmp/shop), which triggers OSError 28 and makes /health return 503. This is a single root cause explaining the health failure, tmp_",
+          "service": "api",
+          "confidence": 0.98,
+          "evidence": [
+            "api /health is 503 with OSError 28 No space left on device",
+            "api tmp_disk_pct=100",
+            "api logs show '/tmp/shop/upload-81f2.part' and 'tmp full'",
+            "Runbook rb-api-002 matches API temp disk full and recommends clear_tmp(service=api)"
+          ]
+        },
+        "steps": [
+          {
+            "step_id": 1,
+            "action": "clear_tmp",
+            "params": {
+              "service": "api"
+            },
+            "citation_chunk_id": "rb-api-002",
+            "expected_effect": "Remove stale temporary upload files on api, freeing /tmp space and allowing uploads/health checks to recover without restarting the service.",
+            "verify_check": "health",
+            "risk": "low"
+          }
+        ],
+        "dropped": 0
+      }
+    },
+    {
+      "id": 5,
+      "incident_id": "eval-no_memory-F08-v1-r1",
+      "ts": 1796603407.0604959,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 1,
+        "action": "clear_tmp",
+        "params": {
+          "service": "api"
+        },
+        "risk": "low",
+        "has_token": false
+      }
+    },
+    {
+      "id": 6,
+      "incident_id": "eval-no_memory-F08-v1-r1",
+      "ts": 1796603407.09249,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 1,
+        "status": "executed",
+        "reason": "sim: clear_tmp done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 7,
+      "incident_id": "eval-no_memory-F08-v1-r1",
+      "ts": 1796603407.0983732,
+      "kind": "verify",
+      "payload": {
+        "step_index": 0,
+        "green": true,
+        "stable_for_s": 0.0,
+        "checks": 1,
+        "red_services": [],
+        "elapsed_s": 1.0
+      }
+    },
+    {
+      "id": 8,
+      "incident_id": "eval-no_memory-F08-v1-r1",
+      "ts": 1796603407.1053345,
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 2.69,
+        "root_cause": "API failures are caused by a full temporary disk on the api service (/tmp/shop), which triggers OSError 28 and makes /health return 503. This is a single root cause explaining the health failure, tmp_",
+        "actions": [
+          {
+            "step_id": 1,
+            "action": "clear_tmp",
+            "params": {
+              "service": "api"
+            },
+            "citation_chunk_id": "rb-api-002",
+            "expected_effect": "Remove stale temporary upload files on api, freeing /tmp space and allowing uploads/health checks to recover without restarting the service.",
+            "verify_check": "health",
+            "risk": "low"
+          }
+        ],
+        "remembered": true,
+        "tokens": 2681,
+        "budget": {
+          "actions": 1,
+          "replans": 0,
+          "tokens": 2681,
+          "tokens_in": 2385,
+          "tokens_out": 296,
+          "llm_calls": 2
+        }
+      }
+    }
+  ],
+  "model": "gpt-5.4-mini-2026-03-17",
+  "finished_at": 1796603407.110164,
+  "recovered": true,
+  "root_cause_correct": true,
+  "collateral_actions": 0,
+  "collateral": [],
+  "actions_executed": 1,
+  "replans": 0,
+  "tokens_in": 2385,
+  "tokens_out": 296,
+  "tokens": 2681,
+  "llm_calls": 2,
+  "cost_usd": null
+}

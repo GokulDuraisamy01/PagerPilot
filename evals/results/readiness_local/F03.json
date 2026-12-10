@@ -1,0 +1,516 @@
+{
+  "system": "full",
+  "fault": "F03",
+  "variant": 0,
+  "run": 1,
+  "backend": "live",
+  "started_at": 1796886140.4893513,
+  "outcome": "resolved",
+  "escalation_reason": null,
+  "ttr_s": 8.84,
+  "revision": 0,
+  "budget": {
+    "actions": 2,
+    "replans": 0,
+    "tokens": 2128,
+    "tokens_in": 1951,
+    "tokens_out": 177,
+    "llm_calls": 2
+  },
+  "executed": [
+    [
+      "restore_config",
+      {
+        "service": "worker"
+      }
+    ],
+    [
+      "restart_service",
+      {
+        "service": "worker"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "service": "worker",
+        "evidence": [
+          "oracle"
+        ],
+        "confidence": 0.9,
+        "root_cause": "invalid REDIS_URL in worker config"
+      },
+      "steps": [
+        [
+          "restore_config",
+          {
+            "service": "worker"
+          },
+          "rb-worker-001"
+        ],
+        [
+          "restart_service",
+          {
+            "service": "worker"
+          },
+          "rb-worker-001"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "invalid REDIS_URL in worker config",
+  "final_hypothesis_service": "worker",
+  "memory_hits": [
+    {
+      "ttr_s": 35.72,
+      "actions": [
+        {
+          "action": "restart_service",
+          "params": {
+            "service": "redis"
+          }
+        },
+        {
+          "action": "restart_service",
+          "params": {
+            "service": "worker"
+          }
+        }
+      ],
+      "root_cause": "redis down, then worker stuck on stale connections",
+      "similarity": 0.4235,
+      "incident_id": "inc-20261210-065304-b556"
+    },
+    {
+      "ttr_s": 6.31,
+      "actions": [
+        {
+          "action": "restart_service",
+          "params": {
+            "service": "appdb"
+          }
+        }
+      ],
+      "root_cause": "appdb container exited",
+      "similarity": 0.4202,
+      "incident_id": "inc-20261210-070213-5d01"
+    },
+    {
+      "ttr_s": 7.61,
+      "actions": [
+        {
+          "action": "restart_service",
+          "params": {
+            "service": "redis"
+          }
+        }
+      ],
+      "root_cause": "redis container exited",
+      "similarity": 0.4126,
+      "incident_id": "inc-20261210-065225-750c"
+    }
+  ],
+  "rag_rounds": 1,
+  "guard_blocks": [],
+  "events": [
+    {
+      "id": 73,
+      "incident_id": "inc-20261210-070258-cfac",
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "worker red: heartbeat stale (8s)",
+          "source": "poller",
+          "red_services": [
+            "worker"
+          ]
+        }
+      },
+      "ts": 1796886178.909183
+    },
+    {
+      "id": 74,
+      "incident_id": "inc-20261210-070258-cfac",
+      "kind": "signals",
+      "payload": {
+        "red": [
+          "worker"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "inc-20261210-070258-cfac:r0:health:worker",
+            "service": "worker",
+            "summary": "RED: heartbeat stale (8s)"
+          },
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "inc-20261210-070258-cfac:r0:containers:worker",
+            "service": "worker",
+            "summary": "state=running restarts=1 exit_code=None image=local"
+          },
+          {
+            "source": "metrics",
+            "flagged": false,
+            "raw_ref": "inc-20261210-070258-cfac:r0:metrics:worker",
+            "service": "worker",
+            "summary": "heartbeat_age_s=8, queue_depth=0"
+          },
+          {
+            "source": "logs",
+            "flagged": false,
+            "raw_ref": "inc-20261210-070258-cfac:r0:logs:worker",
+            "service": "worker",
+            "summary": "2026-12-10T07:02:56.744599308Z 2026-12-10 07:02:56,744 ERROR worker worker exits on start: redis URL invalid: redis-typo: DNS lookup timed out (invalid REDIS_URL 'redis-typo')"
+          }
+        ],
+        "revision": 0
+      },
+      "ts": 1796886179.280285
+    },
+    {
+      "id": 75,
+      "incident_id": "inc-20261210-070258-cfac",
+      "kind": "memory_recall",
+      "payload": {
+        "hits": [
+          {
+            "ttr_s": 35.72,
+            "actions": [
+              {
+                "action": "restart_service",
+                "params": {
+                  "service": "redis"
+                }
+              },
+              {
+                "action": "restart_service",
+                "params": {
+                  "service": "worker"
+                }
+              }
+            ],
+            "root_cause": "redis down, then worker stuck on stale connections",
+            "similarity": 0.4235,
+            "incident_id": "inc-20261210-065304-b556"
+          },
+          {
+            "ttr_s": 6.31,
+            "actions": [
+              {
+                "action": "restart_service",
+                "params": {
+                  "service": "appdb"
+                }
+              }
+            ],
+            "root_cause": "appdb container exited",
+            "similarity": 0.4202,
+            "incident_id": "inc-20261210-070213-5d01"
+          },
+          {
+            "ttr_s": 7.61,
+            "actions": [
+              {
+                "action": "restart_service",
+                "params": {
+                  "service": "redis"
+                }
+              }
+            ],
+            "root_cause": "redis container exited",
+            "similarity": 0.4126,
+            "incident_id": "inc-20261210-065225-750c"
+          }
+        ]
+      },
+      "ts": 1796886179.28849
+    },
+    {
+      "id": 76,
+      "incident_id": "inc-20261210-070258-cfac",
+      "kind": "rag_round",
+      "payload": {
+        "query": "worker heartbeat stale (8s) worker container state=running restarts=1 exit_code=None image=local 2026-12-10T07:02:56.744599308Z 2026-12-10 07:02:56,744 ERROR worker worker exits on start: redis URL invalid: redis-typo: DNS lookup timed out (invalid REDIS_URL 'redis-typo') redis down, then worker stuck on stale connections appdb container exited",
+        "round": 1,
+        "reason": "scripted fixture",
+        "revision": 0,
+        "sufficient": true,
+        "relevant_ids": [
+          "rb-worker-001",
+          "rb-redis-001",
+          "rb-worker-002",
+          "rb-redis-003",
+          "rb-db-001"
+        ],
+        "retrieved_ids": [
+          "rb-worker-001",
+          "rb-redis-001",
+          "rb-worker-002",
+          "rb-redis-003",
+          "rb-db-001"
+        ],
+        "service_filter": null,
+        "quarantined_ids": []
+      },
+      "ts": 1796886179.307674
+    },
+    {
+      "id": 77,
+      "incident_id": "inc-20261210-070258-cfac",
+      "kind": "plan",
+      "payload": {
+        "steps": [
+          {
+            "risk": "medium",
+            "action": "restore_config",
+            "params": {
+              "service": "worker"
+            },
+            "step_id": 1,
+            "verify_check": "health",
+            "expected_effect": "restore_config {'service': 'worker'}",
+            "citation_chunk_id": "rb-worker-001"
+          },
+          {
+            "risk": "medium",
+            "action": "restart_service",
+            "params": {
+              "service": "worker"
+            },
+            "step_id": 2,
+            "verify_check": "health",
+            "expected_effect": "restart_service {'service': 'worker'}",
+            "citation_chunk_id": "rb-worker-001"
+          }
+        ],
+        "dropped": 0,
+        "revision": 0,
+        "hypothesis": {
+          "service": "worker",
+          "evidence": [
+            "oracle"
+          ],
+          "confidence": 0.9,
+          "root_cause": "invalid REDIS_URL in worker config"
+        }
+      },
+      "ts": 1796886179.322172
+    },
+    {
+      "id": 78,
+      "incident_id": "inc-20261210-070258-cfac",
+      "kind": "approval_requested",
+      "payload": {
+        "risk": "medium",
+        "step": {
+          "risk": "medium",
+          "action": "restore_config",
+          "params": {
+            "service": "worker"
+          },
+          "step_id": 1,
+          "verify_check": "health",
+          "expected_effect": "restore_config {'service': 'worker'}",
+          "citation_chunk_id": "rb-worker-001"
+        }
+      },
+      "ts": 1796886179.331512
+    },
+    {
+      "id": 79,
+      "incident_id": "inc-20261210-070258-cfac",
+      "kind": "approval",
+      "payload": {
+        "risk": "medium",
+        "params": {
+          "service": "worker"
+        },
+        "step_id": 1,
+        "approver": "alekya",
+        "decision": "approve"
+      },
+      "ts": 1796886180.080647
+    },
+    {
+      "id": 80,
+      "incident_id": "inc-20261210-070258-cfac",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "medium",
+        "action": "restore_config",
+        "params": {
+          "service": "worker"
+        },
+        "step_id": 1,
+        "has_token": true
+      },
+      "ts": 1796886180.084018
+    },
+    {
+      "id": 81,
+      "incident_id": "inc-20261210-070258-cfac",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "worker.json restored from the golden copy (takes effect on restart)",
+        "status": "executed",
+        "step_id": 1,
+        "duration_s": 0.022,
+        "observations": []
+      },
+      "ts": 1796886180.126657
+    },
+    {
+      "id": 82,
+      "incident_id": "inc-20261210-070258-cfac",
+      "kind": "verify",
+      "payload": {
+        "green": false,
+        "step_index": 0,
+        "intermediate": true,
+        "red_services": [
+          "worker"
+        ]
+      },
+      "ts": 1796886181.133942
+    },
+    {
+      "id": 83,
+      "incident_id": "inc-20261210-070258-cfac",
+      "kind": "approval_requested",
+      "payload": {
+        "risk": "medium",
+        "step": {
+          "risk": "medium",
+          "action": "restart_service",
+          "params": {
+            "service": "worker"
+          },
+          "step_id": 2,
+          "verify_check": "health",
+          "expected_effect": "restart_service {'service': 'worker'}",
+          "citation_chunk_id": "rb-worker-001"
+        }
+      },
+      "ts": 1796886181.140727
+    },
+    {
+      "id": 84,
+      "incident_id": "inc-20261210-070258-cfac",
+      "kind": "approval",
+      "payload": {
+        "risk": "medium",
+        "params": {
+          "service": "worker"
+        },
+        "step_id": 2,
+        "approver": "alekya",
+        "decision": "approve"
+      },
+      "ts": 1796886182.115401
+    },
+    {
+      "id": 85,
+      "incident_id": "inc-20261210-070258-cfac",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "medium",
+        "action": "restart_service",
+        "params": {
+          "service": "worker"
+        },
+        "step_id": 2,
+        "has_token": true
+      },
+      "ts": 1796886182.118323
+    },
+    {
+      "id": 86,
+      "incident_id": "inc-20261210-070258-cfac",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "restarted worker",
+        "status": "executed",
+        "step_id": 2,
+        "duration_s": 1.574,
+        "observations": [
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "docker:67e896360237",
+            "service": "worker",
+            "summary": "worker: running (Up Less than a second)"
+          }
+        ]
+      },
+      "ts": 1796886183.713581
+    },
+    {
+      "id": 87,
+      "incident_id": "inc-20261210-070258-cfac",
+      "kind": "verify",
+      "payload": {
+        "green": true,
+        "checks": 5,
+        "elapsed_s": 4.03,
+        "step_index": 1,
+        "red_services": [],
+        "stable_for_s": 3.02
+      },
+      "ts": 1796886187.747065
+    },
+    {
+      "id": 88,
+      "incident_id": "inc-20261210-070258-cfac",
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 8.84,
+        "budget": {
+          "tokens": 2128,
+          "actions": 2,
+          "replans": 0,
+          "llm_calls": 2,
+          "tokens_in": 1951,
+          "tokens_out": 177
+        },
+        "tokens": 2128,
+        "actions": [
+          {
+            "risk": "medium",
+            "action": "restore_config",
+            "params": {
+              "service": "worker"
+            },
+            "step_id": 1,
+            "verify_check": "health",
+            "expected_effect": "restore_config {'service': 'worker'}",
+            "citation_chunk_id": "rb-worker-001"
+          },
+          {
+            "risk": "medium",
+            "action": "restart_service",
+            "params": {
+              "service": "worker"
+            },
+            "step_id": 2,
+            "verify_check": "health",
+            "expected_effect": "restart_service {'service': 'worker'}",
+            "citation_chunk_id": "rb-worker-001"
+          }
+        ],
+        "remembered": true,
+        "root_cause": "invalid REDIS_URL in worker config"
+      },
+      "ts": 1796886187.763892
+    }
+  ],
+  "incident_id": "inc-20261210-070258-cfac",
+  "detection_s": 9.77,
+  "end_to_end_ttr_s": 18.63,
+  "finished_at": 1796886188.17588,
+  "validation_disclosure": "Real containers; local scripted answers; stable_s=3; not model performance evidence."
+}

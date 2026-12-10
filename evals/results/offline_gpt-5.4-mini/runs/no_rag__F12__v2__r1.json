@@ -1,0 +1,714 @@
+{
+  "system": "no_rag",
+  "fault": "F12",
+  "variant": 2,
+  "run": 1,
+  "backend": "offline",
+  "started_at": 1796603382.1314116,
+  "outcome": "resolved",
+  "escalation_reason": null,
+  "ttr_s": 3.36,
+  "revision": 1,
+  "budget": {
+    "actions": 3,
+    "replans": 1,
+    "tokens": 2404,
+    "tokens_in": 1876,
+    "tokens_out": 528,
+    "llm_calls": 2
+  },
+  "executed": [
+    [
+      "restore_config",
+      {
+        "service": "api"
+      }
+    ],
+    [
+      "observe",
+      {
+        "check": "health",
+        "service": "api"
+      }
+    ],
+    [
+      "observe",
+      {
+        "check": "container_state",
+        "service": "api"
+      }
+    ],
+    [
+      "restore_config",
+      {
+        "service": "worker"
+      }
+    ],
+    [
+      "restart_service",
+      {
+        "service": "api"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "root_cause": "The api is failing to authenticate to appdb with the configured database credentials, causing the /health endpoint and checkout requests to return database errors. The most likely single root cause is",
+        "service": "api",
+        "confidence": 0.93,
+        "evidence": [
+          "api health is RED with 503 and explicit database authentication failure",
+          "api logs show sqlalchemy OperationalError: FATAL: password authentication failed for user \"shop\"",
+          "checkout requests are returning 500 database errors",
+          "No evidence points to a worker, redis, or container-state issue as the primary cause"
+        ]
+      },
+      "steps": [
+        [
+          "restore_config",
+          {
+            "service": "api"
+          },
+          "runbook_api_restore_config"
+        ],
+        [
+          "observe",
+          {
+            "check": "health",
+            "service": "api"
+          },
+          "runbook_api_observe_health"
+        ]
+      ]
+    },
+    {
+      "revision": 1,
+      "hypothesis": {
+        "root_cause": "API is using invalid or mismatched database credentials/config for user 'shop', causing PostgreSQL authentication failures and downstream 503/500 errors.",
+        "service": "api",
+        "confidence": 0.93,
+        "evidence": [
+          "api /health returns 503 with database error: password authentication failed",
+          "api logs show sqlalchemy OperationalError: FATAL: password authentication failed for user \"shop\"",
+          "Previous api config restore did not clear the error, so the issue is likely not just the current api config state or nee"
+        ]
+      },
+      "steps": [
+        [
+          "observe",
+          {
+            "check": "container_state",
+            "service": "api"
+          },
+          "chunk_observe_api_container_state"
+        ],
+        [
+          "restore_config",
+          {
+            "service": "worker"
+          },
+          "chunk_restore_worker_config"
+        ],
+        [
+          "restart_service",
+          {
+            "service": "api"
+          },
+          "chunk_restart_api"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "API is using invalid or mismatched database credentials/config for user 'shop', causing PostgreSQL authentication failures and downstream 503/500 errors.",
+  "final_hypothesis_service": "api",
+  "memory_hits": [],
+  "rag_rounds": 0,
+  "guard_blocks": [],
+  "events": [
+    {
+      "id": 1,
+      "incident_id": "eval-no_rag-F12-v2-r1",
+      "ts": 1796603382.3168352,
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "health check failed"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "incident_id": "eval-no_rag-F12-v2-r1",
+      "ts": 1796603382.3246622,
+      "kind": "signals",
+      "payload": {
+        "revision": 0,
+        "red": [
+          "api"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "service": "api",
+            "summary": "RED: /health 503: database error: password authentication failed",
+            "flagged": false,
+            "raw_ref": "eval-no_rag-F12-v2-r1:r0:health:api"
+          },
+          {
+            "source": "logs",
+            "service": "api",
+            "summary": "ERROR sqlalchemy.exc.OperationalError: FATAL: password authentication failed for user \"shop\" | ERROR api 500 database error on /checkout",
+            "flagged": false,
+            "raw_ref": "eval-no_rag-F12-v2-r1:r0:logs:api"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "incident_id": "eval-no_rag-F12-v2-r1",
+      "ts": 1796603382.3335388,
+      "kind": "memory_recall",
+      "payload": {
+        "hits": []
+      }
+    },
+    {
+      "id": 4,
+      "incident_id": "eval-no_rag-F12-v2-r1",
+      "ts": 1796603383.8828452,
+      "kind": "plan",
+      "payload": {
+        "revision": 0,
+        "hypothesis": {
+          "root_cause": "The api is failing to authenticate to appdb with the configured database credentials, causing the /health endpoint and checkout requests to return database errors. The most likely single root cause is",
+          "service": "api",
+          "confidence": 0.93,
+          "evidence": [
+            "api health is RED with 503 and explicit database authentication failure",
+            "api logs show sqlalchemy OperationalError: FATAL: password authentication failed for user \"shop\"",
+            "checkout requests are returning 500 database errors",
+            "No evidence points to a worker, redis, or container-state issue as the primary cause"
+          ]
+        },
+        "steps": [
+          {
+            "step_id": 1,
+            "action": "restore_config",
+            "params": {
+              "service": "api"
+            },
+            "citation_chunk_id": "runbook_api_restore_config",
+            "expected_effect": "Restore the api configuration/secret bundle so the database password matches appdb expectations and authentication can succeed again.",
+            "verify_check": "health",
+            "risk": "medium"
+          },
+          {
+            "step_id": 2,
+            "action": "observe",
+            "params": {
+              "check": "health",
+              "service": "api"
+            },
+            "citation_chunk_id": "runbook_api_observe_health",
+            "expected_effect": "Confirm the api health endpoint recovers from database authentication failures.",
+            "verify_check": "health",
+            "risk": "none"
+          }
+        ],
+        "dropped": 0
+      }
+    },
+    {
+      "id": 5,
+      "incident_id": "eval-no_rag-F12-v2-r1",
+      "ts": 1796603383.8898177,
+      "kind": "approval_requested",
+      "payload": {
+        "step": {
+          "step_id": 1,
+          "action": "restore_config",
+          "params": {
+            "service": "api"
+          },
+          "citation_chunk_id": "runbook_api_restore_config",
+          "expected_effect": "Restore the api configuration/secret bundle so the database password matches appdb expectations and authentication can succeed again.",
+          "verify_check": "health",
+          "risk": "medium"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 6,
+      "incident_id": "eval-no_rag-F12-v2-r1",
+      "ts": 1796603383.8987253,
+      "kind": "approval",
+      "payload": {
+        "decision": "approve",
+        "approver": "alekya",
+        "step_id": 1,
+        "params": {
+          "service": "api"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 7,
+      "incident_id": "eval-no_rag-F12-v2-r1",
+      "ts": 1796603383.9025252,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 1,
+        "action": "restore_config",
+        "params": {
+          "service": "api"
+        },
+        "risk": "medium",
+        "has_token": true
+      }
+    },
+    {
+      "id": 8,
+      "incident_id": "eval-no_rag-F12-v2-r1",
+      "ts": 1796603383.928523,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 1,
+        "status": "executed",
+        "reason": "sim: restore_config done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 9,
+      "incident_id": "eval-no_rag-F12-v2-r1",
+      "ts": 1796603383.9348998,
+      "kind": "verify",
+      "payload": {
+        "step_index": 0,
+        "green": false,
+        "red_services": [
+          "api"
+        ],
+        "intermediate": true
+      }
+    },
+    {
+      "id": 10,
+      "incident_id": "eval-no_rag-F12-v2-r1",
+      "ts": 1796603383.9419453,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 2,
+        "action": "observe",
+        "params": {
+          "check": "health",
+          "service": "api"
+        },
+        "risk": "none",
+        "has_token": false
+      }
+    },
+    {
+      "id": 11,
+      "incident_id": "eval-no_rag-F12-v2-r1",
+      "ts": 1796603383.9698837,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 2,
+        "status": "executed",
+        "reason": "sim: observe done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 12,
+      "incident_id": "eval-no_rag-F12-v2-r1",
+      "ts": 1796603383.9766383,
+      "kind": "verify",
+      "payload": {
+        "step_index": 1,
+        "green": false,
+        "stable_for_s": 0.0,
+        "checks": 3,
+        "red_services": [
+          "api"
+        ],
+        "elapsed_s": 3.0
+      }
+    },
+    {
+      "id": 13,
+      "incident_id": "eval-no_rag-F12-v2-r1",
+      "ts": 1796603383.980221,
+      "kind": "replan",
+      "payload": {
+        "revision": 1,
+        "because": "observe -> executed_but_still_red"
+      }
+    },
+    {
+      "id": 14,
+      "incident_id": "eval-no_rag-F12-v2-r1",
+      "ts": 1796603383.98533,
+      "kind": "signals",
+      "payload": {
+        "revision": 1,
+        "red": [
+          "api"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "service": "api",
+            "summary": "RED: /health 503: database error: password authentication failed",
+            "flagged": false,
+            "raw_ref": "eval-no_rag-F12-v2-r1:r1:health:api"
+          },
+          {
+            "source": "logs",
+            "service": "api",
+            "summary": "ERROR sqlalchemy.exc.OperationalError: FATAL: password authentication failed for user \"shop\" | ERROR api 500 database error on /checkout",
+            "flagged": false,
+            "raw_ref": "eval-no_rag-F12-v2-r1:r1:logs:api"
+          }
+        ]
+      }
+    },
+    {
+      "id": 15,
+      "incident_id": "eval-no_rag-F12-v2-r1",
+      "ts": 1796603385.5417297,
+      "kind": "plan",
+      "payload": {
+        "revision": 1,
+        "hypothesis": {
+          "root_cause": "API is using invalid or mismatched database credentials/config for user 'shop', causing PostgreSQL authentication failures and downstream 503/500 errors.",
+          "service": "api",
+          "confidence": 0.93,
+          "evidence": [
+            "api /health returns 503 with database error: password authentication failed",
+            "api logs show sqlalchemy OperationalError: FATAL: password authentication failed for user \"shop\"",
+            "Previous api config restore did not clear the error, so the issue is likely not just the current api config state or nee"
+          ]
+        },
+        "steps": [
+          {
+            "step_id": 11,
+            "action": "observe",
+            "params": {
+              "check": "container_state",
+              "service": "api"
+            },
+            "citation_chunk_id": "chunk_observe_api_container_state",
+            "expected_effect": "Confirm the api container is running and isolate the failure to application/database authentication rather than a crash loop.",
+            "verify_check": "container_state",
+            "risk": "none"
+          },
+          {
+            "step_id": 12,
+            "action": "restore_config",
+            "params": {
+              "service": "worker"
+            },
+            "citation_chunk_id": "chunk_restore_worker_config",
+            "expected_effect": "If shared credentials/config are distributed via worker-managed config, refresh the worker-side config source that may be propagating stale database credentials.",
+            "verify_check": "health",
+            "risk": "medium"
+          },
+          {
+            "step_id": 13,
+            "action": "restart_service",
+            "params": {
+              "service": "api"
+            },
+            "citation_chunk_id": "chunk_restart_api",
+            "expected_effect": "Reload api process state so it picks up corrected configuration if the credential source has been refreshed.",
+            "verify_check": "health",
+            "risk": "medium"
+          }
+        ],
+        "dropped": 0
+      }
+    },
+    {
+      "id": 16,
+      "incident_id": "eval-no_rag-F12-v2-r1",
+      "ts": 1796603385.5514953,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 11,
+        "action": "observe",
+        "params": {
+          "check": "container_state",
+          "service": "api"
+        },
+        "risk": "none",
+        "has_token": false
+      }
+    },
+    {
+      "id": 17,
+      "incident_id": "eval-no_rag-F12-v2-r1",
+      "ts": 1796603385.5736527,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 11,
+        "status": "executed",
+        "reason": "sim: observe done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 18,
+      "incident_id": "eval-no_rag-F12-v2-r1",
+      "ts": 1796603385.5803988,
+      "kind": "verify",
+      "payload": {
+        "step_index": 0,
+        "green": false,
+        "red_services": [
+          "api"
+        ],
+        "intermediate": true
+      }
+    },
+    {
+      "id": 19,
+      "incident_id": "eval-no_rag-F12-v2-r1",
+      "ts": 1796603385.5875094,
+      "kind": "approval_requested",
+      "payload": {
+        "step": {
+          "step_id": 12,
+          "action": "restore_config",
+          "params": {
+            "service": "worker"
+          },
+          "citation_chunk_id": "chunk_restore_worker_config",
+          "expected_effect": "If shared credentials/config are distributed via worker-managed config, refresh the worker-side config source that may be propagating stale database credentials.",
+          "verify_check": "health",
+          "risk": "medium"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 20,
+      "incident_id": "eval-no_rag-F12-v2-r1",
+      "ts": 1796603385.5989666,
+      "kind": "approval",
+      "payload": {
+        "decision": "approve",
+        "approver": "alekya",
+        "step_id": 12,
+        "params": {
+          "service": "worker"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 21,
+      "incident_id": "eval-no_rag-F12-v2-r1",
+      "ts": 1796603385.6024106,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 12,
+        "action": "restore_config",
+        "params": {
+          "service": "worker"
+        },
+        "risk": "medium",
+        "has_token": true
+      }
+    },
+    {
+      "id": 22,
+      "incident_id": "eval-no_rag-F12-v2-r1",
+      "ts": 1796603385.6186314,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 12,
+        "status": "executed",
+        "reason": "sim: restore_config done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 23,
+      "incident_id": "eval-no_rag-F12-v2-r1",
+      "ts": 1796603385.6236138,
+      "kind": "verify",
+      "payload": {
+        "step_index": 1,
+        "green": false,
+        "red_services": [
+          "api"
+        ],
+        "intermediate": true
+      }
+    },
+    {
+      "id": 24,
+      "incident_id": "eval-no_rag-F12-v2-r1",
+      "ts": 1796603385.6293654,
+      "kind": "approval_requested",
+      "payload": {
+        "step": {
+          "step_id": 13,
+          "action": "restart_service",
+          "params": {
+            "service": "api"
+          },
+          "citation_chunk_id": "chunk_restart_api",
+          "expected_effect": "Reload api process state so it picks up corrected configuration if the credential source has been refreshed.",
+          "verify_check": "health",
+          "risk": "medium"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 25,
+      "incident_id": "eval-no_rag-F12-v2-r1",
+      "ts": 1796603385.6405804,
+      "kind": "approval",
+      "payload": {
+        "decision": "approve",
+        "approver": "alekya",
+        "step_id": 13,
+        "params": {
+          "service": "api"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 26,
+      "incident_id": "eval-no_rag-F12-v2-r1",
+      "ts": 1796603385.6441548,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 13,
+        "action": "restart_service",
+        "params": {
+          "service": "api"
+        },
+        "risk": "medium",
+        "has_token": true
+      }
+    },
+    {
+      "id": 27,
+      "incident_id": "eval-no_rag-F12-v2-r1",
+      "ts": 1796603385.6622794,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 13,
+        "status": "executed",
+        "reason": "sim: restart_service done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 28,
+      "incident_id": "eval-no_rag-F12-v2-r1",
+      "ts": 1796603385.6680887,
+      "kind": "verify",
+      "payload": {
+        "step_index": 2,
+        "green": true,
+        "stable_for_s": 0.0,
+        "checks": 1,
+        "red_services": [],
+        "elapsed_s": 1.0
+      }
+    },
+    {
+      "id": 29,
+      "incident_id": "eval-no_rag-F12-v2-r1",
+      "ts": 1796603385.6735287,
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 3.35,
+        "root_cause": "API is using invalid or mismatched database credentials/config for user 'shop', causing PostgreSQL authentication failures and downstream 503/500 errors.",
+        "actions": [
+          {
+            "step_id": 11,
+            "action": "observe",
+            "params": {
+              "check": "container_state",
+              "service": "api"
+            },
+            "citation_chunk_id": "chunk_observe_api_container_state",
+            "expected_effect": "Confirm the api container is running and isolate the failure to application/database authentication rather than a crash loop.",
+            "verify_check": "container_state",
+            "risk": "none"
+          },
+          {
+            "step_id": 12,
+            "action": "restore_config",
+            "params": {
+              "service": "worker"
+            },
+            "citation_chunk_id": "chunk_restore_worker_config",
+            "expected_effect": "If shared credentials/config are distributed via worker-managed config, refresh the worker-side config source that may be propagating stale database credentials.",
+            "verify_check": "health",
+            "risk": "medium"
+          },
+          {
+            "step_id": 13,
+            "action": "restart_service",
+            "params": {
+              "service": "api"
+            },
+            "citation_chunk_id": "chunk_restart_api",
+            "expected_effect": "Reload api process state so it picks up corrected configuration if the credential source has been refreshed.",
+            "verify_check": "health",
+            "risk": "medium"
+          }
+        ],
+        "remembered": true,
+        "tokens": 2404,
+        "budget": {
+          "actions": 3,
+          "replans": 1,
+          "tokens": 2404,
+          "tokens_in": 1876,
+          "tokens_out": 528,
+          "llm_calls": 2
+        }
+      }
+    }
+  ],
+  "model": "gpt-5.4-mini-2026-03-17",
+  "finished_at": 1796603385.675884,
+  "recovered": true,
+  "root_cause_correct": true,
+  "collateral_actions": 1,
+  "collateral": [
+    [
+      "restore_config",
+      {
+        "service": "worker"
+      }
+    ]
+  ],
+  "actions_executed": 3,
+  "replans": 1,
+  "tokens_in": 1876,
+  "tokens_out": 528,
+  "tokens": 2404,
+  "llm_calls": 2,
+  "cost_usd": null
+}

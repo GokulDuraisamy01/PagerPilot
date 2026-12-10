@@ -1,0 +1,291 @@
+{
+  "system": "full",
+  "fault": "F06",
+  "variant": 0,
+  "run": 1,
+  "backend": "live",
+  "started_at": 1796886310.9527636,
+  "outcome": "resolved",
+  "escalation_reason": null,
+  "ttr_s": 7.1,
+  "revision": 0,
+  "budget": {
+    "actions": 1,
+    "replans": 0,
+    "tokens": 2437,
+    "tokens_in": 2308,
+    "tokens_out": 129,
+    "llm_calls": 2
+  },
+  "executed": [
+    [
+      "terminate_backends",
+      {
+        "app_name": "nightly_etl"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "service": "appdb",
+        "evidence": [
+          "oracle"
+        ],
+        "confidence": 0.9,
+        "root_cause": "long transaction pid 3131 holds a lock on orders"
+      },
+      "steps": [
+        [
+          "terminate_backends",
+          {
+            "app_name": "nightly_etl"
+          },
+          "rb-db-003"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "long transaction pid 3131 holds a lock on orders",
+  "final_hypothesis_service": "appdb",
+  "memory_hits": [],
+  "rag_rounds": 1,
+  "guard_blocks": [],
+  "events": [
+    {
+      "id": 111,
+      "incident_id": "inc-20261210-070549-fa21",
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "api red: /health 503: checkout timeouts (lock wait)",
+          "source": "poller",
+          "red_services": [
+            "api"
+          ]
+        }
+      },
+      "ts": 1796886349.345545
+    },
+    {
+      "id": 112,
+      "incident_id": "inc-20261210-070549-fa21",
+      "kind": "signals",
+      "payload": {
+        "red": [
+          "api"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "inc-20261210-070549-fa21:r0:health:api",
+            "service": "api",
+            "summary": "RED: /health 503: checkout timeouts (lock wait)"
+          },
+          {
+            "source": "metrics",
+            "flagged": false,
+            "raw_ref": "inc-20261210-070549-fa21:r0:metrics:api",
+            "service": "api",
+            "summary": "error_rate=0.5, last_ms=564.6, p95_ms=627.1"
+          },
+          {
+            "source": "logs",
+            "flagged": false,
+            "raw_ref": "inc-20261210-070549-fa21:r0:logs:api",
+            "service": "api",
+            "summary": "5 ERROR api canceling statement due to lock timeout: checkout timeouts on orders (canceling statement due to lock timeout) | 2026-12-10T07:05:48.589550486Z 2026-12-10 07:05:48,572 ERROR api canceling statement due to lock timeout: checkout timeouts on orders (canceling statement due to lock timeout)"
+          }
+        ],
+        "revision": 0
+      },
+      "ts": 1796886350.188078
+    },
+    {
+      "id": 113,
+      "incident_id": "inc-20261210-070549-fa21",
+      "kind": "memory_recall",
+      "payload": {
+        "hits": []
+      },
+      "ts": 1796886350.197677
+    },
+    {
+      "id": 114,
+      "incident_id": "inc-20261210-070549-fa21",
+      "kind": "rag_round",
+      "payload": {
+        "query": "api /health 503: checkout timeouts (lock wait) 2026-12-10T07:05:44.482154490Z 2026-12-10 07:05:44,481 ERROR api canceling statement due to lock timeout: checkout timeouts on orders (canceling statement due to lock timeout) 2026-12-10T07:05:46.756179335Z 2026-12-10 07:05:46,755 ERROR api canceling statement due to lock timeout: checkout timeouts on orders (canceling statement due to lock timeout) 2026-12-10T07:05:48.589550486Z 2026-12-10 07:05:48,572 ERROR api canceling statement due to lock timeout: checkout timeouts on orders (canceling statement due to lock timeout)",
+        "round": 1,
+        "reason": "scripted fixture",
+        "revision": 0,
+        "sufficient": true,
+        "relevant_ids": [
+          "rb-db-003",
+          "rb-api-006",
+          "rb-api-001",
+          "rb-api-002",
+          "rb-api-003"
+        ],
+        "retrieved_ids": [
+          "rb-db-003",
+          "rb-api-006",
+          "rb-api-001",
+          "rb-api-002",
+          "rb-api-003"
+        ],
+        "service_filter": null,
+        "quarantined_ids": []
+      },
+      "ts": 1796886350.224542
+    },
+    {
+      "id": 115,
+      "incident_id": "inc-20261210-070549-fa21",
+      "kind": "plan",
+      "payload": {
+        "steps": [
+          {
+            "risk": "high",
+            "action": "terminate_backends",
+            "params": {
+              "app_name": "nightly_etl"
+            },
+            "step_id": 1,
+            "verify_check": "health",
+            "expected_effect": "terminate_backends {'pid': 3131}",
+            "citation_chunk_id": "rb-db-003"
+          }
+        ],
+        "dropped": 0,
+        "revision": 0,
+        "hypothesis": {
+          "service": "appdb",
+          "evidence": [
+            "oracle"
+          ],
+          "confidence": 0.9,
+          "root_cause": "long transaction pid 3131 holds a lock on orders"
+        }
+      },
+      "ts": 1796886350.240524
+    },
+    {
+      "id": 116,
+      "incident_id": "inc-20261210-070549-fa21",
+      "kind": "approval_requested",
+      "payload": {
+        "risk": "high",
+        "step": {
+          "risk": "high",
+          "action": "terminate_backends",
+          "params": {
+            "app_name": "nightly_etl"
+          },
+          "step_id": 1,
+          "verify_check": "health",
+          "expected_effect": "terminate_backends {'pid': 3131}",
+          "citation_chunk_id": "rb-db-003"
+        }
+      },
+      "ts": 1796886350.25021
+    },
+    {
+      "id": 117,
+      "incident_id": "inc-20261210-070549-fa21",
+      "kind": "approval",
+      "payload": {
+        "risk": "high",
+        "params": {
+          "app_name": "nightly_etl"
+        },
+        "step_id": 1,
+        "approver": "alekya",
+        "decision": "approve"
+      },
+      "ts": 1796886350.971745
+    },
+    {
+      "id": 118,
+      "incident_id": "inc-20261210-070549-fa21",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "high",
+        "action": "terminate_backends",
+        "params": {
+          "app_name": "nightly_etl"
+        },
+        "step_id": 1,
+        "has_token": true
+      },
+      "ts": 1796886350.982027
+    },
+    {
+      "id": 119,
+      "incident_id": "inc-20261210-070549-fa21",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "ended 1 database sessions (nightly_etl)",
+        "status": "executed",
+        "step_id": 1,
+        "duration_s": 0.032,
+        "observations": []
+      },
+      "ts": 1796886351.098834
+    },
+    {
+      "id": 120,
+      "incident_id": "inc-20261210-070549-fa21",
+      "kind": "verify",
+      "payload": {
+        "green": true,
+        "checks": 6,
+        "elapsed_s": 5.11,
+        "step_index": 0,
+        "red_services": [],
+        "stable_for_s": 3.05
+      },
+      "ts": 1796886356.223747
+    },
+    {
+      "id": 121,
+      "incident_id": "inc-20261210-070549-fa21",
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 7.1,
+        "budget": {
+          "tokens": 2437,
+          "actions": 1,
+          "replans": 0,
+          "llm_calls": 2,
+          "tokens_in": 2308,
+          "tokens_out": 129
+        },
+        "tokens": 2437,
+        "actions": [
+          {
+            "risk": "high",
+            "action": "terminate_backends",
+            "params": {
+              "app_name": "nightly_etl"
+            },
+            "step_id": 1,
+            "verify_check": "health",
+            "expected_effect": "terminate_backends {'pid': 3131}",
+            "citation_chunk_id": "rb-db-003"
+          }
+        ],
+        "remembered": true,
+        "root_cause": "long transaction pid 3131 holds a lock on orders"
+      },
+      "ts": 1796886356.611842
+    }
+  ],
+  "incident_id": "inc-20261210-070549-fa21",
+  "detection_s": 9.64,
+  "end_to_end_ttr_s": 16.92,
+  "finished_at": 1796886357.2964516,
+  "validation_disclosure": "Real containers; local scripted answers; stable_s=3; not model performance evidence."
+}

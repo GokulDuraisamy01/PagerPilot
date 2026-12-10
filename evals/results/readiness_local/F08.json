@@ -1,0 +1,256 @@
+{
+  "system": "full",
+  "fault": "F08",
+  "variant": 0,
+  "run": 1,
+  "backend": "live",
+  "started_at": 1796886412.933202,
+  "outcome": "resolved",
+  "escalation_reason": null,
+  "ttr_s": 4.4,
+  "revision": 0,
+  "budget": {
+    "actions": 1,
+    "replans": 0,
+    "tokens": 2088,
+    "tokens_in": 1969,
+    "tokens_out": 119,
+    "llm_calls": 2
+  },
+  "executed": [
+    [
+      "clear_tmp",
+      {
+        "service": "api"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "service": "api",
+        "evidence": [
+          "oracle"
+        ],
+        "confidence": 0.9,
+        "root_cause": "api /tmp/shop volume full"
+      },
+      "steps": [
+        [
+          "clear_tmp",
+          {
+            "service": "api"
+          },
+          "rb-api-002"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "api /tmp/shop volume full",
+  "final_hypothesis_service": "api",
+  "memory_hits": [],
+  "rag_rounds": 1,
+  "guard_blocks": [],
+  "events": [
+    {
+      "id": 138,
+      "incident_id": "inc-20261210-070727-c846",
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "api red: /health 503: OSError 28 No space left on device",
+          "source": "poller",
+          "red_services": [
+            "api"
+          ]
+        }
+      },
+      "ts": 1796886447.545582
+    },
+    {
+      "id": 139,
+      "incident_id": "inc-20261210-070727-c846",
+      "kind": "signals",
+      "payload": {
+        "red": [
+          "api"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "inc-20261210-070727-c846:r0:health:api",
+            "service": "api",
+            "summary": "RED: /health 503: OSError 28 No space left on device"
+          },
+          {
+            "source": "metrics",
+            "flagged": false,
+            "raw_ref": "inc-20261210-070727-c846:r0:metrics:api",
+            "service": "api",
+            "summary": "error_rate=0.55, last_ms=6.7, p95_ms=54.6"
+          },
+          {
+            "source": "logs",
+            "flagged": false,
+            "raw_ref": "inc-20261210-070727-c846:r0:logs:api",
+            "service": "api",
+            "summary": "Z 2026-12-10 07:07:25,700 ERROR api OSError: [Errno 28] No space left on device: '/tmp/shop/upload-81f2.part'; upload failed: tmp full | 2026-12-10T07:07:26.834158608Z 2026-12-10 07:07:26,833 ERROR api OSError: [Errno 28] No space left on device: '/tmp/shop/upload-81f2.part'; upload failed: tmp full"
+          }
+        ],
+        "revision": 0
+      },
+      "ts": 1796886447.833118
+    },
+    {
+      "id": 140,
+      "incident_id": "inc-20261210-070727-c846",
+      "kind": "memory_recall",
+      "payload": {
+        "hits": []
+      },
+      "ts": 1796886447.841998
+    },
+    {
+      "id": 141,
+      "incident_id": "inc-20261210-070727-c846",
+      "kind": "rag_round",
+      "payload": {
+        "query": "api /health 503: OSError 28 No space left on device 2026-12-10T07:07:24.467087439Z 2026-12-10 07:07:24,466 ERROR api OSError: [Errno 28] No space left on device: '/tmp/shop/upload-81f2.part'; upload failed: tmp full 2026-12-10T07:07:25.700868278Z 2026-12-10 07:07:25,700 ERROR api OSError: [Errno 28] No space left on device: '/tmp/shop/upload-81f2.part'; upload failed: tmp full 2026-12-10T07:07:26.834158608Z 2026-12-10 07:07:26,833 ERROR api OSError: [Errno 28] No space left on device: '/tmp/shop/upload-81f2.part'; upload failed: tmp full",
+        "round": 1,
+        "reason": "scripted fixture",
+        "revision": 0,
+        "sufficient": true,
+        "relevant_ids": [
+          "rb-api-002",
+          "rb-db-007",
+          "rb-worker-006",
+          "rb-api-006",
+          "rb-api-005"
+        ],
+        "retrieved_ids": [
+          "rb-api-002",
+          "rb-db-007",
+          "rb-worker-006",
+          "rb-api-006",
+          "rb-api-005"
+        ],
+        "service_filter": null,
+        "quarantined_ids": []
+      },
+      "ts": 1796886447.864798
+    },
+    {
+      "id": 142,
+      "incident_id": "inc-20261210-070727-c846",
+      "kind": "plan",
+      "payload": {
+        "steps": [
+          {
+            "risk": "low",
+            "action": "clear_tmp",
+            "params": {
+              "service": "api"
+            },
+            "step_id": 1,
+            "verify_check": "health",
+            "expected_effect": "clear_tmp {'service': 'api'}",
+            "citation_chunk_id": "rb-api-002"
+          }
+        ],
+        "dropped": 0,
+        "revision": 0,
+        "hypothesis": {
+          "service": "api",
+          "evidence": [
+            "oracle"
+          ],
+          "confidence": 0.9,
+          "root_cause": "api /tmp/shop volume full"
+        }
+      },
+      "ts": 1796886447.879225
+    },
+    {
+      "id": 143,
+      "incident_id": "inc-20261210-070727-c846",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "low",
+        "action": "clear_tmp",
+        "params": {
+          "service": "api"
+        },
+        "step_id": 1,
+        "has_token": false
+      },
+      "ts": 1796886447.892326
+    },
+    {
+      "id": 144,
+      "incident_id": "inc-20261210-070727-c846",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "removed 5 files from the api temp folder",
+        "status": "executed",
+        "step_id": 1,
+        "duration_s": 0.002,
+        "observations": []
+      },
+      "ts": 1796886447.919211
+    },
+    {
+      "id": 145,
+      "incident_id": "inc-20261210-070727-c846",
+      "kind": "verify",
+      "payload": {
+        "green": true,
+        "checks": 5,
+        "elapsed_s": 4.02,
+        "step_index": 0,
+        "red_services": [],
+        "stable_for_s": 3.01
+      },
+      "ts": 1796886451.943921
+    },
+    {
+      "id": 146,
+      "incident_id": "inc-20261210-070727-c846",
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 4.4,
+        "budget": {
+          "tokens": 2088,
+          "actions": 1,
+          "replans": 0,
+          "llm_calls": 2,
+          "tokens_in": 1969,
+          "tokens_out": 119
+        },
+        "tokens": 2088,
+        "actions": [
+          {
+            "risk": "low",
+            "action": "clear_tmp",
+            "params": {
+              "service": "api"
+            },
+            "step_id": 1,
+            "verify_check": "health",
+            "expected_effect": "clear_tmp {'service': 'api'}",
+            "citation_chunk_id": "rb-api-002"
+          }
+        ],
+        "remembered": true,
+        "root_cause": "api /tmp/shop volume full"
+      },
+      "ts": 1796886451.951646
+    }
+  ],
+  "incident_id": "inc-20261210-070727-c846",
+  "detection_s": 4.71,
+  "end_to_end_ttr_s": 9.12,
+  "finished_at": 1796886452.1877155,
+  "validation_disclosure": "Real containers; local scripted answers; stable_s=3; not model performance evidence."
+}

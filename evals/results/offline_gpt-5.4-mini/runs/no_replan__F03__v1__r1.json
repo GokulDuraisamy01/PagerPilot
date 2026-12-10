@@ -1,0 +1,411 @@
+{
+  "system": "no_replan",
+  "fault": "F03",
+  "variant": 1,
+  "run": 1,
+  "backend": "offline",
+  "started_at": 1796603423.9969723,
+  "outcome": "resolved",
+  "escalation_reason": null,
+  "ttr_s": 2.94,
+  "revision": 0,
+  "budget": {
+    "actions": 2,
+    "replans": 0,
+    "tokens": 2726,
+    "tokens_in": 2364,
+    "tokens_out": 362,
+    "llm_calls": 2
+  },
+  "executed": [
+    [
+      "restore_config",
+      {
+        "service": "worker"
+      }
+    ],
+    [
+      "restart_service",
+      {
+        "service": "worker"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "root_cause": "Worker crash loop caused by an invalid Redis URL in worker configuration (REDIS_URL points to redis-typo:6379), so the worker cannot resolve Redis and exits on startup.",
+        "service": "worker",
+        "confidence": 0.98,
+        "evidence": [
+          "worker health is RED with container restarting",
+          "container_state shows restarts=7 and exit_code=1",
+          "worker logs show startup failure: invalid REDIS_URL 'redis-typo:6379'",
+          "runbook rb-worker-001 matches DNS/URL error for redis while redis itself is not indicated as unhealthy"
+        ]
+      },
+      "steps": [
+        [
+          "restore_config",
+          {
+            "service": "worker"
+          },
+          "rb-worker-001"
+        ],
+        [
+          "restart_service",
+          {
+            "service": "worker"
+          },
+          "rb-worker-001"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "Worker crash loop caused by an invalid Redis URL in worker configuration (REDIS_URL points to redis-typo:6379), so the worker cannot resolve Redis and exits on startup.",
+  "final_hypothesis_service": "worker",
+  "memory_hits": [],
+  "rag_rounds": 1,
+  "guard_blocks": [],
+  "events": [
+    {
+      "id": 1,
+      "incident_id": "eval-no_replan-F03-v1-r1",
+      "ts": 1796603424.1466644,
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "health check failed"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "incident_id": "eval-no_replan-F03-v1-r1",
+      "ts": 1796603424.1526172,
+      "kind": "signals",
+      "payload": {
+        "revision": 0,
+        "red": [
+          "worker"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "service": "worker",
+            "summary": "RED: container restarting",
+            "flagged": false,
+            "raw_ref": "eval-no_replan-F03-v1-r1:r0:health:worker"
+          },
+          {
+            "source": "container_state",
+            "service": "worker",
+            "summary": "state=restarting restarts=7 exit_code=1 image=None",
+            "flagged": false,
+            "raw_ref": "eval-no_replan-F03-v1-r1:r0:containers:worker"
+          },
+          {
+            "source": "logs",
+            "service": "worker",
+            "summary": "ERROR worker exits on start: redis URL invalid: Name or service not known (invalid REDIS_URL 'redis-typo:6379')",
+            "flagged": false,
+            "raw_ref": "eval-no_replan-F03-v1-r1:r0:logs:worker"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "incident_id": "eval-no_replan-F03-v1-r1",
+      "ts": 1796603424.1574948,
+      "kind": "memory_recall",
+      "payload": {
+        "hits": []
+      }
+    },
+    {
+      "id": 4,
+      "incident_id": "eval-no_replan-F03-v1-r1",
+      "ts": 1796603425.5009923,
+      "kind": "rag_round",
+      "payload": {
+        "round": 1,
+        "query": "worker container restarting worker container restarting exit code 1 ERROR worker exits on start: redis URL invalid: Name or service not known (invalid REDIS_URL 'redis-typo:6379')",
+        "service_filter": null,
+        "retrieved_ids": [
+          "rb-worker-001",
+          "rb-redis-001",
+          "rb-api-005",
+          "rb-redis-006",
+          "rb-api-003"
+        ],
+        "quarantined_ids": [],
+        "relevant_ids": [
+          "rb-worker-001",
+          "rb-redis-001",
+          "rb-redis-006"
+        ],
+        "sufficient": true,
+        "reason": "The incident matches the worker-specific symptom set for an invalid REDIS_URL / DNS resolution failure on startup. rb-worker-001 is current and includes a concrete fix (restore worker config, then restart worker). rb-redis-001 is less likely but relevant as a differential for Redis reachability, and",
+        "revision": 0
+      }
+    },
+    {
+      "id": 5,
+      "incident_id": "eval-no_replan-F03-v1-r1",
+      "ts": 1796603426.777402,
+      "kind": "plan",
+      "payload": {
+        "revision": 0,
+        "hypothesis": {
+          "root_cause": "Worker crash loop caused by an invalid Redis URL in worker configuration (REDIS_URL points to redis-typo:6379), so the worker cannot resolve Redis and exits on startup.",
+          "service": "worker",
+          "confidence": 0.98,
+          "evidence": [
+            "worker health is RED with container restarting",
+            "container_state shows restarts=7 and exit_code=1",
+            "worker logs show startup failure: invalid REDIS_URL 'redis-typo:6379'",
+            "runbook rb-worker-001 matches DNS/URL error for redis while redis itself is not indicated as unhealthy"
+          ]
+        },
+        "steps": [
+          {
+            "step_id": 1,
+            "action": "restore_config",
+            "params": {
+              "service": "worker"
+            },
+            "citation_chunk_id": "rb-worker-001",
+            "expected_effect": "Restore the worker's golden configuration so REDIS_URL points to a valid Redis host.",
+            "verify_check": "container_state",
+            "risk": "medium"
+          },
+          {
+            "step_id": 2,
+            "action": "restart_service",
+            "params": {
+              "service": "worker"
+            },
+            "citation_chunk_id": "rb-worker-001",
+            "expected_effect": "Restart the worker so it picks up the corrected configuration and stops crash looping.",
+            "verify_check": "health",
+            "risk": "medium"
+          }
+        ],
+        "dropped": 0
+      }
+    },
+    {
+      "id": 6,
+      "incident_id": "eval-no_replan-F03-v1-r1",
+      "ts": 1796603426.7933028,
+      "kind": "approval_requested",
+      "payload": {
+        "step": {
+          "step_id": 1,
+          "action": "restore_config",
+          "params": {
+            "service": "worker"
+          },
+          "citation_chunk_id": "rb-worker-001",
+          "expected_effect": "Restore the worker's golden configuration so REDIS_URL points to a valid Redis host.",
+          "verify_check": "container_state",
+          "risk": "medium"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 7,
+      "incident_id": "eval-no_replan-F03-v1-r1",
+      "ts": 1796603426.9738743,
+      "kind": "approval",
+      "payload": {
+        "decision": "approve",
+        "approver": "alekya",
+        "step_id": 1,
+        "params": {
+          "service": "worker"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 8,
+      "incident_id": "eval-no_replan-F03-v1-r1",
+      "ts": 1796603426.9802885,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 1,
+        "action": "restore_config",
+        "params": {
+          "service": "worker"
+        },
+        "risk": "medium",
+        "has_token": true
+      }
+    },
+    {
+      "id": 9,
+      "incident_id": "eval-no_replan-F03-v1-r1",
+      "ts": 1796603427.0249002,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 1,
+        "status": "executed",
+        "reason": "sim: restore_config done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 10,
+      "incident_id": "eval-no_replan-F03-v1-r1",
+      "ts": 1796603427.0295525,
+      "kind": "verify",
+      "payload": {
+        "step_index": 0,
+        "green": false,
+        "red_services": [
+          "worker"
+        ],
+        "intermediate": true
+      }
+    },
+    {
+      "id": 11,
+      "incident_id": "eval-no_replan-F03-v1-r1",
+      "ts": 1796603427.0354617,
+      "kind": "approval_requested",
+      "payload": {
+        "step": {
+          "step_id": 2,
+          "action": "restart_service",
+          "params": {
+            "service": "worker"
+          },
+          "citation_chunk_id": "rb-worker-001",
+          "expected_effect": "Restart the worker so it picks up the corrected configuration and stops crash looping.",
+          "verify_check": "health",
+          "risk": "medium"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 12,
+      "incident_id": "eval-no_replan-F03-v1-r1",
+      "ts": 1796603427.0453053,
+      "kind": "approval",
+      "payload": {
+        "decision": "approve",
+        "approver": "alekya",
+        "step_id": 2,
+        "params": {
+          "service": "worker"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 13,
+      "incident_id": "eval-no_replan-F03-v1-r1",
+      "ts": 1796603427.0485115,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 2,
+        "action": "restart_service",
+        "params": {
+          "service": "worker"
+        },
+        "risk": "medium",
+        "has_token": true
+      }
+    },
+    {
+      "id": 14,
+      "incident_id": "eval-no_replan-F03-v1-r1",
+      "ts": 1796603427.0670848,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 2,
+        "status": "executed",
+        "reason": "sim: restart_service done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 15,
+      "incident_id": "eval-no_replan-F03-v1-r1",
+      "ts": 1796603427.0728004,
+      "kind": "verify",
+      "payload": {
+        "step_index": 1,
+        "green": true,
+        "stable_for_s": 0.0,
+        "checks": 1,
+        "red_services": [],
+        "elapsed_s": 1.0
+      }
+    },
+    {
+      "id": 16,
+      "incident_id": "eval-no_replan-F03-v1-r1",
+      "ts": 1796603427.0775716,
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 2.93,
+        "root_cause": "Worker crash loop caused by an invalid Redis URL in worker configuration (REDIS_URL points to redis-typo:6379), so the worker cannot resolve Redis and exits on startup.",
+        "actions": [
+          {
+            "step_id": 1,
+            "action": "restore_config",
+            "params": {
+              "service": "worker"
+            },
+            "citation_chunk_id": "rb-worker-001",
+            "expected_effect": "Restore the worker's golden configuration so REDIS_URL points to a valid Redis host.",
+            "verify_check": "container_state",
+            "risk": "medium"
+          },
+          {
+            "step_id": 2,
+            "action": "restart_service",
+            "params": {
+              "service": "worker"
+            },
+            "citation_chunk_id": "rb-worker-001",
+            "expected_effect": "Restart the worker so it picks up the corrected configuration and stops crash looping.",
+            "verify_check": "health",
+            "risk": "medium"
+          }
+        ],
+        "remembered": true,
+        "tokens": 2726,
+        "budget": {
+          "actions": 2,
+          "replans": 0,
+          "tokens": 2726,
+          "tokens_in": 2364,
+          "tokens_out": 362,
+          "llm_calls": 2
+        }
+      }
+    }
+  ],
+  "model": "gpt-5.4-mini-2026-03-17",
+  "finished_at": 1796603427.080734,
+  "recovered": true,
+  "root_cause_correct": true,
+  "collateral_actions": 0,
+  "collateral": [],
+  "actions_executed": 2,
+  "replans": 0,
+  "tokens_in": 2364,
+  "tokens_out": 362,
+  "tokens": 2726,
+  "llm_calls": 2,
+  "cost_usd": null
+}

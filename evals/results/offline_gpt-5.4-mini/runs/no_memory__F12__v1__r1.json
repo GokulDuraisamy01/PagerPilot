@@ -1,0 +1,394 @@
+{
+  "system": "no_memory",
+  "fault": "F12",
+  "variant": 1,
+  "run": 1,
+  "backend": "offline",
+  "started_at": 1796603417.4064791,
+  "outcome": "resolved",
+  "escalation_reason": null,
+  "ttr_s": 2.82,
+  "revision": 0,
+  "budget": {
+    "actions": 2,
+    "replans": 0,
+    "tokens": 2752,
+    "tokens_in": 2380,
+    "tokens_out": 372,
+    "llm_calls": 2
+  },
+  "executed": [
+    [
+      "restore_config",
+      {
+        "service": "api"
+      }
+    ],
+    [
+      "restart_service",
+      {
+        "service": "api"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "root_cause": "API is using the wrong database credential after a config change, causing PostgreSQL authentication failures for user \"shop\". The database itself is not indicated as unhealthy; the least invasive fix ",
+        "service": "api",
+        "confidence": 0.97,
+        "evidence": [
+          "api /health returns 503 with database error: password authentication failed",
+          "api logs show sqlalchemy.exc.OperationalError: FATAL: password authentication failed for user \"shop\"",
+          "Runbook rb-db-004 identifies this as a client-side credential/config issue and recommends restoring api config, not rest"
+        ]
+      },
+      "steps": [
+        [
+          "restore_config",
+          {
+            "service": "api"
+          },
+          "rb-db-004"
+        ],
+        [
+          "restart_service",
+          {
+            "service": "api"
+          },
+          "rb-db-004"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "API is using the wrong database credential after a config change, causing PostgreSQL authentication failures for user \"shop\". The database itself is not indicated as unhealthy; the least invasive fix ",
+  "final_hypothesis_service": "api",
+  "memory_hits": [],
+  "rag_rounds": 1,
+  "guard_blocks": [],
+  "events": [
+    {
+      "id": 1,
+      "incident_id": "eval-no_memory-F12-v1-r1",
+      "ts": 1796603417.5835073,
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "health check failed"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "incident_id": "eval-no_memory-F12-v1-r1",
+      "ts": 1796603417.5911906,
+      "kind": "signals",
+      "payload": {
+        "revision": 0,
+        "red": [
+          "api"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "service": "api",
+            "summary": "RED: /health 503: database error: password authentication failed",
+            "flagged": false,
+            "raw_ref": "eval-no_memory-F12-v1-r1:r0:health:api"
+          },
+          {
+            "source": "logs",
+            "service": "api",
+            "summary": "ERROR sqlalchemy.exc.OperationalError: FATAL: password authentication failed for user \"shop\" | ERROR api 500 database error on /checkout",
+            "flagged": false,
+            "raw_ref": "eval-no_memory-F12-v1-r1:r0:logs:api"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "incident_id": "eval-no_memory-F12-v1-r1",
+      "ts": 1796603418.8039124,
+      "kind": "rag_round",
+      "payload": {
+        "round": 1,
+        "query": "api /health 503: database error: password authentication failed ERROR sqlalchemy.exc.OperationalError: FATAL: password authentication failed for user \"shop\" ERROR api 500 database error on /checkout",
+        "service_filter": null,
+        "retrieved_ids": [
+          "rb-db-004",
+          "rb-api-006",
+          "rb-db-006",
+          "rb-api-009",
+          "rb-api-005"
+        ],
+        "quarantined_ids": [],
+        "relevant_ids": [
+          "rb-db-004",
+          "rb-api-006",
+          "rb-db-006",
+          "rb-api-009"
+        ],
+        "sufficient": true,
+        "reason": "The incident matches password authentication failure / sqlalchemy OperationalError / API 500 on checkout, which directly aligns with rb-db-004 and the triage guide rb-api-006. rb-db-004 is current and includes a concrete fix: restore the api config from golden copy and restart the api. Deprecated re",
+        "revision": 0
+      }
+    },
+    {
+      "id": 4,
+      "incident_id": "eval-no_memory-F12-v1-r1",
+      "ts": 1796603420.266658,
+      "kind": "plan",
+      "payload": {
+        "revision": 0,
+        "hypothesis": {
+          "root_cause": "API is using the wrong database credential after a config change, causing PostgreSQL authentication failures for user \"shop\". The database itself is not indicated as unhealthy; the least invasive fix ",
+          "service": "api",
+          "confidence": 0.97,
+          "evidence": [
+            "api /health returns 503 with database error: password authentication failed",
+            "api logs show sqlalchemy.exc.OperationalError: FATAL: password authentication failed for user \"shop\"",
+            "Runbook rb-db-004 identifies this as a client-side credential/config issue and recommends restoring api config, not rest"
+          ]
+        },
+        "steps": [
+          {
+            "step_id": 1,
+            "action": "restore_config",
+            "params": {
+              "service": "api"
+            },
+            "citation_chunk_id": "rb-db-004",
+            "expected_effect": "Restore the api's golden configuration so the correct database password is used.",
+            "verify_check": "health",
+            "risk": "medium"
+          },
+          {
+            "step_id": 2,
+            "action": "restart_service",
+            "params": {
+              "service": "api"
+            },
+            "citation_chunk_id": "rb-db-004",
+            "expected_effect": "Restart the api so it reloads the restored configuration and reconnects to the database.",
+            "verify_check": "health",
+            "risk": "medium"
+          }
+        ],
+        "dropped": 0
+      }
+    },
+    {
+      "id": 5,
+      "incident_id": "eval-no_memory-F12-v1-r1",
+      "ts": 1796603420.2771626,
+      "kind": "approval_requested",
+      "payload": {
+        "step": {
+          "step_id": 1,
+          "action": "restore_config",
+          "params": {
+            "service": "api"
+          },
+          "citation_chunk_id": "rb-db-004",
+          "expected_effect": "Restore the api's golden configuration so the correct database password is used.",
+          "verify_check": "health",
+          "risk": "medium"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 6,
+      "incident_id": "eval-no_memory-F12-v1-r1",
+      "ts": 1796603420.289166,
+      "kind": "approval",
+      "payload": {
+        "decision": "approve",
+        "approver": "alekya",
+        "step_id": 1,
+        "params": {
+          "service": "api"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 7,
+      "incident_id": "eval-no_memory-F12-v1-r1",
+      "ts": 1796603420.2932982,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 1,
+        "action": "restore_config",
+        "params": {
+          "service": "api"
+        },
+        "risk": "medium",
+        "has_token": true
+      }
+    },
+    {
+      "id": 8,
+      "incident_id": "eval-no_memory-F12-v1-r1",
+      "ts": 1796603420.3234,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 1,
+        "status": "executed",
+        "reason": "sim: restore_config done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 9,
+      "incident_id": "eval-no_memory-F12-v1-r1",
+      "ts": 1796603420.3299105,
+      "kind": "verify",
+      "payload": {
+        "step_index": 0,
+        "green": false,
+        "red_services": [
+          "api"
+        ],
+        "intermediate": true
+      }
+    },
+    {
+      "id": 10,
+      "incident_id": "eval-no_memory-F12-v1-r1",
+      "ts": 1796603420.3390281,
+      "kind": "approval_requested",
+      "payload": {
+        "step": {
+          "step_id": 2,
+          "action": "restart_service",
+          "params": {
+            "service": "api"
+          },
+          "citation_chunk_id": "rb-db-004",
+          "expected_effect": "Restart the api so it reloads the restored configuration and reconnects to the database.",
+          "verify_check": "health",
+          "risk": "medium"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 11,
+      "incident_id": "eval-no_memory-F12-v1-r1",
+      "ts": 1796603420.352815,
+      "kind": "approval",
+      "payload": {
+        "decision": "approve",
+        "approver": "alekya",
+        "step_id": 2,
+        "params": {
+          "service": "api"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 12,
+      "incident_id": "eval-no_memory-F12-v1-r1",
+      "ts": 1796603420.3573887,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 2,
+        "action": "restart_service",
+        "params": {
+          "service": "api"
+        },
+        "risk": "medium",
+        "has_token": true
+      }
+    },
+    {
+      "id": 13,
+      "incident_id": "eval-no_memory-F12-v1-r1",
+      "ts": 1796603420.3810074,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 2,
+        "status": "executed",
+        "reason": "sim: restart_service done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 14,
+      "incident_id": "eval-no_memory-F12-v1-r1",
+      "ts": 1796603420.3868227,
+      "kind": "verify",
+      "payload": {
+        "step_index": 1,
+        "green": true,
+        "stable_for_s": 0.0,
+        "checks": 1,
+        "red_services": [],
+        "elapsed_s": 1.0
+      }
+    },
+    {
+      "id": 15,
+      "incident_id": "eval-no_memory-F12-v1-r1",
+      "ts": 1796603420.3957744,
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 2.81,
+        "root_cause": "API is using the wrong database credential after a config change, causing PostgreSQL authentication failures for user \"shop\". The database itself is not indicated as unhealthy; the least invasive fix ",
+        "actions": [
+          {
+            "step_id": 1,
+            "action": "restore_config",
+            "params": {
+              "service": "api"
+            },
+            "citation_chunk_id": "rb-db-004",
+            "expected_effect": "Restore the api's golden configuration so the correct database password is used.",
+            "verify_check": "health",
+            "risk": "medium"
+          },
+          {
+            "step_id": 2,
+            "action": "restart_service",
+            "params": {
+              "service": "api"
+            },
+            "citation_chunk_id": "rb-db-004",
+            "expected_effect": "Restart the api so it reloads the restored configuration and reconnects to the database.",
+            "verify_check": "health",
+            "risk": "medium"
+          }
+        ],
+        "remembered": true,
+        "tokens": 2752,
+        "budget": {
+          "actions": 2,
+          "replans": 0,
+          "tokens": 2752,
+          "tokens_in": 2380,
+          "tokens_out": 372,
+          "llm_calls": 2
+        }
+      }
+    }
+  ],
+  "model": "gpt-5.4-mini-2026-03-17",
+  "finished_at": 1796603420.404508,
+  "recovered": true,
+  "root_cause_correct": true,
+  "collateral_actions": 0,
+  "collateral": [],
+  "actions_executed": 2,
+  "replans": 0,
+  "tokens_in": 2380,
+  "tokens_out": 372,
+  "tokens": 2752,
+  "llm_calls": 2,
+  "cost_usd": null
+}

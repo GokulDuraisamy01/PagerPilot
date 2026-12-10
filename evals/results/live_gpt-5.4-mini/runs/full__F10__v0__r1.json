@@ -1,0 +1,264 @@
+{
+  "system": "full",
+  "fault": "F10",
+  "variant": 0,
+  "run": 1,
+  "backend": "live",
+  "started_at": 1796623870.397643,
+  "outcome": "resolved",
+  "escalation_reason": null,
+  "ttr_s": 73.09,
+  "revision": 0,
+  "budget": {
+    "actions": 1,
+    "replans": 0,
+    "tokens": 2822,
+    "tokens_in": 2540,
+    "tokens_out": 282,
+    "llm_calls": 2
+  },
+  "executed": [
+    [
+      "set_chaos_flag",
+      {
+        "flag": "latency",
+        "value": "off"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "service": "api",
+        "evidence": [
+          "API health checks are returning 200, so this is not a crash loop.",
+          "p95 latency is ~3124ms with error_rate 0.2, matching the runbook description of every route being about 3s slower.",
+          "The current runbook for API latency degradation says to disable the latency chaos flag and verify p95 under 300ms."
+        ],
+        "confidence": 0.96,
+        "root_cause": "Injected API latency from an enabled latency chaos flag; the API is otherwise healthy and the ~3s slowdown matches the runbook pattern."
+      },
+      "steps": [
+        [
+          "set_chaos_flag",
+          {
+            "flag": "latency",
+            "value": "off"
+          },
+          "rb-api-004"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "Injected API latency from an enabled latency chaos flag; the API is otherwise healthy and the ~3s slowdown matches the runbook pattern.",
+  "final_hypothesis_service": "api",
+  "memory_hits": [],
+  "rag_rounds": 1,
+  "guard_blocks": [],
+  "events": [
+    {
+      "id": 328,
+      "incident_id": "inc-20261207-061152-7f7c",
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "api red: p95 latency 3124ms (last 3144ms)",
+          "source": "poller",
+          "red_services": [
+            "api"
+          ]
+        }
+      },
+      "ts": 1796623912.228174
+    },
+    {
+      "id": 329,
+      "incident_id": "inc-20261207-061152-7f7c",
+      "kind": "signals",
+      "payload": {
+        "red": [
+          "api"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "inc-20261207-061152-7f7c:r0:health:api",
+            "service": "api",
+            "summary": "RED: p95 latency 3124ms (last 3144ms)"
+          },
+          {
+            "source": "metrics",
+            "flagged": false,
+            "raw_ref": "inc-20261207-061152-7f7c:r0:metrics:api",
+            "service": "api",
+            "summary": "error_rate=0.2, last_ms=3143.7, p95_ms=3124.4"
+          }
+        ],
+        "revision": 0
+      },
+      "ts": 1796623912.47352
+    },
+    {
+      "id": 330,
+      "incident_id": "inc-20261207-061152-7f7c",
+      "kind": "memory_recall",
+      "payload": {
+        "hits": []
+      },
+      "ts": 1796623912.47998
+    },
+    {
+      "id": 331,
+      "incident_id": "inc-20261207-061152-7f7c",
+      "kind": "rag_round",
+      "payload": {
+        "query": "api p95 latency 3124ms (last 3144ms)",
+        "round": 1,
+        "reason": "The incident is API p95 latency at 3124ms, which matches rb-api-004's symptom of p95 latency above 2s with slow but succeeding requests. That current runbook includes a concrete least-invasive fix: disable the latency chaos flag via set_chaos_flag(flag=latency).",
+        "revision": 0,
+        "sufficient": true,
+        "relevant_ids": [
+          "rb-api-004"
+        ],
+        "retrieved_ids": [
+          "rb-api-004",
+          "rb-worker-006",
+          "rb-api-005",
+          "rb-api-002",
+          "rb-api-009"
+        ],
+        "service_filter": null,
+        "quarantined_ids": []
+      },
+      "ts": 1796623913.543008
+    },
+    {
+      "id": 332,
+      "incident_id": "inc-20261207-061152-7f7c",
+      "kind": "plan",
+      "payload": {
+        "steps": [
+          {
+            "risk": "low",
+            "action": "set_chaos_flag",
+            "params": {
+              "flag": "latency",
+              "value": "off"
+            },
+            "step_id": 1,
+            "verify_check": "health",
+            "expected_effect": "Disable the injected latency source so API response times return to normal without restarting the service.",
+            "citation_chunk_id": "rb-api-004"
+          }
+        ],
+        "dropped": 0,
+        "revision": 0,
+        "hypothesis": {
+          "service": "api",
+          "evidence": [
+            "API health checks are returning 200, so this is not a crash loop.",
+            "p95 latency is ~3124ms with error_rate 0.2, matching the runbook description of every route being about 3s slower.",
+            "The current runbook for API latency degradation says to disable the latency chaos flag and verify p95 under 300ms."
+          ],
+          "confidence": 0.96,
+          "root_cause": "Injected API latency from an enabled latency chaos flag; the API is otherwise healthy and the ~3s slowdown matches the runbook pattern."
+        }
+      },
+      "ts": 1796623915.181717
+    },
+    {
+      "id": 333,
+      "incident_id": "inc-20261207-061152-7f7c",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "low",
+        "action": "set_chaos_flag",
+        "params": {
+          "flag": "latency",
+          "value": "off"
+        },
+        "step_id": 1,
+        "has_token": false
+      },
+      "ts": 1796623915.18932
+    },
+    {
+      "id": 334,
+      "incident_id": "inc-20261207-061152-7f7c",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "chaos flag latency turned off",
+        "status": "executed",
+        "step_id": 1,
+        "duration_s": 0.007,
+        "observations": []
+      },
+      "ts": 1796623915.217238
+    },
+    {
+      "id": 335,
+      "incident_id": "inc-20261207-061152-7f7c",
+      "kind": "verify",
+      "payload": {
+        "green": true,
+        "checks": 15,
+        "elapsed_s": 70.1,
+        "step_index": 0,
+        "red_services": [],
+        "stable_for_s": 60.08
+      },
+      "ts": 1796623985.312324
+    },
+    {
+      "id": 336,
+      "incident_id": "inc-20261207-061152-7f7c",
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 73.09,
+        "budget": {
+          "tokens": 2822,
+          "actions": 1,
+          "replans": 0,
+          "llm_calls": 2,
+          "tokens_in": 2540,
+          "tokens_out": 282
+        },
+        "tokens": 2822,
+        "actions": [
+          {
+            "risk": "low",
+            "action": "set_chaos_flag",
+            "params": {
+              "flag": "latency",
+              "value": "off"
+            },
+            "step_id": 1,
+            "verify_check": "health",
+            "expected_effect": "Disable the injected latency source so API response times return to normal without restarting the service.",
+            "citation_chunk_id": "rb-api-004"
+          }
+        ],
+        "remembered": true,
+        "root_cause": "Injected API latency from an enabled latency chaos flag; the API is otherwise healthy and the ~3s slowdown matches the runbook pattern."
+      },
+      "ts": 1796623985.324039
+    }
+  ],
+  "incident_id": "inc-20261207-061152-7f7c",
+  "detection_s": 14.83,
+  "end_to_end_ttr_s": 87.94,
+  "finished_at": 1796623985.9756544,
+  "recovered": true,
+  "root_cause_correct": true,
+  "collateral_actions": 0,
+  "collateral": [],
+  "actions_executed": 1,
+  "replans": 0,
+  "tokens_in": 2540,
+  "tokens_out": 282,
+  "tokens": 2822,
+  "llm_calls": 2,
+  "cost_usd": 0.003174
+}

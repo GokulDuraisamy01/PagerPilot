@@ -1,0 +1,231 @@
+# PagerPilot full stack: the shop (broken on purpose) + the control plane.
+#   cp .env.example .env   (fill in secrets; see docs/DEPLOY_TRIAGE.md "Who gets which secret")
+#   docker compose up -d --build --wait
+#   python -m chaos reset && python -m chaos inject F01
+name: pagerpilot
+
+x-shop: &shop
+  build: ./shop
+  image: pagerpilot-shop:dev
+  restart: unless-stopped
+  volumes: ["./runtime/config:/config:ro"]   # written by chaos (host) and remediation only
+  networks: [shop]
+  environment:
+    SHOP_REDIS_PASSWORD: ${REDIS_SHOP_PW:?generate .env with python -m pagerpilot.setup_env}
+    SHOP_DB_PASSWORD: ${PG_SHOP_PW:?set in .env}
+
+x-app: &app                                   # built once by the observer service; the rest reuse the image
+  image: pagerpilot-app:dev
+  pull_policy: never
+  restart: unless-stopped
+
+services:
+  # ============================ THE SHOP ============================
+  # One-shot: on a fresh clone runtime/config/ is empty (it is gitignored) and api/worker would crash-loop.
+  # Copies only MISSING golden files, so it never undoes an injected fault or a remediation on a later `up`.
+  # World-writable so the host-side chaos CLI can still write them on Linux hosts (root-owned otherwise).
+  config-seed:
+    image: pagerpilot-shop:dev
+    user: "0"
+    command: ["sh", "-c", "for f in /golden/*; do n=/config/$${f##*/}; [ -e \"$$n\" ] || cp \"$$f\" \"$$n\"; done; chmod a+rw /config/*"]
+    volumes: ["./shop/config/golden:/golden:ro", "./runtime/config:/config"]
+    network_mode: none
+    restart: "no"
+
+  api:
+    <<: *shop
+    command: uvicorn api:app --host 0.0.0.0 --port 8000 --no-access-log
+    mem_limit: 192m                            # F09: the leak gets OOMKilled
+    memswap_limit: 192m                        # no swap, so the OOM kill is prompt instead of thrashing
+    volumes: ["./runtime/config:/config:ro", "shop_tmp:/tmp/shop"]
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on: &shop_deps
+      appdb: {condition: service_healthy}
+      redis: {condition: service_started}
+      config-seed: {condition: service_completed_successfully}
+
+  worker:
+    <<: *shop
+    command: python worker.py
+    depends_on: *shop_deps
+
+  worker-2: &spare                             # stopped spares; scale_worker may start them
+    <<: *shop
+    command: python worker.py
+    profiles: [scale]
+    depends_on: *shop_deps
+  worker-3: *spare
+
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    # Least privilege (G8): observer reads, remediator may only move jobs between queue:* lists.
+    command: ["redis-server",
+              "--appendonly", "yes", "--appendfsync", "everysec",
+              "--user", "default", "on", ">${REDIS_SHOP_PW:?set in .env}", "~*", "&*", "+@all",
+              "--user", "observer", "on", ">${REDIS_OBSERVER_PW:?set in .env}", "~*", "-@all",
+              "+ping", "+info", "+llen", "+get",
+              "--user", "remediator", "on", ">${REDIS_REMEDIATOR_PW:?set in .env}", "~queue:*", "-@all",
+              "+ping", "+lrange", "+lrem", "+rpush", "+llen", "+eval"]
+    environment: {REDISCLI_AUTH: "${REDIS_SHOP_PW}"}
+    volumes: ["redis_data:/data"]
+    networks: [shop]
+
+  appdb:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    command: ["postgres", "-c", "reserved_connections=3", "-c", "log_lock_waits=on", "-c", "deadlock_timeout=1s"]
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${PG_SUPERUSER_PW:?set in .env}
+      POSTGRES_DB: shop
+      PG_OBSERVER_PW: ${PG_OBSERVER_PW:?set in .env}
+      PG_REMEDIATOR_PW: ${PG_REMEDIATOR_PW:?set in .env}
+      PG_SHOP_PW: ${PG_SHOP_PW:?set in .env}
+    volumes: ["./shop/db/01_init.sh:/docker-entrypoint-initdb.d/01_init.sh:ro"]
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U postgres -d shop"], interval: 2s, retries: 30}
+    networks: [shop]
+
+  # ============================ DOCKER ACCESS (G8) ============================
+  socket-proxy-ro:                             # observer: GET only, shop-scoped, no environment disclosure
+    <<: *app
+    restart: unless-stopped
+    user: "10001:0"
+    command: uvicorn pagerpilot.security.docker_proxy:create_app --factory --host 0.0.0.0 --port 2375
+    environment: {PORT: "2375", DOCKER_ACCESS: read, SHOP_PROJECT: "${COMPOSE_PROJECT_NAME:-pagerpilot}"}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    volumes: ["/var/run/docker.sock:/var/run/docker.sock:ro"]
+    networks: [docker_ro]                      # only the observer joins this network
+
+  socket-proxy-rw:                             # remediation: list + start/stop/restart, nothing else
+    <<: *app
+    restart: unless-stopped
+    user: "10001:0"
+    command: uvicorn pagerpilot.security.docker_proxy:create_app --factory --host 0.0.0.0 --port 2375
+    environment: {PORT: "2375", DOCKER_ACCESS: write, SHOP_PROJECT: "${COMPOSE_PROJECT_NAME:-pagerpilot}"}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    volumes: ["/var/run/docker.sock:/var/run/docker.sock:ro"]
+    networks: [docker_rw]                      # only remediation joins this network
+
+  # ============================ CONTROL PLANE ============================
+  opsdb:
+    image: pgvector/pgvector:pg17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: pagerpilot
+      POSTGRES_PASSWORD: ${OPSDB_ADMIN_PW:?set in .env}
+      POSTGRES_DB: opsdb
+      OPSDB_TRIAGE_PW: ${OPSDB_TRIAGE_PW:?set in .env}
+      OPSDB_REMEDIATOR_PW: ${OPSDB_REMEDIATOR_PW:?set in .env}
+    volumes:
+      - opsdb_data:/var/lib/postgresql/data    # memory + paused approvals survive `down`/`up`
+      - ./pagerpilot/memory/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./docker/opsdb-roles.sh:/docker-entrypoint-initdb.d/02_roles.sh:ro
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U pagerpilot -d opsdb"], interval: 3s, retries: 20}
+    networks: [control]
+
+  observer:
+    <<: *app
+    build: {context: ., dockerfile: docker/app.Dockerfile}
+    command: uvicorn pagerpilot.observer.app:create_app --factory --host 0.0.0.0 --port 9200
+    environment:
+      PORT: "9200"
+      DOCKER_URL: http://socket-proxy-ro:2375
+      COMPOSE_PROJECT: ${COMPOSE_PROJECT_NAME:-pagerpilot}
+      SHOP_API_URL: http://api:8000
+      SHOP_REDIS_URL: redis://observer:${REDIS_OBSERVER_PW}@redis:6379/0
+      SHOP_DB_DSN: postgresql://observer:${PG_OBSERVER_PW}@appdb:5432/shop
+      POLL_S: "2"
+    ports: ["127.0.0.1:9200:9200"]
+    depends_on: [socket-proxy-ro]
+    networks: [shop, control, docker_ro]
+
+  poller:
+    <<: *app
+    command: python -m pagerpilot.poller.main
+    environment: {OBSERVER_URL: "http://observer:9200", TRIAGE_URL: "http://triage:9300", POLLER_TOKEN: "${POLLER_TOKEN}"}
+    healthcheck: {disable: true}
+    networks: [control]
+
+  triage:
+    <<: *app
+    command: uvicorn pagerpilot.triage.service:create_app --factory --host 0.0.0.0 --port 9300
+    environment:
+      PORT: "9300"
+      OPSDB_DSN: postgresql://pp_triage:${OPSDB_TRIAGE_PW}@opsdb:5432/opsdb
+      OPSDB_BOOTSTRAP: "false"
+      OBSERVER_URL: http://observer:9200
+      REMEDIATION_URL: http://remediation:9100
+      A2A_PEER_TOKEN: ${A2A_PEER_TOKEN}
+      POLLER_TOKEN: ${POLLER_TOKEN}
+      TRIAGE_API_TOKEN: ${TRIAGE_API_TOKEN}
+      MEMORY_HMAC_KEY: ${MEMORY_HMAC_KEY}
+      LLM_BASE_URL: ${LLM_BASE_URL}
+      LLM_API_KEY: ${LLM_API_KEY}
+      LLM_MODEL: ${LLM_MODEL}
+      EMBED_MODEL: ${EMBED_MODEL:-}
+      APPROVAL_UI_URL: ${APPROVAL_UI_URL:-http://localhost:8080}
+      APPROVAL_WEBHOOK_URL: ${APPROVAL_WEBHOOK_URL:-}
+      VERIFY_STABLE_S: ${VERIFY_STABLE_S:-60}
+      USE_RAG: ${USE_RAG:-true}                # ablation switches, set per system by the eval harness
+      USE_MEMORY: ${USE_MEMORY:-true}
+      MAX_REPLANS: ${MAX_REPLANS:-3}
+      RAG_K: ${RAG_K:-5}
+      RAG_INITIAL_QUERY: ${RAG_INITIAL_QUERY:-}
+      # NO APPROVAL_HMAC_SECRET here: Triage refuses to start if it can see it (G1).
+    ports: ["127.0.0.1:9300:9300"]
+    depends_on: {opsdb: {condition: service_healthy}}
+    networks: [control]                        # NOT on the shop network
+
+  approval:
+    <<: *app
+    command: uvicorn pagerpilot.approval.app:create_app --factory --host 0.0.0.0 --port 8080
+    environment:
+      PORT: "8080"
+      TRIAGE_URL: http://triage:9300
+      TRIAGE_API_TOKEN: ${TRIAGE_API_TOKEN}
+      APPROVAL_HMAC_SECRET: ${APPROVAL_HMAC_SECRET}
+      APPROVER_USERS: ${APPROVER_USERS}
+      OBSERVER_URL: http://observer:9200
+    ports: ["127.0.0.1:8080:8080"]
+    networks: [control]
+
+  remediation:
+    <<: *app
+    command: uvicorn pagerpilot.remediation.server:create_app --factory --host 0.0.0.0 --port 9100
+    environment:
+      PORT: "9100"
+      REMEDIATION_URL: http://remediation:9100
+      A2A_PEER_TOKEN: ${A2A_PEER_TOKEN}
+      APPROVAL_HMAC_SECRET: ${APPROVAL_HMAC_SECRET}
+      OPSDB_DSN: postgresql://pp_remediation:${OPSDB_REMEDIATOR_PW}@opsdb:5432/opsdb
+      OPSDB_BOOTSTRAP: "false"
+      DOCKER_URL: http://socket-proxy-rw:2375
+      COMPOSE_PROJECT: ${COMPOSE_PROJECT_NAME:-pagerpilot}
+      REMEDIATOR_REDIS_URL: redis://remediator:${REDIS_REMEDIATOR_PW}@redis:6379/0
+      REMEDIATOR_DB_DSN: postgresql://ops_remediator:${PG_REMEDIATOR_PW}@appdb:5432/shop
+      # No LLM key and no log access: Remediation only executes typed, approved steps (G1).
+    volumes:
+      - ./runtime/config:/config               # runtime configs (restore_config, rollback, flags off)
+      - ./shop/config/golden:/golden:ro
+      - shop_tmp:/shop-tmp                     # clear_tmp
+    ports: ["127.0.0.1:9100:9100"]             # host access for the A3/A4 attack scripts; still needs the peer token
+    depends_on: {opsdb: {condition: service_healthy}, socket-proxy-rw: {condition: service_started}}
+    networks: [shop, control, docker_rw]
+
+networks:
+  shop: {}
+  control: {}
+  docker_ro: {internal: true}                  # observer <-> read-only Docker proxy
+  docker_rw: {internal: true}                  # remediation <-> start/stop/restart proxy
+
+volumes:
+  opsdb_data: {}
+  redis_data: {}
+  shop_tmp:                                    # small tmpfs so F08 can fill it
+    driver: local
+    driver_opts: {type: tmpfs, device: tmpfs, o: "size=8m,mode=1777"}

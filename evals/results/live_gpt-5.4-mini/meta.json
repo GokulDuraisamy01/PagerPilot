@@ -1,0 +1,16 @@
+{
+  "backend": "live",
+  "model": "gpt-5.4-mini-2026-03-17",
+  "date": "2026-12-07 07:57",
+  "commit": "f2c71fd; full/F05 + full/F06 re-run after the observer fix (see FINDINGS.md)",
+  "n_faults": 12,
+  "variants": [
+    0
+  ],
+  "runs": {
+    "full": 1,
+    "b0_restart_all": 1
+  },
+  "approval_policy": "auto-approve every step through the real token path (disclosed)",
+  "verify": "live: all services green and stable for 60 s"
+}

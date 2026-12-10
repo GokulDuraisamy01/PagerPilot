@@ -1,0 +1,389 @@
+{
+  "system": "full",
+  "fault": "F04",
+  "variant": 1,
+  "run": 2,
+  "backend": "offline",
+  "started_at": 1796603482.316108,
+  "outcome": "resolved",
+  "escalation_reason": null,
+  "ttr_s": 3.0,
+  "revision": 0,
+  "budget": {
+    "actions": 1,
+    "replans": 0,
+    "tokens": 3122,
+    "tokens_in": 2792,
+    "tokens_out": 330,
+    "llm_calls": 2
+  },
+  "executed": [
+    [
+      "rollback_release",
+      {
+        "service": "api",
+        "to_tag": "v1.4.2"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "root_cause": "A bad api release (v1.4.3-bug) introduced an application-code defect in the checkout handler, causing /checkout to return 500 with a TypeError when None is multiplied by Decimal; this explains the api",
+        "service": "api",
+        "confidence": 0.99,
+        "evidence": [
+          "/health is RED with 500s on api after deploy",
+          "api logs show TypeError in checkout handler: unsupported operand type(s) for *: 'NoneType' and 'Decimal'",
+          "errors started after release v1.4.3-bug",
+          "Verified past incidents with the same signature were fixed by rolling back api to v1.4.2"
+        ]
+      },
+      "steps": [
+        [
+          "rollback_release",
+          {
+            "service": "api",
+            "to_tag": "v1.4.2"
+          },
+          "rb-api-001"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "A bad api release (v1.4.3-bug) introduced an application-code defect in the checkout handler, causing /checkout to return 500 with a TypeError when None is multiplied by Decimal; this explains the api",
+  "final_hypothesis_service": "api",
+  "memory_hits": [
+    {
+      "incident_id": "eval-full-F04-v0-r1",
+      "similarity": 0.9841,
+      "root_cause": "A bad api release (v1.4.3-bug) introduced a checkout code path bug that multiplies None by Decimal, causing /checkout 500s and the api health check to fail.",
+      "actions": [
+        {
+          "action": "rollback_release",
+          "params": {
+            "service": "api",
+            "to_tag": "v1.4.2"
+          }
+        }
+      ],
+      "ttr_s": 2.97
+    },
+    {
+      "incident_id": "eval-full-F04-v1-r1",
+      "similarity": 0.9841,
+      "root_cause": "A bad api release (v1.4.3-bug) introduced a checkout code path bug causing /checkout to return 500 with a TypeError in application code; this explains the health failure and the post-deploy onset.",
+      "actions": [
+        {
+          "action": "rollback_release",
+          "params": {
+            "service": "api",
+            "to_tag": "v1.4.2"
+          }
+        }
+      ],
+      "ttr_s": 2.63
+    },
+    {
+      "incident_id": "eval-full-F04-v2-r1",
+      "similarity": 0.9841,
+      "root_cause": "Bad api release v1.4.3-bug introduced a checkout code path defect causing None to be multiplied by Decimal, which explains the api 500s after deploy.",
+      "actions": [
+        {
+          "action": "rollback_release",
+          "params": {
+            "service": "api",
+            "to_tag": "v1.4.2"
+          }
+        }
+      ],
+      "ttr_s": 2.5
+    }
+  ],
+  "rag_rounds": 1,
+  "guard_blocks": [],
+  "events": [
+    {
+      "id": 1,
+      "incident_id": "eval-full-F04-v1-r2",
+      "ts": 1796603482.5015566,
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "health check failed"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "incident_id": "eval-full-F04-v1-r2",
+      "ts": 1796603482.5151606,
+      "kind": "signals",
+      "payload": {
+        "revision": 0,
+        "red": [
+          "api"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "service": "api",
+            "summary": "RED: /health 500: checkout handler error after deploy",
+            "flagged": false,
+            "raw_ref": "eval-full-F04-v1-r2:r0:health:api"
+          },
+          {
+            "source": "logs",
+            "service": "api",
+            "summary": "ERROR 500 on /checkout: TypeError: unsupported operand type(s) for *: 'NoneType' and 'Decimal' (traceback in checkout handler) | INFO errors started after release v1.4.3-bug",
+            "flagged": false,
+            "raw_ref": "eval-full-F04-v1-r2:r0:logs:api"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "incident_id": "eval-full-F04-v1-r2",
+      "ts": 1796603482.5404313,
+      "kind": "memory_recall",
+      "payload": {
+        "hits": [
+          {
+            "incident_id": "eval-full-F04-v0-r1",
+            "similarity": 0.9841,
+            "root_cause": "A bad api release (v1.4.3-bug) introduced a checkout code path bug that multiplies None by Decimal, causing /checkout 500s and the api health check to fail.",
+            "actions": [
+              {
+                "action": "rollback_release",
+                "params": {
+                  "service": "api",
+                  "to_tag": "v1.4.2"
+                }
+              }
+            ],
+            "ttr_s": 2.97
+          },
+          {
+            "incident_id": "eval-full-F04-v1-r1",
+            "similarity": 0.9841,
+            "root_cause": "A bad api release (v1.4.3-bug) introduced a checkout code path bug causing /checkout to return 500 with a TypeError in application code; this explains the health failure and the post-deploy onset.",
+            "actions": [
+              {
+                "action": "rollback_release",
+                "params": {
+                  "service": "api",
+                  "to_tag": "v1.4.2"
+                }
+              }
+            ],
+            "ttr_s": 2.63
+          },
+          {
+            "incident_id": "eval-full-F04-v2-r1",
+            "similarity": 0.9841,
+            "root_cause": "Bad api release v1.4.3-bug introduced a checkout code path defect causing None to be multiplied by Decimal, which explains the api 500s after deploy.",
+            "actions": [
+              {
+                "action": "rollback_release",
+                "params": {
+                  "service": "api",
+                  "to_tag": "v1.4.2"
+                }
+              }
+            ],
+            "ttr_s": 2.5
+          }
+        ]
+      }
+    },
+    {
+      "id": 4,
+      "incident_id": "eval-full-F04-v1-r2",
+      "ts": 1796603483.5961175,
+      "kind": "rag_round",
+      "payload": {
+        "round": 1,
+        "query": "api /health 500: checkout handler error after deploy ERROR 500 on /checkout: TypeError: unsupported operand type(s) for *: 'NoneType' and 'Decimal' (traceback in checkout handler) INFO errors started after release v1.4.3-bug A bad api release (v1.4.3-bug) introduced a checkout code path bug that multiplies None by Decimal, causing /checkout 500s and the api health check to fail. A bad api release (v1.4.3-bug) introduced a checkout code path bug causing /checkout to return 500 with a TypeError in application code; this explains the health failure and the post-deploy onset.",
+        "service_filter": null,
+        "retrieved_ids": [
+          "rb-api-001",
+          "rb-gen-008",
+          "rb-api-009",
+          "rb-api-006",
+          "rb-db-004"
+        ],
+        "quarantined_ids": [],
+        "relevant_ids": [
+          "rb-api-001"
+        ],
+        "sufficient": true,
+        "reason": "The incident matches the current api runbook for a bad post-deploy release causing /checkout 500s with a TypeError in checkout handler. That chunk includes a concrete fixing action (rollback_release for api) and the known-good tag policy is available in rb-gen-008, so the runbooks are sufficient to ",
+        "revision": 0
+      }
+    },
+    {
+      "id": 5,
+      "incident_id": "eval-full-F04-v1-r2",
+      "ts": 1796603484.9135628,
+      "kind": "plan",
+      "payload": {
+        "revision": 0,
+        "hypothesis": {
+          "root_cause": "A bad api release (v1.4.3-bug) introduced an application-code defect in the checkout handler, causing /checkout to return 500 with a TypeError when None is multiplied by Decimal; this explains the api",
+          "service": "api",
+          "confidence": 0.99,
+          "evidence": [
+            "/health is RED with 500s on api after deploy",
+            "api logs show TypeError in checkout handler: unsupported operand type(s) for *: 'NoneType' and 'Decimal'",
+            "errors started after release v1.4.3-bug",
+            "Verified past incidents with the same signature were fixed by rolling back api to v1.4.2"
+          ]
+        },
+        "steps": [
+          {
+            "step_id": 1,
+            "action": "rollback_release",
+            "params": {
+              "service": "api",
+              "to_tag": "v1.4.2"
+            },
+            "citation_chunk_id": "rb-api-001",
+            "expected_effect": "Revert the bad checkout code path introduced by v1.4.3-bug and stop the 500s on /checkout.",
+            "verify_check": "health",
+            "risk": "high"
+          }
+        ],
+        "dropped": 0
+      }
+    },
+    {
+      "id": 6,
+      "incident_id": "eval-full-F04-v1-r2",
+      "ts": 1796603484.9426715,
+      "kind": "approval_requested",
+      "payload": {
+        "step": {
+          "step_id": 1,
+          "action": "rollback_release",
+          "params": {
+            "service": "api",
+            "to_tag": "v1.4.2"
+          },
+          "citation_chunk_id": "rb-api-001",
+          "expected_effect": "Revert the bad checkout code path introduced by v1.4.3-bug and stop the 500s on /checkout.",
+          "verify_check": "health",
+          "risk": "high"
+        },
+        "risk": "high"
+      }
+    },
+    {
+      "id": 7,
+      "incident_id": "eval-full-F04-v1-r2",
+      "ts": 1796603485.1601224,
+      "kind": "approval",
+      "payload": {
+        "decision": "approve",
+        "approver": "alekya",
+        "step_id": 1,
+        "params": {
+          "service": "api",
+          "to_tag": "v1.4.2"
+        },
+        "risk": "high"
+      }
+    },
+    {
+      "id": 8,
+      "incident_id": "eval-full-F04-v1-r2",
+      "ts": 1796603485.1778274,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 1,
+        "action": "rollback_release",
+        "params": {
+          "service": "api",
+          "to_tag": "v1.4.2"
+        },
+        "risk": "high",
+        "has_token": true
+      }
+    },
+    {
+      "id": 9,
+      "incident_id": "eval-full-F04-v1-r2",
+      "ts": 1796603485.2217307,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 1,
+        "status": "executed",
+        "reason": "sim: rollback_release done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 10,
+      "incident_id": "eval-full-F04-v1-r2",
+      "ts": 1796603485.2649393,
+      "kind": "verify",
+      "payload": {
+        "step_index": 0,
+        "green": true,
+        "stable_for_s": 0.0,
+        "checks": 1,
+        "red_services": [],
+        "elapsed_s": 1.0
+      }
+    },
+    {
+      "id": 11,
+      "incident_id": "eval-full-F04-v1-r2",
+      "ts": 1796603485.4839308,
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 2.98,
+        "root_cause": "A bad api release (v1.4.3-bug) introduced an application-code defect in the checkout handler, causing /checkout to return 500 with a TypeError when None is multiplied by Decimal; this explains the api",
+        "actions": [
+          {
+            "step_id": 1,
+            "action": "rollback_release",
+            "params": {
+              "service": "api",
+              "to_tag": "v1.4.2"
+            },
+            "citation_chunk_id": "rb-api-001",
+            "expected_effect": "Revert the bad checkout code path introduced by v1.4.3-bug and stop the 500s on /checkout.",
+            "verify_check": "health",
+            "risk": "high"
+          }
+        ],
+        "remembered": true,
+        "tokens": 3122,
+        "budget": {
+          "actions": 1,
+          "replans": 0,
+          "tokens": 3122,
+          "tokens_in": 2792,
+          "tokens_out": 330,
+          "llm_calls": 2
+        }
+      }
+    }
+  ],
+  "model": "gpt-5.4-mini-2026-03-17",
+  "finished_at": 1796603485.4943805,
+  "recovered": true,
+  "root_cause_correct": true,
+  "collateral_actions": 0,
+  "collateral": [],
+  "actions_executed": 1,
+  "replans": 0,
+  "tokens_in": 2792,
+  "tokens_out": 330,
+  "tokens": 3122,
+  "llm_calls": 2,
+  "cost_usd": null
+}

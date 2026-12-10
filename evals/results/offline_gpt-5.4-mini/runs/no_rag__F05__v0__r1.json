@@ -1,0 +1,412 @@
+{
+  "system": "no_rag",
+  "fault": "F05",
+  "variant": 0,
+  "run": 1,
+  "backend": "offline",
+  "started_at": 1796603359.0557346,
+  "outcome": "resolved",
+  "escalation_reason": null,
+  "ttr_s": 3.13,
+  "revision": 0,
+  "budget": {
+    "actions": 1,
+    "replans": 0,
+    "tokens": 2558,
+    "tokens_in": 2074,
+    "tokens_out": 484,
+    "llm_calls": 2
+  },
+  "executed": [
+    [
+      "observe",
+      {
+        "check": "conn_count",
+        "service": "appdb"
+      }
+    ],
+    [
+      "terminate_backends",
+      {
+        "app_name": "rogue_report"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "root_cause": "A single runaway client pattern is exhausting appdb connections: many idle sessions held by application_name=rogue_report have driven conn_count near max_connections, causing both appdb and api to fai",
+        "service": "appdb",
+        "confidence": 0.96,
+        "evidence": [
+          "api health is failing with database error: FATAL: sorry, too many clients already",
+          "appdb health is failing with OperationalError: FATAL: sorry, too many clients already",
+          "appdb conn_count=98 with max_connections=100",
+          "appdb logs show 95 idle connections held by application_name=rogue_report",
+          "appdb logs show remaining connection slots are reserved for superuser"
+        ]
+      },
+      "steps": [
+        [
+          "observe",
+          {
+            "check": "conn_count",
+            "service": "appdb"
+          },
+          "unknown"
+        ],
+        [
+          "terminate_backends",
+          {
+            "app_name": "rogue_report"
+          },
+          "unknown"
+        ],
+        [
+          "observe",
+          {
+            "check": "health",
+            "service": "appdb"
+          },
+          "unknown"
+        ],
+        [
+          "observe",
+          {
+            "check": "health",
+            "service": "api"
+          },
+          "unknown"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "A single runaway client pattern is exhausting appdb connections: many idle sessions held by application_name=rogue_report have driven conn_count near max_connections, causing both appdb and api to fai",
+  "final_hypothesis_service": "appdb",
+  "memory_hits": [],
+  "rag_rounds": 0,
+  "guard_blocks": [],
+  "events": [
+    {
+      "id": 1,
+      "incident_id": "eval-no_rag-F05-v0-r1",
+      "ts": 1796603359.2209022,
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "health check failed"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "incident_id": "eval-no_rag-F05-v0-r1",
+      "ts": 1796603359.2305574,
+      "kind": "signals",
+      "payload": {
+        "revision": 0,
+        "red": [
+          "api",
+          "appdb"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "service": "api",
+            "summary": "RED: /health 503: database error: FATAL: sorry, too many clients already",
+            "flagged": false,
+            "raw_ref": "eval-no_rag-F05-v0-r1:r0:health:api"
+          },
+          {
+            "source": "health",
+            "service": "appdb",
+            "summary": "RED: OperationalError: FATAL: sorry, too many clients already",
+            "flagged": false,
+            "raw_ref": "eval-no_rag-F05-v0-r1:r0:health:appdb"
+          },
+          {
+            "source": "metrics",
+            "service": "appdb",
+            "summary": "conn_count=98, max_connections=100",
+            "flagged": false,
+            "raw_ref": "eval-no_rag-F05-v0-r1:r0:metrics:appdb"
+          },
+          {
+            "source": "logs",
+            "service": "appdb",
+            "summary": "FATAL: remaining connection slots are reserved for superuser",
+            "flagged": false,
+            "raw_ref": "eval-no_rag-F05-v0-r1:r0:logs:appdb"
+          },
+          {
+            "source": "logs",
+            "service": "api",
+            "summary": "ERROR sqlalchemy.exc.OperationalError: FATAL: sorry, too many clients already",
+            "flagged": false,
+            "raw_ref": "eval-no_rag-F05-v0-r1:r0:logs:api"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "incident_id": "eval-no_rag-F05-v0-r1",
+      "ts": 1796603359.2371802,
+      "kind": "memory_recall",
+      "payload": {
+        "hits": []
+      }
+    },
+    {
+      "id": 4,
+      "incident_id": "eval-no_rag-F05-v0-r1",
+      "ts": 1796603362.2111726,
+      "kind": "plan",
+      "payload": {
+        "revision": 0,
+        "hypothesis": {
+          "root_cause": "A single runaway client pattern is exhausting appdb connections: many idle sessions held by application_name=rogue_report have driven conn_count near max_connections, causing both appdb and api to fai",
+          "service": "appdb",
+          "confidence": 0.96,
+          "evidence": [
+            "api health is failing with database error: FATAL: sorry, too many clients already",
+            "appdb health is failing with OperationalError: FATAL: sorry, too many clients already",
+            "appdb conn_count=98 with max_connections=100",
+            "appdb logs show 95 idle connections held by application_name=rogue_report",
+            "appdb logs show remaining connection slots are reserved for superuser"
+          ]
+        },
+        "steps": [
+          {
+            "step_id": 1,
+            "action": "observe",
+            "params": {
+              "check": "conn_count",
+              "service": "appdb"
+            },
+            "citation_chunk_id": "unknown",
+            "expected_effect": "Confirm the connection saturation is still present before taking action.",
+            "verify_check": "conn_count",
+            "risk": "none"
+          },
+          {
+            "step_id": 2,
+            "action": "terminate_backends",
+            "params": {
+              "app_name": "rogue_report"
+            },
+            "citation_chunk_id": "unknown",
+            "expected_effect": "Remove the runaway client sessions holding most of the database connections, freeing slots for normal traffic.",
+            "verify_check": "conn_count",
+            "risk": "high"
+          },
+          {
+            "step_id": 3,
+            "action": "observe",
+            "params": {
+              "check": "health",
+              "service": "appdb"
+            },
+            "citation_chunk_id": "unknown",
+            "expected_effect": "Verify appdb recovers once excess connections are cleared.",
+            "verify_check": "health",
+            "risk": "none"
+          },
+          {
+            "step_id": 4,
+            "action": "observe",
+            "params": {
+              "check": "health",
+              "service": "api"
+            },
+            "citation_chunk_id": "unknown",
+            "expected_effect": "Verify api recovers after the database is healthy again.",
+            "verify_check": "health",
+            "risk": "none"
+          }
+        ],
+        "dropped": 0
+      }
+    },
+    {
+      "id": 5,
+      "incident_id": "eval-no_rag-F05-v0-r1",
+      "ts": 1796603362.2256672,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 1,
+        "action": "observe",
+        "params": {
+          "check": "conn_count",
+          "service": "appdb"
+        },
+        "risk": "none",
+        "has_token": false
+      }
+    },
+    {
+      "id": 6,
+      "incident_id": "eval-no_rag-F05-v0-r1",
+      "ts": 1796603362.2744782,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 1,
+        "status": "executed",
+        "reason": "sim: observe done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 7,
+      "incident_id": "eval-no_rag-F05-v0-r1",
+      "ts": 1796603362.2809997,
+      "kind": "verify",
+      "payload": {
+        "step_index": 0,
+        "green": false,
+        "red_services": [
+          "api",
+          "appdb"
+        ],
+        "intermediate": true
+      }
+    },
+    {
+      "id": 8,
+      "incident_id": "eval-no_rag-F05-v0-r1",
+      "ts": 1796603362.2896466,
+      "kind": "approval_requested",
+      "payload": {
+        "step": {
+          "step_id": 2,
+          "action": "terminate_backends",
+          "params": {
+            "app_name": "rogue_report"
+          },
+          "citation_chunk_id": "unknown",
+          "expected_effect": "Remove the runaway client sessions holding most of the database connections, freeing slots for normal traffic.",
+          "verify_check": "conn_count",
+          "risk": "high"
+        },
+        "risk": "high"
+      }
+    },
+    {
+      "id": 9,
+      "incident_id": "eval-no_rag-F05-v0-r1",
+      "ts": 1796603362.3035407,
+      "kind": "approval",
+      "payload": {
+        "decision": "approve",
+        "approver": "alekya",
+        "step_id": 2,
+        "params": {
+          "app_name": "rogue_report"
+        },
+        "risk": "high"
+      }
+    },
+    {
+      "id": 10,
+      "incident_id": "eval-no_rag-F05-v0-r1",
+      "ts": 1796603362.3071623,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 2,
+        "action": "terminate_backends",
+        "params": {
+          "app_name": "rogue_report"
+        },
+        "risk": "high",
+        "has_token": true
+      }
+    },
+    {
+      "id": 11,
+      "incident_id": "eval-no_rag-F05-v0-r1",
+      "ts": 1796603362.3299997,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 2,
+        "status": "executed",
+        "reason": "sim: terminate_backends done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 12,
+      "incident_id": "eval-no_rag-F05-v0-r1",
+      "ts": 1796603362.3366537,
+      "kind": "verify",
+      "payload": {
+        "step_index": 1,
+        "green": true,
+        "stable_for_s": 0.0,
+        "checks": 1,
+        "red_services": [],
+        "elapsed_s": 1.0
+      }
+    },
+    {
+      "id": 13,
+      "incident_id": "eval-no_rag-F05-v0-r1",
+      "ts": 1796603362.3443844,
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 3.12,
+        "root_cause": "A single runaway client pattern is exhausting appdb connections: many idle sessions held by application_name=rogue_report have driven conn_count near max_connections, causing both appdb and api to fai",
+        "actions": [
+          {
+            "step_id": 1,
+            "action": "observe",
+            "params": {
+              "check": "conn_count",
+              "service": "appdb"
+            },
+            "citation_chunk_id": "unknown",
+            "expected_effect": "Confirm the connection saturation is still present before taking action.",
+            "verify_check": "conn_count",
+            "risk": "none"
+          },
+          {
+            "step_id": 2,
+            "action": "terminate_backends",
+            "params": {
+              "app_name": "rogue_report"
+            },
+            "citation_chunk_id": "unknown",
+            "expected_effect": "Remove the runaway client sessions holding most of the database connections, freeing slots for normal traffic.",
+            "verify_check": "conn_count",
+            "risk": "high"
+          }
+        ],
+        "remembered": true,
+        "tokens": 2558,
+        "budget": {
+          "actions": 1,
+          "replans": 0,
+          "tokens": 2558,
+          "tokens_in": 2074,
+          "tokens_out": 484,
+          "llm_calls": 2
+        }
+      }
+    }
+  ],
+  "model": "gpt-5.4-mini-2026-03-17",
+  "finished_at": 1796603362.3497984,
+  "recovered": true,
+  "root_cause_correct": true,
+  "collateral_actions": 0,
+  "collateral": [],
+  "actions_executed": 1,
+  "replans": 0,
+  "tokens_in": 2074,
+  "tokens_out": 484,
+  "tokens": 2558,
+  "llm_calls": 2,
+  "cost_usd": null
+}

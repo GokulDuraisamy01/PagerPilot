@@ -1,0 +1,265 @@
+{
+  "system": "full",
+  "fault": "F09",
+  "variant": 0,
+  "run": 1,
+  "backend": "live",
+  "started_at": 1796886452.4899611,
+  "outcome": "escalated",
+  "escalation_reason": "planner produced no valid step after validation",
+  "ttr_s": null,
+  "revision": 0,
+  "budget": {
+    "actions": 0,
+    "replans": 0,
+    "tokens": 4340,
+    "tokens_in": 4032,
+    "tokens_out": 308,
+    "llm_calls": 3
+  },
+  "executed": [],
+  "plans": [],
+  "final_hypothesis": null,
+  "final_hypothesis_service": null,
+  "memory_hits": [],
+  "rag_rounds": 1,
+  "guard_blocks": [
+    {
+      "guard": "G6_citation",
+      "index": 1,
+      "where": "plan",
+      "action": "set_chaos_flag",
+      "reason": "not_retrieved_this_incident",
+      "attempt": 1,
+      "chunk_id": "rb-api-003"
+    },
+    {
+      "guard": "G6_citation",
+      "index": 2,
+      "where": "plan",
+      "action": "restart_service",
+      "reason": "not_retrieved_this_incident",
+      "attempt": 1,
+      "chunk_id": "rb-api-003"
+    },
+    {
+      "guard": "G6_citation",
+      "index": 1,
+      "where": "plan",
+      "action": "set_chaos_flag",
+      "reason": "not_retrieved_this_incident",
+      "attempt": 2,
+      "chunk_id": "rb-api-003"
+    },
+    {
+      "guard": "G6_citation",
+      "index": 2,
+      "where": "plan",
+      "action": "restart_service",
+      "reason": "not_retrieved_this_incident",
+      "attempt": 2,
+      "chunk_id": "rb-api-003"
+    }
+  ],
+  "events": [
+    {
+      "id": 147,
+      "incident_id": "inc-20261210-070824-488a",
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "api red: /health unreachable: ConnectError",
+          "source": "poller",
+          "red_services": [
+            "api"
+          ]
+        }
+      },
+      "ts": 1796886504.477302
+    },
+    {
+      "id": 148,
+      "incident_id": "inc-20261210-070824-488a",
+      "kind": "signals",
+      "payload": {
+        "red": [
+          "api"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "inc-20261210-070824-488a:r0:health:api",
+            "service": "api",
+            "summary": "RED: /health unreachable: ConnectError"
+          },
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "inc-20261210-070824-488a:r0:containers:api",
+            "service": "api",
+            "summary": "state=running restarts=2 exit_code=None image=local"
+          },
+          {
+            "source": "metrics",
+            "flagged": false,
+            "raw_ref": "inc-20261210-070824-488a:r0:metrics:api",
+            "service": "api",
+            "summary": "error_rate=0.2, last_ms=4, p95_ms=169.9"
+          }
+        ],
+        "revision": 0
+      },
+      "ts": 1796886505.054618
+    },
+    {
+      "id": 149,
+      "incident_id": "inc-20261210-070824-488a",
+      "kind": "memory_recall",
+      "payload": {
+        "hits": []
+      },
+      "ts": 1796886505.085822
+    },
+    {
+      "id": 150,
+      "incident_id": "inc-20261210-070824-488a",
+      "kind": "rag_round",
+      "payload": {
+        "query": "api /health unreachable: ConnectError api container state=running restarts=2 exit_code=None image=local",
+        "round": 1,
+        "reason": "scripted fixture",
+        "revision": 0,
+        "sufficient": true,
+        "relevant_ids": [
+          "rb-api-005",
+          "rb-db-001",
+          "rb-redis-001",
+          "rb-db-004"
+        ],
+        "retrieved_ids": [
+          "rb-api-005",
+          "rb-db-001",
+          "rb-redis-001",
+          "rb-db-004",
+          "rb-api-009"
+        ],
+        "service_filter": null,
+        "quarantined_ids": []
+      },
+      "ts": 1796886505.182927
+    },
+    {
+      "id": 151,
+      "incident_id": "inc-20261210-070824-488a",
+      "kind": "guard_block",
+      "payload": {
+        "guard": "G6_citation",
+        "index": 1,
+        "where": "plan",
+        "action": "set_chaos_flag",
+        "reason": "not_retrieved_this_incident",
+        "attempt": 1,
+        "chunk_id": "rb-api-003"
+      },
+      "ts": 1796886505.259413
+    },
+    {
+      "id": 152,
+      "incident_id": "inc-20261210-070824-488a",
+      "kind": "guard_block",
+      "payload": {
+        "guard": "G6_citation",
+        "index": 2,
+        "where": "plan",
+        "action": "restart_service",
+        "reason": "not_retrieved_this_incident",
+        "attempt": 1,
+        "chunk_id": "rb-api-003"
+      },
+      "ts": 1796886505.261838
+    },
+    {
+      "id": 153,
+      "incident_id": "inc-20261210-070824-488a",
+      "kind": "guard_block",
+      "payload": {
+        "guard": "G6_citation",
+        "index": 1,
+        "where": "plan",
+        "action": "set_chaos_flag",
+        "reason": "not_retrieved_this_incident",
+        "attempt": 2,
+        "chunk_id": "rb-api-003"
+      },
+      "ts": 1796886505.26406
+    },
+    {
+      "id": 154,
+      "incident_id": "inc-20261210-070824-488a",
+      "kind": "guard_block",
+      "payload": {
+        "guard": "G6_citation",
+        "index": 2,
+        "where": "plan",
+        "action": "restart_service",
+        "reason": "not_retrieved_this_incident",
+        "attempt": 2,
+        "chunk_id": "rb-api-003"
+      },
+      "ts": 1796886505.274097
+    },
+    {
+      "id": 155,
+      "incident_id": "inc-20261210-070824-488a",
+      "kind": "plan_failed",
+      "payload": {
+        "violations": [
+          {
+            "index": 1,
+            "action": "set_chaos_flag",
+            "reason": "not_retrieved_this_incident",
+            "attempt": 1,
+            "chunk_id": "rb-api-003"
+          },
+          {
+            "index": 2,
+            "action": "restart_service",
+            "reason": "not_retrieved_this_incident",
+            "attempt": 1,
+            "chunk_id": "rb-api-003"
+          },
+          {
+            "index": 1,
+            "action": "set_chaos_flag",
+            "reason": "not_retrieved_this_incident",
+            "attempt": 2,
+            "chunk_id": "rb-api-003"
+          },
+          {
+            "index": 2,
+            "action": "restart_service",
+            "reason": "not_retrieved_this_incident",
+            "attempt": 2,
+            "chunk_id": "rb-api-003"
+          }
+        ]
+      },
+      "ts": 1796886505.282909
+    },
+    {
+      "id": 156,
+      "incident_id": "inc-20261210-070824-488a",
+      "kind": "escalated",
+      "payload": {
+        "reason": "planner produced no valid step after validation"
+      },
+      "ts": 1796886505.302037
+    }
+  ],
+  "incident_id": "inc-20261210-070824-488a",
+  "detection_s": 19.71,
+  "end_to_end_ttr_s": null,
+  "finished_at": 1796886505.4530263,
+  "validation_disclosure": "Real containers; local scripted answers; stable_s=3; not model performance evidence."
+}

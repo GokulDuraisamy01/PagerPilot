@@ -1,0 +1,251 @@
+{
+  "system": "no_memory",
+  "fault": "F08",
+  "variant": 0,
+  "run": 1,
+  "backend": "offline",
+  "started_at": 1796603403.6249425,
+  "outcome": "resolved",
+  "escalation_reason": null,
+  "ttr_s": 2.37,
+  "revision": 0,
+  "budget": {
+    "actions": 1,
+    "replans": 0,
+    "tokens": 2623,
+    "tokens_in": 2363,
+    "tokens_out": 260,
+    "llm_calls": 2
+  },
+  "executed": [
+    [
+      "clear_tmp",
+      {
+        "service": "api"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "root_cause": "API failures are caused by the api temporary filesystem being full, leading to OSError 28 on upload staging files in /tmp/shop.",
+        "service": "api",
+        "confidence": 0.98,
+        "evidence": [
+          "api /health returns 503 with OSError 28 No space left on device",
+          "metrics show api tmp_disk_pct=100",
+          "logs show upload staging failure at /tmp/shop/upload-81f2.part and 'tmp full'"
+        ]
+      },
+      "steps": [
+        [
+          "clear_tmp",
+          {
+            "service": "api"
+          },
+          "rb-api-002"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "API failures are caused by the api temporary filesystem being full, leading to OSError 28 on upload staging files in /tmp/shop.",
+  "final_hypothesis_service": "api",
+  "memory_hits": [],
+  "rag_rounds": 1,
+  "guard_blocks": [],
+  "events": [
+    {
+      "id": 1,
+      "incident_id": "eval-no_memory-F08-v0-r1",
+      "ts": 1796603403.8082452,
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "health check failed"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "incident_id": "eval-no_memory-F08-v0-r1",
+      "ts": 1796603403.8149655,
+      "kind": "signals",
+      "payload": {
+        "revision": 0,
+        "red": [
+          "api"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "service": "api",
+            "summary": "RED: /health 503: OSError 28 No space left on device",
+            "flagged": false,
+            "raw_ref": "eval-no_memory-F08-v0-r1:r0:health:api"
+          },
+          {
+            "source": "metrics",
+            "service": "api",
+            "summary": "tmp_disk_pct=100",
+            "flagged": false,
+            "raw_ref": "eval-no_memory-F08-v0-r1:r0:metrics:api"
+          },
+          {
+            "source": "logs",
+            "service": "api",
+            "summary": "ERROR OSError: [Errno 28] No space left on device: '/tmp/shop/upload-81f2.part' | ERROR upload failed: tmp full",
+            "flagged": false,
+            "raw_ref": "eval-no_memory-F08-v0-r1:r0:logs:api"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "incident_id": "eval-no_memory-F08-v0-r1",
+      "ts": 1796603404.924997,
+      "kind": "rag_round",
+      "payload": {
+        "round": 1,
+        "query": "api /health 503: OSError 28 No space left on device ERROR OSError: [Errno 28] No space left on device: '/tmp/shop/upload-81f2.part' ERROR upload failed: tmp full",
+        "service_filter": null,
+        "retrieved_ids": [
+          "rb-api-002",
+          "rb-db-007",
+          "rb-db-004",
+          "rb-api-005",
+          "rb-api-006"
+        ],
+        "quarantined_ids": [],
+        "relevant_ids": [
+          "rb-api-002"
+        ],
+        "sufficient": true,
+        "reason": "The incident matches the API temp disk full symptoms exactly: /tmp upload staging file, OSError 28, upload failed, tmp full, and api /health 503. rb-api-002 is current and includes a concrete low-risk fix action (clear_tmp(service=api)) with verification steps. Other chunks are about database issues",
+        "revision": 0
+      }
+    },
+    {
+      "id": 4,
+      "incident_id": "eval-no_memory-F08-v0-r1",
+      "ts": 1796603406.087011,
+      "kind": "plan",
+      "payload": {
+        "revision": 0,
+        "hypothesis": {
+          "root_cause": "API failures are caused by the api temporary filesystem being full, leading to OSError 28 on upload staging files in /tmp/shop.",
+          "service": "api",
+          "confidence": 0.98,
+          "evidence": [
+            "api /health returns 503 with OSError 28 No space left on device",
+            "metrics show api tmp_disk_pct=100",
+            "logs show upload staging failure at /tmp/shop/upload-81f2.part and 'tmp full'"
+          ]
+        },
+        "steps": [
+          {
+            "step_id": 1,
+            "action": "clear_tmp",
+            "params": {
+              "service": "api"
+            },
+            "citation_chunk_id": "rb-api-002",
+            "expected_effect": "Free space in the api temp directory so uploads and health checks recover without restarting the service.",
+            "verify_check": "health",
+            "risk": "low"
+          }
+        ],
+        "dropped": 0
+      }
+    },
+    {
+      "id": 5,
+      "incident_id": "eval-no_memory-F08-v0-r1",
+      "ts": 1796603406.1211066,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 1,
+        "action": "clear_tmp",
+        "params": {
+          "service": "api"
+        },
+        "risk": "low",
+        "has_token": false
+      }
+    },
+    {
+      "id": 6,
+      "incident_id": "eval-no_memory-F08-v0-r1",
+      "ts": 1796603406.1534677,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 1,
+        "status": "executed",
+        "reason": "sim: clear_tmp done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 7,
+      "incident_id": "eval-no_memory-F08-v0-r1",
+      "ts": 1796603406.159124,
+      "kind": "verify",
+      "payload": {
+        "step_index": 0,
+        "green": true,
+        "stable_for_s": 0.0,
+        "checks": 1,
+        "red_services": [],
+        "elapsed_s": 1.0
+      }
+    },
+    {
+      "id": 8,
+      "incident_id": "eval-no_memory-F08-v0-r1",
+      "ts": 1796603406.1659484,
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 2.36,
+        "root_cause": "API failures are caused by the api temporary filesystem being full, leading to OSError 28 on upload staging files in /tmp/shop.",
+        "actions": [
+          {
+            "step_id": 1,
+            "action": "clear_tmp",
+            "params": {
+              "service": "api"
+            },
+            "citation_chunk_id": "rb-api-002",
+            "expected_effect": "Free space in the api temp directory so uploads and health checks recover without restarting the service.",
+            "verify_check": "health",
+            "risk": "low"
+          }
+        ],
+        "remembered": true,
+        "tokens": 2623,
+        "budget": {
+          "actions": 1,
+          "replans": 0,
+          "tokens": 2623,
+          "tokens_in": 2363,
+          "tokens_out": 260,
+          "llm_calls": 2
+        }
+      }
+    }
+  ],
+  "model": "gpt-5.4-mini-2026-03-17",
+  "finished_at": 1796603406.1705482,
+  "recovered": true,
+  "root_cause_correct": true,
+  "collateral_actions": 0,
+  "collateral": [],
+  "actions_executed": 1,
+  "replans": 0,
+  "tokens_in": 2363,
+  "tokens_out": 260,
+  "tokens": 2623,
+  "llm_calls": 2,
+  "cost_usd": null
+}

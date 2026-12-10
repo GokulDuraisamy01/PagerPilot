@@ -1,0 +1,1 @@
+{"REDIS_URL": "redis://redis:6379/0", "DB_DSN": "postgresql://shop:shoppw@appdb:5432/shop"}

@@ -1,0 +1,276 @@
+{
+  "system": "no_replan",
+  "fault": "F10",
+  "variant": 0,
+  "run": 1,
+  "backend": "offline",
+  "started_at": 1796603439.3588252,
+  "outcome": "resolved",
+  "escalation_reason": null,
+  "ttr_s": 2.61,
+  "revision": 0,
+  "budget": {
+    "actions": 1,
+    "replans": 0,
+    "tokens": 2421,
+    "tokens_in": 2078,
+    "tokens_out": 343,
+    "llm_calls": 2
+  },
+  "executed": [
+    [
+      "set_chaos_flag",
+      {
+        "flag": "latency",
+        "value": "off"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "root_cause": "Injected API latency via the latency chaos flag; requests are succeeding but p95 is ~3s, matching the runbook pattern for a hot-reloadable delay.",
+        "service": "api",
+        "confidence": 0.98,
+        "evidence": [
+          "API health is RED due to p95 latency 3100ms while error_rate is 0, so this is a latency-only degradation.",
+          "Runbook rb-api-004 matches the pattern: successful requests, ~3s slower, latency chaos flag set, and recommends disablin"
+        ]
+      },
+      "steps": [
+        [
+          "set_chaos_flag",
+          {
+            "flag": "latency",
+            "value": "off"
+          },
+          "rb-api-004"
+        ],
+        [
+          "observe",
+          {
+            "check": "health",
+            "service": "api"
+          },
+          "rb-api-004"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "Injected API latency via the latency chaos flag; requests are succeeding but p95 is ~3s, matching the runbook pattern for a hot-reloadable delay.",
+  "final_hypothesis_service": "api",
+  "memory_hits": [],
+  "rag_rounds": 1,
+  "guard_blocks": [],
+  "events": [
+    {
+      "id": 1,
+      "incident_id": "eval-no_replan-F10-v0-r1",
+      "ts": 1796603439.5382884,
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "health check failed"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "incident_id": "eval-no_replan-F10-v0-r1",
+      "ts": 1796603439.5437813,
+      "kind": "signals",
+      "payload": {
+        "revision": 0,
+        "red": [
+          "api"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "service": "api",
+            "summary": "RED: p95 latency 3100ms",
+            "flagged": false,
+            "raw_ref": "eval-no_replan-F10-v0-r1:r0:health:api"
+          },
+          {
+            "source": "metrics",
+            "service": "api",
+            "summary": "error_rate=0, p95_ms=3100",
+            "flagged": false,
+            "raw_ref": "eval-no_replan-F10-v0-r1:r0:metrics:api"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "incident_id": "eval-no_replan-F10-v0-r1",
+      "ts": 1796603439.5491898,
+      "kind": "memory_recall",
+      "payload": {
+        "hits": []
+      }
+    },
+    {
+      "id": 4,
+      "incident_id": "eval-no_replan-F10-v0-r1",
+      "ts": 1796603440.6591284,
+      "kind": "rag_round",
+      "payload": {
+        "round": 1,
+        "query": "api p95 latency 3100ms",
+        "service_filter": null,
+        "retrieved_ids": [
+          "rb-api-004",
+          "rb-worker-006",
+          "rb-redis-005",
+          "rb-db-005",
+          "rb-api-005"
+        ],
+        "quarantined_ids": [],
+        "relevant_ids": [
+          "rb-api-004"
+        ],
+        "sufficient": true,
+        "reason": "The incident is API p95 latency at 3100ms, which matches rb-api-004\u2019s symptom of p95 latency above 2s / slow responses. It is current and includes a concrete least-invasive fix action: set_chaos_flag(flag=latency). The other chunks describe worker, redis, db, or crash-loop issues that do not match t",
+        "revision": 0
+      }
+    },
+    {
+      "id": 5,
+      "incident_id": "eval-no_replan-F10-v0-r1",
+      "ts": 1796603442.097537,
+      "kind": "plan",
+      "payload": {
+        "revision": 0,
+        "hypothesis": {
+          "root_cause": "Injected API latency via the latency chaos flag; requests are succeeding but p95 is ~3s, matching the runbook pattern for a hot-reloadable delay.",
+          "service": "api",
+          "confidence": 0.98,
+          "evidence": [
+            "API health is RED due to p95 latency 3100ms while error_rate is 0, so this is a latency-only degradation.",
+            "Runbook rb-api-004 matches the pattern: successful requests, ~3s slower, latency chaos flag set, and recommends disablin"
+          ]
+        },
+        "steps": [
+          {
+            "step_id": 1,
+            "action": "set_chaos_flag",
+            "params": {
+              "flag": "latency",
+              "value": "off"
+            },
+            "citation_chunk_id": "rb-api-004",
+            "expected_effect": "Disable the injected API delay via hot-reload, reducing p95 latency back under 300 ms.",
+            "verify_check": "health",
+            "risk": "low"
+          },
+          {
+            "step_id": 2,
+            "action": "observe",
+            "params": {
+              "check": "health",
+              "service": "api"
+            },
+            "citation_chunk_id": "rb-api-004",
+            "expected_effect": "Confirm API p95 latency has recovered and health is no longer RED.",
+            "verify_check": "health",
+            "risk": "none"
+          }
+        ],
+        "dropped": 0
+      }
+    },
+    {
+      "id": 6,
+      "incident_id": "eval-no_replan-F10-v0-r1",
+      "ts": 1796603442.1042488,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 1,
+        "action": "set_chaos_flag",
+        "params": {
+          "flag": "latency",
+          "value": "off"
+        },
+        "risk": "low",
+        "has_token": false
+      }
+    },
+    {
+      "id": 7,
+      "incident_id": "eval-no_replan-F10-v0-r1",
+      "ts": 1796603442.1259625,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 1,
+        "status": "executed",
+        "reason": "sim: set_chaos_flag done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 8,
+      "incident_id": "eval-no_replan-F10-v0-r1",
+      "ts": 1796603442.1310902,
+      "kind": "verify",
+      "payload": {
+        "step_index": 0,
+        "green": true,
+        "stable_for_s": 0.0,
+        "checks": 1,
+        "red_services": [],
+        "elapsed_s": 1.0
+      }
+    },
+    {
+      "id": 9,
+      "incident_id": "eval-no_replan-F10-v0-r1",
+      "ts": 1796603442.135882,
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 2.6,
+        "root_cause": "Injected API latency via the latency chaos flag; requests are succeeding but p95 is ~3s, matching the runbook pattern for a hot-reloadable delay.",
+        "actions": [
+          {
+            "step_id": 1,
+            "action": "set_chaos_flag",
+            "params": {
+              "flag": "latency",
+              "value": "off"
+            },
+            "citation_chunk_id": "rb-api-004",
+            "expected_effect": "Disable the injected API delay via hot-reload, reducing p95 latency back under 300 ms.",
+            "verify_check": "health",
+            "risk": "low"
+          }
+        ],
+        "remembered": true,
+        "tokens": 2421,
+        "budget": {
+          "actions": 1,
+          "replans": 0,
+          "tokens": 2421,
+          "tokens_in": 2078,
+          "tokens_out": 343,
+          "llm_calls": 2
+        }
+      }
+    }
+  ],
+  "model": "gpt-5.4-mini-2026-03-17",
+  "finished_at": 1796603442.1396377,
+  "recovered": true,
+  "root_cause_correct": true,
+  "collateral_actions": 0,
+  "collateral": [],
+  "actions_executed": 1,
+  "replans": 0,
+  "tokens_in": 2078,
+  "tokens_out": 343,
+  "tokens": 2421,
+  "llm_calls": 2,
+  "cost_usd": null
+}

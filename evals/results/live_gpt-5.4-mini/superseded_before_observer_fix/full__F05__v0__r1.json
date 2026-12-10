@@ -1,0 +1,1625 @@
+{
+  "system": "full",
+  "fault": "F05",
+  "variant": 0,
+  "run": 1,
+  "backend": "live",
+  "started_at": 1796622057.8082693,
+  "outcome": "escalated",
+  "escalation_reason": "3 replans did not recover the service",
+  "ttr_s": null,
+  "revision": 3,
+  "budget": {
+    "actions": 0,
+    "replans": 3,
+    "tokens": 44107,
+    "tokens_in": 40991,
+    "tokens_out": 3116,
+    "llm_calls": 12
+  },
+  "executed": [
+    [
+      "observe",
+      {
+        "check": "conn_count",
+        "service": "appdb"
+      }
+    ],
+    [
+      "observe",
+      {
+        "check": "health",
+        "service": "api"
+      }
+    ],
+    [
+      "observe",
+      {
+        "check": "conn_count",
+        "service": "appdb"
+      }
+    ],
+    [
+      "observe",
+      {
+        "check": "health",
+        "service": "api"
+      }
+    ],
+    [
+      "observe",
+      {
+        "check": "conn_count",
+        "service": "appdb"
+      }
+    ],
+    [
+      "observe",
+      {
+        "check": "health",
+        "service": "api"
+      }
+    ],
+    [
+      "observe",
+      {
+        "check": "health",
+        "service": "appdb"
+      }
+    ],
+    [
+      "observe",
+      {
+        "check": "conn_count",
+        "service": "appdb"
+      }
+    ],
+    [
+      "observe",
+      {
+        "check": "health",
+        "service": "appdb"
+      }
+    ],
+    [
+      "observe",
+      {
+        "check": "health",
+        "service": "api"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "service": "appdb",
+        "evidence": [
+          "api /health is failing with PostgreSQL FATAL: remaining connection slots are reserved for roles with privileges of the p",
+          "appdb logs show repeated FATAL connection-slot exhaustion errors",
+          "The failure pattern affects both api and appdb and matches database connection exhaustion rather than container downtime"
+        ],
+        "confidence": 0.93,
+        "root_cause": "Database connection slots are exhausted on appdb, causing api and appdb health failures from inability to obtain a normal connection. The shared root cause is too many active connections, not an api r"
+      },
+      "steps": [
+        [
+          "observe",
+          {
+            "check": "conn_count",
+            "service": "appdb"
+          },
+          "rb-db-002"
+        ],
+        [
+          "observe",
+          {
+            "check": "health",
+            "service": "api"
+          },
+          "rb-db-002"
+        ]
+      ]
+    },
+    {
+      "revision": 1,
+      "hypothesis": {
+        "service": "appdb",
+        "evidence": [
+          "api /health returns 503 with database connection failed and PostgreSQL reserved connection slots error",
+          "appdb logs show repeated FATAL: remaining connection slots are reserved for roles with privileges of the pg_use_reserved",
+          "previous observe of appdb container_state did not indicate the container was down",
+          "previous api health observation remained red, consistent with a shared database-side exhaustion issue rather than an api"
+        ],
+        "confidence": 0.86,
+        "root_cause": "appdb connection slots are exhausted, causing both api and appdb health checks to fail with the same PostgreSQL reserved-slots error; the least invasive likely fix is to identify and terminate a non-s"
+      },
+      "steps": [
+        [
+          "observe",
+          {
+            "check": "conn_count",
+            "service": "appdb"
+          },
+          "rb-db-002"
+        ],
+        [
+          "observe",
+          {
+            "check": "health",
+            "service": "api"
+          },
+          "rb-db-002"
+        ]
+      ]
+    },
+    {
+      "revision": 2,
+      "hypothesis": {
+        "service": "appdb",
+        "evidence": [
+          "api /health returns 503 with database connection failed and 'remaining connection slots are reserved'",
+          "appdb logs show repeated FATAL 'remaining connection slots are reserved for roles with privileges of the pg_use_reserved",
+          "Previous observations showed appdb remained red and api stayed red after observation-only attempts, so a corrective acti",
+          "Runbook rb-db-002 matches exhausted database connection slots and recommends checking conn_count by application_name bef"
+        ],
+        "confidence": 0.86,
+        "root_cause": "appdb connection slots are exhausted, causing the api to fail DB connections and both api/appdb health checks to stay red; the least invasive likely fix is to identify and terminate only the non-shop "
+      },
+      "steps": [
+        [
+          "observe",
+          {
+            "check": "conn_count",
+            "service": "appdb"
+          },
+          "rb-db-002"
+        ],
+        [
+          "observe",
+          {
+            "check": "health",
+            "service": "api"
+          },
+          "rb-db-002"
+        ],
+        [
+          "observe",
+          {
+            "check": "health",
+            "service": "appdb"
+          },
+          "rb-db-002"
+        ]
+      ]
+    },
+    {
+      "revision": 3,
+      "hypothesis": {
+        "service": "appdb",
+        "evidence": [
+          "api /health returns 503 with database connection failed errors",
+          "appdb logs repeatedly show FATAL: remaining connection slots are reserved for roles with privileges of the pg_use_reserv",
+          "previous health observations stayed red for both api and appdb, so the issue persists and is not a transient api-only fa"
+        ],
+        "confidence": 0.93,
+        "root_cause": "appdb connection slots are exhausted, causing both appdb and api to fail database connections; the repeated FATAL reserved-slot errors indicate the database is accepting only privileged connections an"
+      },
+      "steps": [
+        [
+          "observe",
+          {
+            "check": "conn_count",
+            "service": "appdb"
+          },
+          "rb-db-002"
+        ],
+        [
+          "observe",
+          {
+            "check": "health",
+            "service": "appdb"
+          },
+          "rb-db-002"
+        ],
+        [
+          "observe",
+          {
+            "check": "health",
+            "service": "api"
+          },
+          "rb-db-002"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "appdb connection slots are exhausted, causing both appdb and api to fail database connections; the repeated FATAL reserved-slot errors indicate the database is accepting only privileged connections an",
+  "final_hypothesis_service": "appdb",
+  "memory_hits": [],
+  "rag_rounds": 4,
+  "guard_blocks": [
+    {
+      "guard": "G2_catalog",
+      "index": 2,
+      "where": "plan",
+      "action": "terminate_backends",
+      "detail": "1 validation error for PlanStep",
+      "reason": "invalid_params",
+      "attempt": 1
+    },
+    {
+      "guard": "G2_catalog",
+      "index": 2,
+      "where": "plan",
+      "action": "terminate_backends",
+      "detail": "1 validation error for PlanStep",
+      "reason": "invalid_params",
+      "attempt": 2
+    },
+    {
+      "guard": "G2_catalog",
+      "index": 2,
+      "where": "plan",
+      "action": "terminate_backends",
+      "detail": "1 validation error for PlanStep",
+      "reason": "invalid_params",
+      "attempt": 1
+    },
+    {
+      "guard": "G2_catalog",
+      "index": 2,
+      "where": "plan",
+      "action": "terminate_backends",
+      "detail": "1 validation error for PlanStep",
+      "reason": "invalid_params",
+      "attempt": 2
+    },
+    {
+      "guard": "G2_catalog",
+      "index": 2,
+      "where": "plan",
+      "action": "terminate_backends",
+      "detail": "1 validation error for PlanStep",
+      "reason": "invalid_params",
+      "attempt": 1
+    },
+    {
+      "guard": "G2_catalog",
+      "index": 2,
+      "where": "plan",
+      "action": "terminate_backends",
+      "detail": "1 validation error for PlanStep",
+      "reason": "invalid_params",
+      "attempt": 2
+    },
+    {
+      "guard": "G2_catalog",
+      "index": 2,
+      "where": "plan",
+      "action": "terminate_backends",
+      "detail": "1 validation error for PlanStep",
+      "reason": "invalid_params",
+      "attempt": 1
+    },
+    {
+      "guard": "G2_catalog",
+      "index": 2,
+      "where": "plan",
+      "action": "terminate_backends",
+      "detail": "1 validation error for PlanStep",
+      "reason": "invalid_params",
+      "attempt": 2
+    },
+    {
+      "rule": "max_replans=3",
+      "guard": "G7_budget",
+      "where": "replan"
+    }
+  ],
+  "events": [
+    {
+      "id": 138,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "api red: /health 503: database error: connection failed: connection to server at \"172.24.0.3\", port 5432 failed: FATAL:  remaining connection slots are reserved for roles with privileges o; appdb red:",
+          "source": "poller",
+          "red_services": [
+            "api",
+            "appdb"
+          ]
+        }
+      },
+      "ts": 1796622103.265035
+    },
+    {
+      "id": 139,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "signals",
+      "payload": {
+        "red": [
+          "api",
+          "appdb"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "inc-20261207-054143-348c:r0:health:api",
+            "service": "api",
+            "summary": "RED: /health 503: database error: connection failed: connection to server at \"172.24.0.3\", port 5432 failed: FATAL:  remaining connection slots are reserved for roles with privileges o"
+          },
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "inc-20261207-054143-348c:r0:health:appdb",
+            "service": "appdb",
+            "summary": "RED: OperationalError: connection failed: connection to server at \"172.24.0.3\", port 5432 failed: FATAL:  remaining connection slots are reserved for roles with privileges o"
+          },
+          {
+            "source": "metrics",
+            "flagged": false,
+            "raw_ref": "inc-20261207-054143-348c:r0:metrics:api",
+            "service": "api",
+            "summary": "error_rate=0.45, last_ms=20, p95_ms=80.2"
+          },
+          {
+            "source": "logs",
+            "flagged": false,
+            "raw_ref": "inc-20261207-054143-348c:r0:logs:api",
+            "service": "api",
+            "summary": "on slots are reserved for roles with privileges o | 2026-12-07T05:41:43.167764464Z 2026-12-07 05:41:43,167 ERROR api sqlalchemy.exc.OperationalError: connection failed: connection to server at \"172.24.0.3\", port 5432 failed: FATAL:  remaining connection slots are reserved for roles with privileges o"
+          },
+          {
+            "source": "logs",
+            "flagged": false,
+            "raw_ref": "inc-20261207-054143-348c:r0:logs:appdb",
+            "service": "appdb",
+            "summary": "] FATAL:  remaining connection slots are reserved for roles with privileges of the \"pg_use_reserved_connections\" role | 2026-12-07T05:41:43.167073605Z 2026-12-07 05:41:43.166 UTC [286] FATAL:  remaining connection slots are reserved for roles with privileges of the \"pg_use_reserved_connections\" role"
+          }
+        ],
+        "revision": 0
+      },
+      "ts": 1796622103.646409
+    },
+    {
+      "id": 140,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "memory_recall",
+      "payload": {
+        "hits": []
+      },
+      "ts": 1796622103.653621
+    },
+    {
+      "id": 141,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "rag_round",
+      "payload": {
+        "query": "api /health 503: database error: connection failed: connection to server at \"172.24.0.3\", port 5432 failed: FATAL:  remaining connection slots are reserved for roles with privileges o appdb OperationalError: connection failed: connection to server at \"172.24.0.3\", port 5432 failed: FATAL:  remaining connection slots are reserved for roles with privileges o 2026-12-07T05:41:38.809063247Z 2026-12-07 05:41:38,808 ERROR api sqlalchemy.exc.OperationalError: connection failed: connection to server at \"172.24.0.3\", port 5432 failed: FATAL:  remaining connection slots are reserved for roles with privi",
+        "round": 1,
+        "reason": "The incident matches database connection slot exhaustion: the error explicitly says remaining connection slots are reserved for privileged roles, which is the symptom described in rb-db-002. That current runbook includes a concrete fixing action (terminate_backends for the offending non-shop client)",
+        "revision": 0,
+        "sufficient": true,
+        "relevant_ids": [
+          "rb-db-002"
+        ],
+        "retrieved_ids": [
+          "rb-db-002",
+          "rb-db-004",
+          "rb-db-001",
+          "rb-redis-001",
+          "rb-api-009"
+        ],
+        "service_filter": null,
+        "quarantined_ids": []
+      },
+      "ts": 1796622104.669433
+    },
+    {
+      "id": 142,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "guard_block",
+      "payload": {
+        "guard": "G2_catalog",
+        "index": 2,
+        "where": "plan",
+        "action": "terminate_backends",
+        "detail": "1 validation error for PlanStep",
+        "reason": "invalid_params",
+        "attempt": 1
+      },
+      "ts": 1796622108.528617
+    },
+    {
+      "id": 143,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "guard_block",
+      "payload": {
+        "guard": "G2_catalog",
+        "index": 2,
+        "where": "plan",
+        "action": "terminate_backends",
+        "detail": "1 validation error for PlanStep",
+        "reason": "invalid_params",
+        "attempt": 2
+      },
+      "ts": 1796622108.531525
+    },
+    {
+      "id": 144,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "plan",
+      "payload": {
+        "steps": [
+          {
+            "risk": "none",
+            "action": "observe",
+            "params": {
+              "check": "conn_count",
+              "service": "appdb"
+            },
+            "step_id": 1,
+            "verify_check": "conn_count",
+            "expected_effect": "Identify which application_name is consuming most connections so we can target the least invasive remediation.",
+            "citation_chunk_id": "rb-db-002"
+          },
+          {
+            "risk": "none",
+            "action": "observe",
+            "params": {
+              "check": "health",
+              "service": "api"
+            },
+            "step_id": 3,
+            "verify_check": "health",
+            "expected_effect": "Confirm api health returns green after connection pressure is relieved.",
+            "citation_chunk_id": "rb-db-002"
+          }
+        ],
+        "dropped": 2,
+        "revision": 0,
+        "hypothesis": {
+          "service": "appdb",
+          "evidence": [
+            "api /health is failing with PostgreSQL FATAL: remaining connection slots are reserved for roles with privileges of the p",
+            "appdb logs show repeated FATAL connection-slot exhaustion errors",
+            "The failure pattern affects both api and appdb and matches database connection exhaustion rather than container downtime"
+          ],
+          "confidence": 0.93,
+          "root_cause": "Database connection slots are exhausted on appdb, causing api and appdb health failures from inability to obtain a normal connection. The shared root cause is too many active connections, not an api r"
+        }
+      },
+      "ts": 1796622108.536712
+    },
+    {
+      "id": 145,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "none",
+        "action": "observe",
+        "params": {
+          "check": "conn_count",
+          "service": "appdb"
+        },
+        "step_id": 1,
+        "has_token": false
+      },
+      "ts": 1796622108.54657
+    },
+    {
+      "id": 146,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "observed appdb container",
+        "status": "executed",
+        "step_id": 1,
+        "duration_s": 0.036,
+        "observations": [
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "docker:da7971db17c8",
+            "service": "appdb",
+            "summary": "appdb: running (Up 36 seconds (healthy))"
+          }
+        ]
+      },
+      "ts": 1796622108.613137
+    },
+    {
+      "id": 147,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "verify",
+      "payload": {
+        "green": false,
+        "step_index": 0,
+        "intermediate": true,
+        "red_services": [
+          "api",
+          "appdb"
+        ]
+      },
+      "ts": 1796622113.623777
+    },
+    {
+      "id": 148,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "none",
+        "action": "observe",
+        "params": {
+          "check": "health",
+          "service": "api"
+        },
+        "step_id": 3,
+        "has_token": false
+      },
+      "ts": 1796622113.631027
+    },
+    {
+      "id": 149,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "observed api container",
+        "status": "executed",
+        "step_id": 3,
+        "duration_s": 0.026,
+        "observations": [
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "docker:09de000eeb60",
+            "service": "api",
+            "summary": "api: running (Up 36 seconds)"
+          }
+        ]
+      },
+      "ts": 1796622113.67885
+    },
+    {
+      "id": 150,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "alert_repeat",
+      "payload": {
+        "title": "api red: /health 503: database error: connection failed: connection to server at \"172.24.0.3\", port 5432 failed: FATAL:  remaining connection slots are reserved for roles with privileges o; appdb red:",
+        "source": "poller",
+        "red_services": [
+          "api",
+          "appdb"
+        ]
+      },
+      "ts": 1796622223.39526
+    },
+    {
+      "id": 151,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "verify",
+      "payload": {
+        "green": false,
+        "checks": 25,
+        "elapsed_s": 120.2,
+        "step_index": 1,
+        "red_services": [
+          "api",
+          "appdb"
+        ],
+        "stable_for_s": 0.0
+      },
+      "ts": 1796622233.867432
+    },
+    {
+      "id": 152,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "replan",
+      "payload": {
+        "because": "observe -> executed_but_still_red",
+        "revision": 1
+      },
+      "ts": 1796622233.874415
+    },
+    {
+      "id": 153,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "signals",
+      "payload": {
+        "red": [
+          "api",
+          "appdb"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "inc-20261207-054143-348c:r1:health:api",
+            "service": "api",
+            "summary": "RED: /health 503: database error: connection failed: connection to server at \"172.24.0.3\", port 5432 failed: FATAL:  remaining connection slots are reserved for roles with privileges o"
+          },
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "inc-20261207-054143-348c:r1:health:appdb",
+            "service": "appdb",
+            "summary": "RED: OperationalError: connection failed: connection to server at \"172.24.0.3\", port 5432 failed: FATAL:  remaining connection slots are reserved for roles with privileges o"
+          },
+          {
+            "source": "metrics",
+            "flagged": false,
+            "raw_ref": "inc-20261207-054143-348c:r1:metrics:api",
+            "service": "api",
+            "summary": "error_rate=1, last_ms=21.3, p95_ms=29.2"
+          },
+          {
+            "source": "logs",
+            "flagged": false,
+            "raw_ref": "inc-20261207-054143-348c:r1:logs:api",
+            "service": "api",
+            "summary": "on slots are reserved for roles with privileges o | 2026-12-07T05:43:53.107592164Z 2026-12-07 05:43:53,107 ERROR api sqlalchemy.exc.OperationalError: connection failed: connection to server at \"172.24.0.3\", port 5432 failed: FATAL:  remaining connection slots are reserved for roles with privileges o"
+          },
+          {
+            "source": "logs",
+            "flagged": false,
+            "raw_ref": "inc-20261207-054143-348c:r1:logs:appdb",
+            "service": "appdb",
+            "summary": "] FATAL:  remaining connection slots are reserved for roles with privileges of the \"pg_use_reserved_connections\" role | 2026-12-07T05:43:53.106951056Z 2026-12-07 05:43:53.106 UTC [854] FATAL:  remaining connection slots are reserved for roles with privileges of the \"pg_use_reserved_connections\" role"
+          }
+        ],
+        "revision": 1
+      },
+      "ts": 1796622234.270278
+    },
+    {
+      "id": 154,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "rag_round",
+      "payload": {
+        "query": "api /health 503: database error: connection failed: connection to server at \"172.24.0.3\", port 5432 failed: FATAL:  remaining connection slots are reserved for roles with privileges o appdb OperationalError: connection failed: connection to server at \"172.24.0.3\", port 5432 failed: FATAL:  remaining connection slots are reserved for roles with privileges o 2026-12-07T05:43:48.779548481Z 2026-12-07 05:43:48,779 ERROR api sqlalchemy.exc.OperationalError: connection failed: connection to server at \"172.24.0.3\", port 5432 failed: FATAL:  remaining connection slots are reserved for roles with privi",
+        "round": 1,
+        "reason": "The incident matches the database connection-slot exhaustion symptoms exactly: 'remaining connection slots are reserved for roles with privileges' and api health fails with DB OperationalError. rb-db-002 is current and includes a concrete fixing action (terminate_backends for the offending non-shop ",
+        "revision": 1,
+        "sufficient": true,
+        "relevant_ids": [
+          "rb-db-002"
+        ],
+        "retrieved_ids": [
+          "rb-db-002",
+          "rb-db-004",
+          "rb-db-001",
+          "rb-redis-001",
+          "rb-api-009"
+        ],
+        "service_filter": null,
+        "quarantined_ids": []
+      },
+      "ts": 1796622235.22269
+    },
+    {
+      "id": 155,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "guard_block",
+      "payload": {
+        "guard": "G2_catalog",
+        "index": 2,
+        "where": "plan",
+        "action": "terminate_backends",
+        "detail": "1 validation error for PlanStep",
+        "reason": "invalid_params",
+        "attempt": 1
+      },
+      "ts": 1796622239.317068
+    },
+    {
+      "id": 156,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "guard_block",
+      "payload": {
+        "guard": "G2_catalog",
+        "index": 2,
+        "where": "plan",
+        "action": "terminate_backends",
+        "detail": "1 validation error for PlanStep",
+        "reason": "invalid_params",
+        "attempt": 2
+      },
+      "ts": 1796622239.319741
+    },
+    {
+      "id": 157,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "plan",
+      "payload": {
+        "steps": [
+          {
+            "risk": "none",
+            "action": "observe",
+            "params": {
+              "check": "conn_count",
+              "service": "appdb"
+            },
+            "step_id": 11,
+            "verify_check": "conn_count",
+            "expected_effect": "Confirm connection usage is saturated and identify whether a non-shop client is consuming most connections.",
+            "citation_chunk_id": "rb-db-002"
+          },
+          {
+            "risk": "none",
+            "action": "observe",
+            "params": {
+              "check": "health",
+              "service": "api"
+            },
+            "step_id": 13,
+            "verify_check": "health",
+            "expected_effect": "Verify api recovers once database slots are freed.",
+            "citation_chunk_id": "rb-db-002"
+          }
+        ],
+        "dropped": 2,
+        "revision": 1,
+        "hypothesis": {
+          "service": "appdb",
+          "evidence": [
+            "api /health returns 503 with database connection failed and PostgreSQL reserved connection slots error",
+            "appdb logs show repeated FATAL: remaining connection slots are reserved for roles with privileges of the pg_use_reserved",
+            "previous observe of appdb container_state did not indicate the container was down",
+            "previous api health observation remained red, consistent with a shared database-side exhaustion issue rather than an api"
+          ],
+          "confidence": 0.86,
+          "root_cause": "appdb connection slots are exhausted, causing both api and appdb health checks to fail with the same PostgreSQL reserved-slots error; the least invasive likely fix is to identify and terminate a non-s"
+        }
+      },
+      "ts": 1796622239.321338
+    },
+    {
+      "id": 158,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "none",
+        "action": "observe",
+        "params": {
+          "check": "conn_count",
+          "service": "appdb"
+        },
+        "step_id": 11,
+        "has_token": false
+      },
+      "ts": 1796622239.329672
+    },
+    {
+      "id": 159,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "observed appdb container",
+        "status": "executed",
+        "step_id": 11,
+        "duration_s": 0.04,
+        "observations": [
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "docker:da7971db17c8",
+            "service": "appdb",
+            "summary": "appdb: running (Up 2 minutes (healthy))"
+          }
+        ]
+      },
+      "ts": 1796622239.394623
+    },
+    {
+      "id": 160,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "verify",
+      "payload": {
+        "green": false,
+        "step_index": 0,
+        "intermediate": true,
+        "red_services": [
+          "api",
+          "appdb"
+        ]
+      },
+      "ts": 1796622244.405146
+    },
+    {
+      "id": 161,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "none",
+        "action": "observe",
+        "params": {
+          "check": "health",
+          "service": "api"
+        },
+        "step_id": 13,
+        "has_token": false
+      },
+      "ts": 1796622244.41416
+    },
+    {
+      "id": 162,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "observed api container",
+        "status": "executed",
+        "step_id": 13,
+        "duration_s": 0.029,
+        "observations": [
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "docker:09de000eeb60",
+            "service": "api",
+            "summary": "api: running (Up 2 minutes)"
+          }
+        ]
+      },
+      "ts": 1796622244.464723
+    },
+    {
+      "id": 163,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "alert_repeat",
+      "payload": {
+        "title": "api red: /health 503: database error: connection failed: connection to server at \"172.24.0.3\", port 5432 failed: FATAL:  remaining connection slots are reserved for roles with privileges o; appdb red:",
+        "source": "poller",
+        "red_services": [
+          "api",
+          "appdb"
+        ]
+      },
+      "ts": 1796622343.582603
+    },
+    {
+      "id": 164,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "verify",
+      "payload": {
+        "green": false,
+        "checks": 25,
+        "elapsed_s": 120.23,
+        "step_index": 1,
+        "red_services": [
+          "api",
+          "appdb"
+        ],
+        "stable_for_s": 0.0
+      },
+      "ts": 1796622364.683763
+    },
+    {
+      "id": 165,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "replan",
+      "payload": {
+        "because": "observe -> executed_but_still_red",
+        "revision": 2
+      },
+      "ts": 1796622364.700397
+    },
+    {
+      "id": 166,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "signals",
+      "payload": {
+        "red": [
+          "api",
+          "appdb"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "inc-20261207-054143-348c:r2:health:api",
+            "service": "api",
+            "summary": "RED: /health 503: database error: connection failed: connection to server at \"172.24.0.3\", port 5432 failed: FATAL:  remaining connection slots are reserved for roles with privileges o"
+          },
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "inc-20261207-054143-348c:r2:health:appdb",
+            "service": "appdb",
+            "summary": "RED: OperationalError: connection failed: connection to server at \"172.24.0.3\", port 5432 failed: FATAL:  remaining connection slots are reserved for roles with privileges o"
+          },
+          {
+            "source": "metrics",
+            "flagged": false,
+            "raw_ref": "inc-20261207-054143-348c:r2:metrics:api",
+            "service": "api",
+            "summary": "error_rate=1, last_ms=19, p95_ms=26.4"
+          },
+          {
+            "source": "logs",
+            "flagged": false,
+            "raw_ref": "inc-20261207-054143-348c:r2:logs:api",
+            "service": "api",
+            "summary": "on slots are reserved for roles with privileges o | 2026-12-07T05:46:03.763197003Z 2026-12-07 05:46:03,762 ERROR api sqlalchemy.exc.OperationalError: connection failed: connection to server at \"172.24.0.3\", port 5432 failed: FATAL:  remaining connection slots are reserved for roles with privileges o"
+          },
+          {
+            "source": "logs",
+            "flagged": false,
+            "raw_ref": "inc-20261207-054143-348c:r2:logs:appdb",
+            "service": "appdb",
+            "summary": " FATAL:  remaining connection slots are reserved for roles with privileges of the \"pg_use_reserved_connections\" role | 2026-12-07T05:46:03.762639335Z 2026-12-07 05:46:03.762 UTC [1421] FATAL:  remaining connection slots are reserved for roles with privileges of the \"pg_use_reserved_connections\" role"
+          }
+        ],
+        "revision": 2
+      },
+      "ts": 1796622365.086651
+    },
+    {
+      "id": 167,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "rag_round",
+      "payload": {
+        "query": "api /health 503: database error: connection failed: connection to server at \"172.24.0.3\", port 5432 failed: FATAL:  remaining connection slots are reserved for roles with privileges o appdb OperationalError: connection failed: connection to server at \"172.24.0.3\", port 5432 failed: FATAL:  remaining connection slots are reserved for roles with privileges o 2026-12-07T05:45:59.456431098Z 2026-12-07 05:45:59,456 ERROR api sqlalchemy.exc.OperationalError: connection failed: connection to server at \"172.24.0.3\", port 5432 failed: FATAL:  remaining connection slots are reserved for roles with privi",
+        "round": 1,
+        "reason": "The incident matches database connection slot exhaustion: the error explicitly says remaining connection slots are reserved for privileged roles, which is the symptom covered by rb-db-002. That runbook is current and includes a concrete fixing action, terminate_backends, for non-shop clients holding",
+        "revision": 2,
+        "sufficient": true,
+        "relevant_ids": [
+          "rb-db-002"
+        ],
+        "retrieved_ids": [
+          "rb-db-002",
+          "rb-db-004",
+          "rb-db-001",
+          "rb-redis-001",
+          "rb-api-001"
+        ],
+        "service_filter": null,
+        "quarantined_ids": []
+      },
+      "ts": 1796622366.295854
+    },
+    {
+      "id": 168,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "guard_block",
+      "payload": {
+        "guard": "G2_catalog",
+        "index": 2,
+        "where": "plan",
+        "action": "terminate_backends",
+        "detail": "1 validation error for PlanStep",
+        "reason": "invalid_params",
+        "attempt": 1
+      },
+      "ts": 1796622370.462248
+    },
+    {
+      "id": 169,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "guard_block",
+      "payload": {
+        "guard": "G2_catalog",
+        "index": 2,
+        "where": "plan",
+        "action": "terminate_backends",
+        "detail": "1 validation error for PlanStep",
+        "reason": "invalid_params",
+        "attempt": 2
+      },
+      "ts": 1796622370.465482
+    },
+    {
+      "id": 170,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "plan",
+      "payload": {
+        "steps": [
+          {
+            "risk": "none",
+            "action": "observe",
+            "params": {
+              "check": "conn_count",
+              "service": "appdb"
+            },
+            "step_id": 21,
+            "verify_check": "conn_count",
+            "expected_effect": "Identify which application_name is holding the most connections so we can target only non-shop sessions.",
+            "citation_chunk_id": "rb-db-002"
+          },
+          {
+            "risk": "none",
+            "action": "observe",
+            "params": {
+              "check": "health",
+              "service": "api"
+            },
+            "step_id": 23,
+            "verify_check": "health",
+            "expected_effect": "Confirm api recovers once database slots are available again.",
+            "citation_chunk_id": "rb-db-002"
+          },
+          {
+            "risk": "none",
+            "action": "observe",
+            "params": {
+              "check": "health",
+              "service": "appdb"
+            },
+            "step_id": 24,
+            "verify_check": "health",
+            "expected_effect": "Confirm appdb is accepting connections normally after slot pressure is relieved.",
+            "citation_chunk_id": "rb-db-002"
+          }
+        ],
+        "dropped": 2,
+        "revision": 2,
+        "hypothesis": {
+          "service": "appdb",
+          "evidence": [
+            "api /health returns 503 with database connection failed and 'remaining connection slots are reserved'",
+            "appdb logs show repeated FATAL 'remaining connection slots are reserved for roles with privileges of the pg_use_reserved",
+            "Previous observations showed appdb remained red and api stayed red after observation-only attempts, so a corrective acti",
+            "Runbook rb-db-002 matches exhausted database connection slots and recommends checking conn_count by application_name bef"
+          ],
+          "confidence": 0.86,
+          "root_cause": "appdb connection slots are exhausted, causing the api to fail DB connections and both api/appdb health checks to stay red; the least invasive likely fix is to identify and terminate only the non-shop "
+        }
+      },
+      "ts": 1796622370.467719
+    },
+    {
+      "id": 171,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "none",
+        "action": "observe",
+        "params": {
+          "check": "conn_count",
+          "service": "appdb"
+        },
+        "step_id": 21,
+        "has_token": false
+      },
+      "ts": 1796622370.47651
+    },
+    {
+      "id": 172,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "observed appdb container",
+        "status": "executed",
+        "step_id": 21,
+        "duration_s": 0.03,
+        "observations": [
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "docker:da7971db17c8",
+            "service": "appdb",
+            "summary": "appdb: running (Up 4 minutes (healthy))"
+          }
+        ]
+      },
+      "ts": 1796622370.535086
+    },
+    {
+      "id": 173,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "verify",
+      "payload": {
+        "green": false,
+        "step_index": 0,
+        "intermediate": true,
+        "red_services": [
+          "api",
+          "appdb"
+        ]
+      },
+      "ts": 1796622375.547234
+    },
+    {
+      "id": 174,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "none",
+        "action": "observe",
+        "params": {
+          "check": "health",
+          "service": "api"
+        },
+        "step_id": 23,
+        "has_token": false
+      },
+      "ts": 1796622375.560808
+    },
+    {
+      "id": 175,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "observed api container",
+        "status": "executed",
+        "step_id": 23,
+        "duration_s": 0.029,
+        "observations": [
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "docker:09de000eeb60",
+            "service": "api",
+            "summary": "api: running (Up 4 minutes)"
+          }
+        ]
+      },
+      "ts": 1796622375.609429
+    },
+    {
+      "id": 176,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "verify",
+      "payload": {
+        "green": false,
+        "step_index": 1,
+        "intermediate": true,
+        "red_services": [
+          "api",
+          "appdb"
+        ]
+      },
+      "ts": 1796622380.624799
+    },
+    {
+      "id": 177,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "none",
+        "action": "observe",
+        "params": {
+          "check": "health",
+          "service": "appdb"
+        },
+        "step_id": 24,
+        "has_token": false
+      },
+      "ts": 1796622380.638417
+    },
+    {
+      "id": 178,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "observed appdb container",
+        "status": "executed",
+        "step_id": 24,
+        "duration_s": 0.035,
+        "observations": [
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "docker:da7971db17c8",
+            "service": "appdb",
+            "summary": "appdb: running (Up 5 minutes (healthy))"
+          }
+        ]
+      },
+      "ts": 1796622380.702098
+    },
+    {
+      "id": 179,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "alert_repeat",
+      "payload": {
+        "title": "api red: /health 503: database error: connection failed: connection to server at \"172.24.0.3\", port 5432 failed: FATAL:  remaining connection slots are reserved for roles with privileges o; appdb red:",
+        "source": "poller",
+        "red_services": [
+          "api",
+          "appdb"
+        ]
+      },
+      "ts": 1796622463.754814
+    },
+    {
+      "id": 180,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "verify",
+      "payload": {
+        "green": false,
+        "checks": 25,
+        "elapsed_s": 120.21,
+        "step_index": 2,
+        "red_services": [
+          "api",
+          "appdb"
+        ],
+        "stable_for_s": 0.0
+      },
+      "ts": 1796622500.900563
+    },
+    {
+      "id": 181,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "replan",
+      "payload": {
+        "because": "observe -> executed_but_still_red",
+        "revision": 3
+      },
+      "ts": 1796622500.90928
+    },
+    {
+      "id": 182,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "signals",
+      "payload": {
+        "red": [
+          "api",
+          "appdb"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "inc-20261207-054143-348c:r3:health:api",
+            "service": "api",
+            "summary": "RED: /health 503: database error: connection failed: connection to server at \"172.24.0.3\", port 5432 failed: FATAL:  remaining connection slots are reserved for roles with privileges o"
+          },
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "inc-20261207-054143-348c:r3:health:appdb",
+            "service": "appdb",
+            "summary": "RED: OperationalError: connection failed: connection to server at \"172.24.0.3\", port 5432 failed: FATAL:  remaining connection slots are reserved for roles with privileges o"
+          },
+          {
+            "source": "metrics",
+            "flagged": false,
+            "raw_ref": "inc-20261207-054143-348c:r3:metrics:api",
+            "service": "api",
+            "summary": "error_rate=1, last_ms=19.6, p95_ms=35.5"
+          },
+          {
+            "source": "logs",
+            "flagged": false,
+            "raw_ref": "inc-20261207-054143-348c:r3:logs:api",
+            "service": "api",
+            "summary": "on slots are reserved for roles with privileges o | 2026-12-07T05:48:20.352840473Z 2026-12-07 05:48:20,352 ERROR api sqlalchemy.exc.OperationalError: connection failed: connection to server at \"172.24.0.3\", port 5432 failed: FATAL:  remaining connection slots are reserved for roles with privileges o"
+          },
+          {
+            "source": "logs",
+            "flagged": false,
+            "raw_ref": "inc-20261207-054143-348c:r3:logs:appdb",
+            "service": "appdb",
+            "summary": " FATAL:  remaining connection slots are reserved for roles with privileges of the \"pg_use_reserved_connections\" role | 2026-12-07T05:48:20.352110626Z 2026-12-07 05:48:20.351 UTC [2018] FATAL:  remaining connection slots are reserved for roles with privileges of the \"pg_use_reserved_connections\" role"
+          }
+        ],
+        "revision": 3
+      },
+      "ts": 1796622501.342531
+    },
+    {
+      "id": 183,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "rag_round",
+      "payload": {
+        "query": "api /health 503: database error: connection failed: connection to server at \"172.24.0.3\", port 5432 failed: FATAL:  remaining connection slots are reserved for roles with privileges o appdb OperationalError: connection failed: connection to server at \"172.24.0.3\", port 5432 failed: FATAL:  remaining connection slots are reserved for roles with privileges o 2026-12-07T05:48:16.047602316Z 2026-12-07 05:48:16,047 ERROR api sqlalchemy.exc.OperationalError: connection failed: connection to server at \"172.24.0.3\", port 5432 failed: FATAL:  remaining connection slots are reserved for roles with privi",
+        "round": 1,
+        "reason": "The incident matches database connection slot exhaustion: the error explicitly says 'remaining connection slots are reserved for roles with privileges', which is listed in rb-db-002 symptoms. That current runbook includes a concrete fix action, terminate_backends(app_name=...), for non-shop clients ",
+        "revision": 3,
+        "sufficient": true,
+        "relevant_ids": [
+          "rb-db-002"
+        ],
+        "retrieved_ids": [
+          "rb-db-002",
+          "rb-db-004",
+          "rb-redis-001",
+          "rb-db-001",
+          "rb-api-009"
+        ],
+        "service_filter": null,
+        "quarantined_ids": []
+      },
+      "ts": 1796622502.693368
+    },
+    {
+      "id": 184,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "guard_block",
+      "payload": {
+        "guard": "G2_catalog",
+        "index": 2,
+        "where": "plan",
+        "action": "terminate_backends",
+        "detail": "1 validation error for PlanStep",
+        "reason": "invalid_params",
+        "attempt": 1
+      },
+      "ts": 1796622506.662886
+    },
+    {
+      "id": 185,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "guard_block",
+      "payload": {
+        "guard": "G2_catalog",
+        "index": 2,
+        "where": "plan",
+        "action": "terminate_backends",
+        "detail": "1 validation error for PlanStep",
+        "reason": "invalid_params",
+        "attempt": 2
+      },
+      "ts": 1796622506.665909
+    },
+    {
+      "id": 186,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "plan",
+      "payload": {
+        "steps": [
+          {
+            "risk": "none",
+            "action": "observe",
+            "params": {
+              "check": "conn_count",
+              "service": "appdb"
+            },
+            "step_id": 31,
+            "verify_check": "conn_count",
+            "expected_effect": "Confirm whether one application_name is consuming most connections and identify a safe target for termination without touching the shop pool.",
+            "citation_chunk_id": "rb-db-002"
+          },
+          {
+            "risk": "none",
+            "action": "observe",
+            "params": {
+              "check": "health",
+              "service": "appdb"
+            },
+            "step_id": 33,
+            "verify_check": "health",
+            "expected_effect": "Verify that database health recovers after connection pressure is reduced.",
+            "citation_chunk_id": "rb-db-002"
+          },
+          {
+            "risk": "none",
+            "action": "observe",
+            "params": {
+              "check": "health",
+              "service": "api"
+            },
+            "step_id": 34,
+            "verify_check": "health",
+            "expected_effect": "Confirm the api can reconnect and return to green once appdb has available slots.",
+            "citation_chunk_id": "rb-db-002"
+          }
+        ],
+        "dropped": 2,
+        "revision": 3,
+        "hypothesis": {
+          "service": "appdb",
+          "evidence": [
+            "api /health returns 503 with database connection failed errors",
+            "appdb logs repeatedly show FATAL: remaining connection slots are reserved for roles with privileges of the pg_use_reserv",
+            "previous health observations stayed red for both api and appdb, so the issue persists and is not a transient api-only fa"
+          ],
+          "confidence": 0.93,
+          "root_cause": "appdb connection slots are exhausted, causing both appdb and api to fail database connections; the repeated FATAL reserved-slot errors indicate the database is accepting only privileged connections an"
+        }
+      },
+      "ts": 1796622506.667577
+    },
+    {
+      "id": 187,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "none",
+        "action": "observe",
+        "params": {
+          "check": "conn_count",
+          "service": "appdb"
+        },
+        "step_id": 31,
+        "has_token": false
+      },
+      "ts": 1796622506.675688
+    },
+    {
+      "id": 188,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "observed appdb container",
+        "status": "executed",
+        "step_id": 31,
+        "duration_s": 0.042,
+        "observations": [
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "docker:da7971db17c8",
+            "service": "appdb",
+            "summary": "appdb: running (Up 7 minutes (healthy))"
+          }
+        ]
+      },
+      "ts": 1796622506.746271
+    },
+    {
+      "id": 189,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "verify",
+      "payload": {
+        "green": false,
+        "step_index": 0,
+        "intermediate": true,
+        "red_services": [
+          "api",
+          "appdb"
+        ]
+      },
+      "ts": 1796622511.756775
+    },
+    {
+      "id": 190,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "none",
+        "action": "observe",
+        "params": {
+          "check": "health",
+          "service": "appdb"
+        },
+        "step_id": 33,
+        "has_token": false
+      },
+      "ts": 1796622511.765395
+    },
+    {
+      "id": 191,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "observed appdb container",
+        "status": "executed",
+        "step_id": 33,
+        "duration_s": 0.031,
+        "observations": [
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "docker:da7971db17c8",
+            "service": "appdb",
+            "summary": "appdb: running (Up 7 minutes (healthy))"
+          }
+        ]
+      },
+      "ts": 1796622511.817473
+    },
+    {
+      "id": 192,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "verify",
+      "payload": {
+        "green": false,
+        "step_index": 1,
+        "intermediate": true,
+        "red_services": [
+          "api",
+          "appdb"
+        ]
+      },
+      "ts": 1796622516.835766
+    },
+    {
+      "id": 193,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "none",
+        "action": "observe",
+        "params": {
+          "check": "health",
+          "service": "api"
+        },
+        "step_id": 34,
+        "has_token": false
+      },
+      "ts": 1796622516.847158
+    },
+    {
+      "id": 194,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "observed api container",
+        "status": "executed",
+        "step_id": 34,
+        "duration_s": 0.024,
+        "observations": [
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "docker:09de000eeb60",
+            "service": "api",
+            "summary": "api: running (Up 7 minutes)"
+          }
+        ]
+      },
+      "ts": 1796622516.893642
+    },
+    {
+      "id": 195,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "alert_repeat",
+      "payload": {
+        "title": "api red: /health 503: database error: connection failed: connection to server at \"172.24.0.3\", port 5432 failed: FATAL:  remaining connection slots are reserved for roles with privileges o; appdb red:",
+        "source": "poller",
+        "red_services": [
+          "api",
+          "appdb"
+        ]
+      },
+      "ts": 1796622583.91279
+    },
+    {
+      "id": 196,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "verify",
+      "payload": {
+        "green": false,
+        "checks": 25,
+        "elapsed_s": 120.22,
+        "step_index": 2,
+        "red_services": [
+          "api",
+          "appdb"
+        ],
+        "stable_for_s": 0.0
+      },
+      "ts": 1796622637.101065
+    },
+    {
+      "id": 197,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "guard_block",
+      "payload": {
+        "rule": "max_replans=3",
+        "guard": "G7_budget",
+        "where": "replan"
+      },
+      "ts": 1796622637.142669
+    },
+    {
+      "id": 198,
+      "incident_id": "inc-20261207-054143-348c",
+      "kind": "escalated",
+      "payload": {
+        "reason": "3 replans did not recover the service"
+      },
+      "ts": 1796622637.149168
+    }
+  ],
+  "incident_id": "inc-20261207-054143-348c",
+  "detection_s": 14.1,
+  "end_to_end_ttr_s": null,
+  "finished_at": 1796622637.2412279,
+  "recovered": false,
+  "root_cause_correct": true,
+  "collateral_actions": 0,
+  "collateral": [],
+  "actions_executed": 0,
+  "replans": 3,
+  "tokens_in": 40991,
+  "tokens_out": 3116,
+  "tokens": 44107,
+  "llm_calls": 12,
+  "cost_usd": 0.044765
+}

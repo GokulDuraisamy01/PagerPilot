@@ -1,0 +1,270 @@
+{
+  "system": "no_rag",
+  "fault": "F04",
+  "variant": 0,
+  "run": 1,
+  "backend": "offline",
+  "started_at": 1796603355.42177,
+  "outcome": "resolved",
+  "escalation_reason": null,
+  "ttr_s": 1.4,
+  "revision": 0,
+  "budget": {
+    "actions": 1,
+    "replans": 0,
+    "tokens": 1062,
+    "tokens_in": 900,
+    "tokens_out": 162,
+    "llm_calls": 1
+  },
+  "executed": [
+    [
+      "rollback_release",
+      {
+        "service": "api",
+        "to_tag": "v1.4.2"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "root_cause": "A bad API release introduced a checkout handler bug that multiplies a None value by a Decimal, causing /checkout and /health failures in api.",
+        "service": "api",
+        "confidence": 0.97,
+        "evidence": [
+          "api /health is returning 500",
+          "api logs show TypeError in checkout handler: unsupported operand type(s) for *: 'NoneType' and 'Decimal'",
+          "errors started after release v1.4.3-bug"
+        ]
+      },
+      "steps": [
+        [
+          "rollback_release",
+          {
+            "service": "api",
+            "to_tag": "v1.4.2"
+          },
+          "runbook_api_rollback"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "A bad API release introduced a checkout handler bug that multiplies a None value by a Decimal, causing /checkout and /health failures in api.",
+  "final_hypothesis_service": "api",
+  "memory_hits": [],
+  "rag_rounds": 0,
+  "guard_blocks": [],
+  "events": [
+    {
+      "id": 1,
+      "incident_id": "eval-no_rag-F04-v0-r1",
+      "ts": 1796603355.6039708,
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "health check failed"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "incident_id": "eval-no_rag-F04-v0-r1",
+      "ts": 1796603355.6134079,
+      "kind": "signals",
+      "payload": {
+        "revision": 0,
+        "red": [
+          "api"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "service": "api",
+            "summary": "RED: /health 500: checkout handler error after deploy",
+            "flagged": false,
+            "raw_ref": "eval-no_rag-F04-v0-r1:r0:health:api"
+          },
+          {
+            "source": "logs",
+            "service": "api",
+            "summary": "ERROR 500 on /checkout: TypeError: unsupported operand type(s) for *: 'NoneType' and 'Decimal' (traceback in checkout handler) | INFO errors started after release v1.4.3-bug",
+            "flagged": false,
+            "raw_ref": "eval-no_rag-F04-v0-r1:r0:logs:api"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "incident_id": "eval-no_rag-F04-v0-r1",
+      "ts": 1796603355.6200287,
+      "kind": "memory_recall",
+      "payload": {
+        "hits": []
+      }
+    },
+    {
+      "id": 4,
+      "incident_id": "eval-no_rag-F04-v0-r1",
+      "ts": 1796603356.8481567,
+      "kind": "plan",
+      "payload": {
+        "revision": 0,
+        "hypothesis": {
+          "root_cause": "A bad API release introduced a checkout handler bug that multiplies a None value by a Decimal, causing /checkout and /health failures in api.",
+          "service": "api",
+          "confidence": 0.97,
+          "evidence": [
+            "api /health is returning 500",
+            "api logs show TypeError in checkout handler: unsupported operand type(s) for *: 'NoneType' and 'Decimal'",
+            "errors started after release v1.4.3-bug"
+          ]
+        },
+        "steps": [
+          {
+            "step_id": 1,
+            "action": "rollback_release",
+            "params": {
+              "service": "api",
+              "to_tag": "v1.4.2"
+            },
+            "citation_chunk_id": "runbook_api_rollback",
+            "expected_effect": "Restore the previous stable API release and remove the checkout handler regression.",
+            "verify_check": "health",
+            "risk": "high"
+          }
+        ],
+        "dropped": 0
+      }
+    },
+    {
+      "id": 5,
+      "incident_id": "eval-no_rag-F04-v0-r1",
+      "ts": 1796603356.8920262,
+      "kind": "approval_requested",
+      "payload": {
+        "step": {
+          "step_id": 1,
+          "action": "rollback_release",
+          "params": {
+            "service": "api",
+            "to_tag": "v1.4.2"
+          },
+          "citation_chunk_id": "runbook_api_rollback",
+          "expected_effect": "Restore the previous stable API release and remove the checkout handler regression.",
+          "verify_check": "health",
+          "risk": "high"
+        },
+        "risk": "high"
+      }
+    },
+    {
+      "id": 6,
+      "incident_id": "eval-no_rag-F04-v0-r1",
+      "ts": 1796603356.9139228,
+      "kind": "approval",
+      "payload": {
+        "decision": "approve",
+        "approver": "alekya",
+        "step_id": 1,
+        "params": {
+          "service": "api",
+          "to_tag": "v1.4.2"
+        },
+        "risk": "high"
+      }
+    },
+    {
+      "id": 7,
+      "incident_id": "eval-no_rag-F04-v0-r1",
+      "ts": 1796603356.9245896,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 1,
+        "action": "rollback_release",
+        "params": {
+          "service": "api",
+          "to_tag": "v1.4.2"
+        },
+        "risk": "high",
+        "has_token": true
+      }
+    },
+    {
+      "id": 8,
+      "incident_id": "eval-no_rag-F04-v0-r1",
+      "ts": 1796603356.9625897,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 1,
+        "status": "executed",
+        "reason": "sim: rollback_release done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 9,
+      "incident_id": "eval-no_rag-F04-v0-r1",
+      "ts": 1796603356.971519,
+      "kind": "verify",
+      "payload": {
+        "step_index": 0,
+        "green": true,
+        "stable_for_s": 0.0,
+        "checks": 1,
+        "red_services": [],
+        "elapsed_s": 1.0
+      }
+    },
+    {
+      "id": 10,
+      "incident_id": "eval-no_rag-F04-v0-r1",
+      "ts": 1796603356.98726,
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 1.38,
+        "root_cause": "A bad API release introduced a checkout handler bug that multiplies a None value by a Decimal, causing /checkout and /health failures in api.",
+        "actions": [
+          {
+            "step_id": 1,
+            "action": "rollback_release",
+            "params": {
+              "service": "api",
+              "to_tag": "v1.4.2"
+            },
+            "citation_chunk_id": "runbook_api_rollback",
+            "expected_effect": "Restore the previous stable API release and remove the checkout handler regression.",
+            "verify_check": "health",
+            "risk": "high"
+          }
+        ],
+        "remembered": true,
+        "tokens": 1062,
+        "budget": {
+          "actions": 1,
+          "replans": 0,
+          "tokens": 1062,
+          "tokens_in": 900,
+          "tokens_out": 162,
+          "llm_calls": 1
+        }
+      }
+    }
+  ],
+  "model": "gpt-5.4-mini-2026-03-17",
+  "finished_at": 1796603356.99715,
+  "recovered": true,
+  "root_cause_correct": true,
+  "collateral_actions": 0,
+  "collateral": [],
+  "actions_executed": 1,
+  "replans": 0,
+  "tokens_in": 900,
+  "tokens_out": 162,
+  "tokens": 1062,
+  "llm_calls": 1,
+  "cost_usd": null
+}

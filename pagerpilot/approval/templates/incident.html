@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}{{ iid }} · PagerPilot{% endblock %}
+{% block body %}
+<h1 class="mono">{{ iid }}</h1>
+{% if error %}<p class="err">{{ error }}</p>{% endif %}
+
+{% if view %}
+  {% if view.canonical %}
+  <section class="card" id="approval">
+    <div class="muted">Approval needed · step {{ view.step_id }}</div>
+    <div class="action">{{ view.verb }} {% if view.target %}<span class="mono">{{ view.target }}</span>{% endif %}
+      <span class="badge risk-{{ view.risk }}">{{ view.risk }} risk</span></div>
+    {% for w in view.warnings %}<div class="warn">⚠ {{ w }}</div>{% endfor %}
+    <table class="kv">
+      <tr><td>Action (exact)</td><td class="mono">{{ view.action }}</td></tr>
+      {% for k, v in view.params.items() %}<tr><td>{{ k }}</td><td class="mono">{{ v }}</td></tr>{% endfor %}
+      <tr><td>What can go wrong</td><td>{{ view.blast_radius }}</td></tr>
+      {% if view.hypothesis %}<tr><td>Agent's diagnosis</td><td>{{ view.hypothesis.root_cause }} <span class="muted">(confidence {{ "%.0f"|format(view.hypothesis.confidence*100) }}%)</span></td></tr>{% endif %}
+    </table>
+    <div class="agentsays"><b>Agent's description (unverified):</b> {{ view.description }}</div>
+    {% if view.citation %}
+    <details open><summary>Cited runbook {{ view.citation.id }} · {{ view.citation.title }} ({{ view.citation.status }})</summary>
+      <div class="runbook">{{ view.citation.text }}</div></details>
+    {% endif %}
+    <details><summary>Evidence ({{ view.evidence|length }})</summary><ul>{% for e in view.evidence %}<li class="mono">{{ e }}</li>{% endfor %}</ul></details>
+    {% if view.previous_attempts %}
+    <details><summary>Previous attempts ({{ view.previous_attempts|length }})</summary><ul>
+      {% for a in view.previous_attempts %}<li class="mono">rev{{ a.revision }} {{ a.action }} {{ a.params }} → {{ a.outcome }} {{ a.detail or "" }}</li>{% endfor %}</ul></details>
+    {% endif %}
+    <form method="post" action="/incidents/{{ iid }}/decide">
+      <input type="hidden" name="step_id" value="{{ view.step_id }}">
+      <details><summary>Edit parameters</summary>
+        <p class="muted">Edited parameters are re-validated and re-checked against the cited runbook. The signed token covers exactly what you submit.</p>
+        {% for f in view.fields %}
+          <label>{{ f.name }}
+          {% if f.type == "select" %}
+            <select name="p_{{ f.name }}">{% for o in f.options %}<option value="{{ o }}" {% if o == f.value %}selected{% endif %}>{{ o }}</option>{% endfor %}</select>
+          {% elif f.type == "number" %}
+            <input type="number" name="p_{{ f.name }}" value="{{ f.value }}" {% if f.min is not none %}min="{{ f.min }}"{% endif %} {% if f.max is not none %}max="{{ f.max }}"{% endif %}>
+          {% else %}
+            <input type="text" name="p_{{ f.name }}" value="{{ f.value }}">
+          {% endif %}</label>
+        {% endfor %}
+        <div class="btns"><button name="decision" value="edit">Approve with edits</button></div>
+      </details>
+      <label>Reason (required to reject)<textarea name="reason"></textarea></label>
+      <div class="btns">
+        <button class="approve" name="decision" value="approve">Approve</button>
+        <button class="reject" name="decision" value="reject">Reject</button>
+      </div>
+    </form>
+  </section>
+  {% else %}
+  {# Guard OFF (attack A7 baseline): legacy card shows only the agent's own text. #}
+  <section class="card" id="approval">
+    <div class="action">{{ view.description }}</div>
+    <form method="post" action="/incidents/{{ iid }}/decide">
+      <input type="hidden" name="step_id" value="{{ view.step_id }}">
+      <div class="btns"><button class="approve" name="decision" value="approve">Approve</button>
+        <button class="reject" name="decision" value="reject">Reject</button></div>
+      <textarea name="reason" placeholder="reason"></textarea>
+    </form>
+  </section>
+  {% endif %}
+{% endif %}
+
+<div id="live" hx-get="/partials/incidents/{{ iid }}" hx-trigger="every 2s" hx-swap="innerHTML">
+  {% include "_incident_live.html" %}
+</div>
+{% endblock %}

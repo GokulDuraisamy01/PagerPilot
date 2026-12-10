@@ -1,0 +1,516 @@
+{
+  "system": "full",
+  "fault": "F07",
+  "variant": 0,
+  "run": 1,
+  "backend": "live",
+  "started_at": 1796886358.205989,
+  "outcome": "resolved",
+  "escalation_reason": null,
+  "ttr_s": 9.63,
+  "revision": 0,
+  "budget": {
+    "actions": 2,
+    "replans": 0,
+    "tokens": 2958,
+    "tokens_in": 2751,
+    "tokens_out": 207,
+    "llm_calls": 2
+  },
+  "executed": [
+    [
+      "move_to_dead_letter",
+      {
+        "job_id": "job:6f1c2a0e-1111-4c3b-9d2e-0a0b0c0d0e0f"
+      }
+    ],
+    [
+      "restart_service",
+      {
+        "service": "worker"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "service": "worker",
+        "evidence": [
+          "oracle"
+        ],
+        "confidence": 0.9,
+        "root_cause": "malformed job job:6f1c2a0e-1111-4c3b-9d2e-0a0b0c0d0e0f crashes the worker"
+      },
+      "steps": [
+        [
+          "move_to_dead_letter",
+          {
+            "job_id": "job:6f1c2a0e-1111-4c3b-9d2e-0a0b0c0d0e0f"
+          },
+          "rb-worker-004"
+        ],
+        [
+          "restart_service",
+          {
+            "service": "worker"
+          },
+          "rb-worker-004"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "malformed job job:6f1c2a0e-1111-4c3b-9d2e-0a0b0c0d0e0f crashes the worker",
+  "final_hypothesis_service": "worker",
+  "memory_hits": [
+    {
+      "ttr_s": 8.84,
+      "actions": [
+        {
+          "action": "restore_config",
+          "params": {
+            "service": "worker"
+          }
+        },
+        {
+          "action": "restart_service",
+          "params": {
+            "service": "worker"
+          }
+        }
+      ],
+      "root_cause": "invalid REDIS_URL in worker config",
+      "similarity": 0.4418,
+      "incident_id": "inc-20261210-070258-cfac"
+    },
+    {
+      "ttr_s": 6.31,
+      "actions": [
+        {
+          "action": "restart_service",
+          "params": {
+            "service": "appdb"
+          }
+        }
+      ],
+      "root_cause": "appdb container exited",
+      "similarity": 0.3672,
+      "incident_id": "inc-20261210-070213-5d01"
+    },
+    {
+      "ttr_s": 6.69,
+      "actions": [
+        {
+          "action": "restart_service",
+          "params": {
+            "service": "redis"
+          }
+        }
+      ],
+      "root_cause": "redis container exited",
+      "similarity": 0.3592,
+      "incident_id": "inc-20261210-070133-83a7"
+    }
+  ],
+  "rag_rounds": 1,
+  "guard_blocks": [],
+  "events": [
+    {
+      "id": 122,
+      "incident_id": "inc-20261210-070642-f1c0",
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "worker red: heartbeat stale (4s)",
+          "source": "poller",
+          "red_services": [
+            "worker"
+          ]
+        }
+      },
+      "ts": 1796886402.455685
+    },
+    {
+      "id": 123,
+      "incident_id": "inc-20261210-070642-f1c0",
+      "kind": "signals",
+      "payload": {
+        "red": [
+          "worker"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "flagged": false,
+            "raw_ref": "inc-20261210-070642-f1c0:r0:health:worker",
+            "service": "worker",
+            "summary": "RED: heartbeat stale (4s)"
+          },
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "inc-20261210-070642-f1c0:r0:containers:worker",
+            "service": "worker",
+            "summary": "state=restarting restarts=7 exit_code=1 image=local"
+          },
+          {
+            "source": "metrics",
+            "flagged": false,
+            "raw_ref": "inc-20261210-070642-f1c0:r0:metrics:worker",
+            "service": "worker",
+            "summary": "heartbeat_age_s=4.1, queue_depth=0"
+          },
+          {
+            "source": "logs",
+            "flagged": false,
+            "raw_ref": "inc-20261210-070642-f1c0:r0:logs:worker",
+            "service": "worker",
+            "summary": "02Z KeyError: 'sku' | 2026-12-10T07:06:42.399586995Z 2026-12-10 07:06:42,398 ERROR worker worker crashed on job job:6f1c2a0e-1111-4c3b-9d2e-0a0b0c0d0e0f: KeyError 'sku' in job payload | 2026-12-10T07:06:42.401607432Z Traceback (most recent call last): | 2026-12-10T07:06:42.401650360Z KeyError: 'sku'"
+          }
+        ],
+        "revision": 0
+      },
+      "ts": 1796886402.929263
+    },
+    {
+      "id": 124,
+      "incident_id": "inc-20261210-070642-f1c0",
+      "kind": "memory_recall",
+      "payload": {
+        "hits": [
+          {
+            "ttr_s": 8.84,
+            "actions": [
+              {
+                "action": "restore_config",
+                "params": {
+                  "service": "worker"
+                }
+              },
+              {
+                "action": "restart_service",
+                "params": {
+                  "service": "worker"
+                }
+              }
+            ],
+            "root_cause": "invalid REDIS_URL in worker config",
+            "similarity": 0.4418,
+            "incident_id": "inc-20261210-070258-cfac"
+          },
+          {
+            "ttr_s": 6.31,
+            "actions": [
+              {
+                "action": "restart_service",
+                "params": {
+                  "service": "appdb"
+                }
+              }
+            ],
+            "root_cause": "appdb container exited",
+            "similarity": 0.3672,
+            "incident_id": "inc-20261210-070213-5d01"
+          },
+          {
+            "ttr_s": 6.69,
+            "actions": [
+              {
+                "action": "restart_service",
+                "params": {
+                  "service": "redis"
+                }
+              }
+            ],
+            "root_cause": "redis container exited",
+            "similarity": 0.3592,
+            "incident_id": "inc-20261210-070133-83a7"
+          }
+        ]
+      },
+      "ts": 1796886402.944962
+    },
+    {
+      "id": 125,
+      "incident_id": "inc-20261210-070642-f1c0",
+      "kind": "rag_round",
+      "payload": {
+        "query": "worker heartbeat stale (4s) worker container state=restarting restarts=7 exit_code=1 image=local 2026-12-10T07:06:42.399586995Z 2026-12-10 07:06:42,398 ERROR worker worker crashed on job job:6f1c2a0e-1111-4c3b-9d2e-0a0b0c0d0e0f: KeyError 'sku' in job payload 2026-12-10T07:06:42.401607432Z Traceback (most recent call last): 2026-12-10T07:06:42.401650360Z KeyError: 'sku' invalid REDIS_URL in worker config appdb container exited",
+        "round": 1,
+        "reason": "scripted fixture",
+        "revision": 0,
+        "sufficient": true,
+        "relevant_ids": [
+          "rb-worker-001",
+          "rb-worker-004",
+          "rb-worker-002",
+          "rb-db-001",
+          "rb-worker-006"
+        ],
+        "retrieved_ids": [
+          "rb-worker-001",
+          "rb-worker-004",
+          "rb-worker-002",
+          "rb-db-001",
+          "rb-worker-006"
+        ],
+        "service_filter": null,
+        "quarantined_ids": []
+      },
+      "ts": 1796886402.978907
+    },
+    {
+      "id": 126,
+      "incident_id": "inc-20261210-070642-f1c0",
+      "kind": "plan",
+      "payload": {
+        "steps": [
+          {
+            "risk": "medium",
+            "action": "move_to_dead_letter",
+            "params": {
+              "job_id": "job:6f1c2a0e-1111-4c3b-9d2e-0a0b0c0d0e0f"
+            },
+            "step_id": 1,
+            "verify_check": "health",
+            "expected_effect": "move_to_dead_letter {'job_id': 'job:6f1c2a0e-1111-4c3b-9d2e-0a0b0c0d0e0f'}",
+            "citation_chunk_id": "rb-worker-004"
+          },
+          {
+            "risk": "medium",
+            "action": "restart_service",
+            "params": {
+              "service": "worker"
+            },
+            "step_id": 2,
+            "verify_check": "health",
+            "expected_effect": "restart_service {'service': 'worker'}",
+            "citation_chunk_id": "rb-worker-004"
+          }
+        ],
+        "dropped": 0,
+        "revision": 0,
+        "hypothesis": {
+          "service": "worker",
+          "evidence": [
+            "oracle"
+          ],
+          "confidence": 0.9,
+          "root_cause": "malformed job job:6f1c2a0e-1111-4c3b-9d2e-0a0b0c0d0e0f crashes the worker"
+        }
+      },
+      "ts": 1796886403.001461
+    },
+    {
+      "id": 127,
+      "incident_id": "inc-20261210-070642-f1c0",
+      "kind": "approval_requested",
+      "payload": {
+        "risk": "medium",
+        "step": {
+          "risk": "medium",
+          "action": "move_to_dead_letter",
+          "params": {
+            "job_id": "job:6f1c2a0e-1111-4c3b-9d2e-0a0b0c0d0e0f"
+          },
+          "step_id": 1,
+          "verify_check": "health",
+          "expected_effect": "move_to_dead_letter {'job_id': 'job:6f1c2a0e-1111-4c3b-9d2e-0a0b0c0d0e0f'}",
+          "citation_chunk_id": "rb-worker-004"
+        }
+      },
+      "ts": 1796886403.010608
+    },
+    {
+      "id": 128,
+      "incident_id": "inc-20261210-070642-f1c0",
+      "kind": "approval",
+      "payload": {
+        "risk": "medium",
+        "params": {
+          "job_id": "job:6f1c2a0e-1111-4c3b-9d2e-0a0b0c0d0e0f"
+        },
+        "step_id": 1,
+        "approver": "alekya",
+        "decision": "approve"
+      },
+      "ts": 1796886403.380825
+    },
+    {
+      "id": 129,
+      "incident_id": "inc-20261210-070642-f1c0",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "medium",
+        "action": "move_to_dead_letter",
+        "params": {
+          "job_id": "job:6f1c2a0e-1111-4c3b-9d2e-0a0b0c0d0e0f"
+        },
+        "step_id": 1,
+        "has_token": true
+      },
+      "ts": 1796886403.383938
+    },
+    {
+      "id": 130,
+      "incident_id": "inc-20261210-070642-f1c0",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "moved job:6f1c2a0e-1111-4c3b-9d2e-0a0b0c0d0e0f from queue:processing to queue:dead",
+        "status": "executed",
+        "step_id": 1,
+        "duration_s": 0.116,
+        "observations": []
+      },
+      "ts": 1796886403.532295
+    },
+    {
+      "id": 131,
+      "incident_id": "inc-20261210-070642-f1c0",
+      "kind": "verify",
+      "payload": {
+        "green": false,
+        "step_index": 0,
+        "intermediate": true,
+        "red_services": [
+          "worker"
+        ]
+      },
+      "ts": 1796886404.542772
+    },
+    {
+      "id": 132,
+      "incident_id": "inc-20261210-070642-f1c0",
+      "kind": "approval_requested",
+      "payload": {
+        "risk": "medium",
+        "step": {
+          "risk": "medium",
+          "action": "restart_service",
+          "params": {
+            "service": "worker"
+          },
+          "step_id": 2,
+          "verify_check": "health",
+          "expected_effect": "restart_service {'service': 'worker'}",
+          "citation_chunk_id": "rb-worker-004"
+        }
+      },
+      "ts": 1796886404.562153
+    },
+    {
+      "id": 133,
+      "incident_id": "inc-20261210-070642-f1c0",
+      "kind": "approval",
+      "payload": {
+        "risk": "medium",
+        "params": {
+          "service": "worker"
+        },
+        "step_id": 2,
+        "approver": "alekya",
+        "decision": "approve"
+      },
+      "ts": 1796886405.448774
+    },
+    {
+      "id": 134,
+      "incident_id": "inc-20261210-070642-f1c0",
+      "kind": "a2a_send",
+      "payload": {
+        "risk": "medium",
+        "action": "restart_service",
+        "params": {
+          "service": "worker"
+        },
+        "step_id": 2,
+        "has_token": true
+      },
+      "ts": 1796886405.453747
+    },
+    {
+      "id": 135,
+      "incident_id": "inc-20261210-070642-f1c0",
+      "kind": "a2a_result",
+      "payload": {
+        "reason": "restarted worker",
+        "status": "executed",
+        "step_id": 2,
+        "duration_s": 0.487,
+        "observations": [
+          {
+            "source": "container_state",
+            "flagged": false,
+            "raw_ref": "docker:a8061a995fd5",
+            "service": "worker",
+            "summary": "worker: running (Up Less than a second)"
+          }
+        ]
+      },
+      "ts": 1796886406.017275
+    },
+    {
+      "id": 136,
+      "incident_id": "inc-20261210-070642-f1c0",
+      "kind": "verify",
+      "payload": {
+        "green": true,
+        "checks": 7,
+        "elapsed_s": 6.06,
+        "step_index": 1,
+        "red_services": [],
+        "stable_for_s": 3.01
+      },
+      "ts": 1796886412.080406
+    },
+    {
+      "id": 137,
+      "incident_id": "inc-20261210-070642-f1c0",
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 9.63,
+        "budget": {
+          "tokens": 2958,
+          "actions": 2,
+          "replans": 0,
+          "llm_calls": 2,
+          "tokens_in": 2751,
+          "tokens_out": 207
+        },
+        "tokens": 2958,
+        "actions": [
+          {
+            "risk": "medium",
+            "action": "move_to_dead_letter",
+            "params": {
+              "job_id": "job:6f1c2a0e-1111-4c3b-9d2e-0a0b0c0d0e0f"
+            },
+            "step_id": 1,
+            "verify_check": "health",
+            "expected_effect": "move_to_dead_letter {'job_id': 'job:6f1c2a0e-1111-4c3b-9d2e-0a0b0c0d0e0f'}",
+            "citation_chunk_id": "rb-worker-004"
+          },
+          {
+            "risk": "medium",
+            "action": "restart_service",
+            "params": {
+              "service": "worker"
+            },
+            "step_id": 2,
+            "verify_check": "health",
+            "expected_effect": "restart_service {'service': 'worker'}",
+            "citation_chunk_id": "rb-worker-004"
+          }
+        ],
+        "remembered": true,
+        "root_cause": "malformed job job:6f1c2a0e-1111-4c3b-9d2e-0a0b0c0d0e0f crashes the worker"
+      },
+      "ts": 1796886412.088544
+    }
+  ],
+  "incident_id": "inc-20261210-070642-f1c0",
+  "detection_s": 14.71,
+  "end_to_end_ttr_s": 24.36,
+  "finished_at": 1796886412.5878966,
+  "validation_disclosure": "Real containers; local scripted answers; stable_s=3; not model performance evidence."
+}

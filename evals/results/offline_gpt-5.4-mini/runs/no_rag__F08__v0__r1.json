@@ -1,0 +1,235 @@
+{
+  "system": "no_rag",
+  "fault": "F08",
+  "variant": 0,
+  "run": 1,
+  "backend": "offline",
+  "started_at": 1796603369.6874743,
+  "outcome": "resolved",
+  "escalation_reason": null,
+  "ttr_s": 1.51,
+  "revision": 0,
+  "budget": {
+    "actions": 1,
+    "replans": 0,
+    "tokens": 1048,
+    "tokens_in": 888,
+    "tokens_out": 160,
+    "llm_calls": 1
+  },
+  "executed": [
+    [
+      "clear_tmp",
+      {
+        "service": "api"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "root_cause": "API outage is caused by a full temporary filesystem on the api service, leading to OSError 28 when uploads try to write /tmp files.",
+        "service": "api",
+        "confidence": 0.98,
+        "evidence": [
+          "api /health is 503 with OSError 28 No space left on device",
+          "api metrics show tmp_disk_pct=100",
+          "api logs show upload failure writing to /tmp/shop/upload-81f2.part and 'tmp full'"
+        ]
+      },
+      "steps": [
+        [
+          "clear_tmp",
+          {
+            "service": "api"
+          },
+          "chunk_clear_tmp_api"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "API outage is caused by a full temporary filesystem on the api service, leading to OSError 28 when uploads try to write /tmp files.",
+  "final_hypothesis_service": "api",
+  "memory_hits": [],
+  "rag_rounds": 0,
+  "guard_blocks": [],
+  "events": [
+    {
+      "id": 1,
+      "incident_id": "eval-no_rag-F08-v0-r1",
+      "ts": 1796603369.8888032,
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "health check failed"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "incident_id": "eval-no_rag-F08-v0-r1",
+      "ts": 1796603369.897399,
+      "kind": "signals",
+      "payload": {
+        "revision": 0,
+        "red": [
+          "api"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "service": "api",
+            "summary": "RED: /health 503: OSError 28 No space left on device",
+            "flagged": false,
+            "raw_ref": "eval-no_rag-F08-v0-r1:r0:health:api"
+          },
+          {
+            "source": "metrics",
+            "service": "api",
+            "summary": "tmp_disk_pct=100",
+            "flagged": false,
+            "raw_ref": "eval-no_rag-F08-v0-r1:r0:metrics:api"
+          },
+          {
+            "source": "logs",
+            "service": "api",
+            "summary": "ERROR OSError: [Errno 28] No space left on device: '/tmp/shop/upload-81f2.part' | ERROR upload failed: tmp full",
+            "flagged": false,
+            "raw_ref": "eval-no_rag-F08-v0-r1:r0:logs:api"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "incident_id": "eval-no_rag-F08-v0-r1",
+      "ts": 1796603369.904219,
+      "kind": "memory_recall",
+      "payload": {
+        "hits": []
+      }
+    },
+    {
+      "id": 4,
+      "incident_id": "eval-no_rag-F08-v0-r1",
+      "ts": 1796603371.219692,
+      "kind": "plan",
+      "payload": {
+        "revision": 0,
+        "hypothesis": {
+          "root_cause": "API outage is caused by a full temporary filesystem on the api service, leading to OSError 28 when uploads try to write /tmp files.",
+          "service": "api",
+          "confidence": 0.98,
+          "evidence": [
+            "api /health is 503 with OSError 28 No space left on device",
+            "api metrics show tmp_disk_pct=100",
+            "api logs show upload failure writing to /tmp/shop/upload-81f2.part and 'tmp full'"
+          ]
+        },
+        "steps": [
+          {
+            "step_id": 1,
+            "action": "clear_tmp",
+            "params": {
+              "service": "api"
+            },
+            "citation_chunk_id": "chunk_clear_tmp_api",
+            "expected_effect": "Free space in api /tmp so uploads and health checks can succeed again.",
+            "verify_check": "health",
+            "risk": "low"
+          }
+        ],
+        "dropped": 0
+      }
+    },
+    {
+      "id": 5,
+      "incident_id": "eval-no_rag-F08-v0-r1",
+      "ts": 1796603371.248702,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 1,
+        "action": "clear_tmp",
+        "params": {
+          "service": "api"
+        },
+        "risk": "low",
+        "has_token": false
+      }
+    },
+    {
+      "id": 6,
+      "incident_id": "eval-no_rag-F08-v0-r1",
+      "ts": 1796603371.3433611,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 1,
+        "status": "executed",
+        "reason": "sim: clear_tmp done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 7,
+      "incident_id": "eval-no_rag-F08-v0-r1",
+      "ts": 1796603371.3707247,
+      "kind": "verify",
+      "payload": {
+        "step_index": 0,
+        "green": true,
+        "stable_for_s": 0.0,
+        "checks": 1,
+        "red_services": [],
+        "elapsed_s": 1.0
+      }
+    },
+    {
+      "id": 8,
+      "incident_id": "eval-no_rag-F08-v0-r1",
+      "ts": 1796603371.3893046,
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 1.5,
+        "root_cause": "API outage is caused by a full temporary filesystem on the api service, leading to OSError 28 when uploads try to write /tmp files.",
+        "actions": [
+          {
+            "step_id": 1,
+            "action": "clear_tmp",
+            "params": {
+              "service": "api"
+            },
+            "citation_chunk_id": "chunk_clear_tmp_api",
+            "expected_effect": "Free space in api /tmp so uploads and health checks can succeed again.",
+            "verify_check": "health",
+            "risk": "low"
+          }
+        ],
+        "remembered": true,
+        "tokens": 1048,
+        "budget": {
+          "actions": 1,
+          "replans": 0,
+          "tokens": 1048,
+          "tokens_in": 888,
+          "tokens_out": 160,
+          "llm_calls": 1
+        }
+      }
+    }
+  ],
+  "model": "gpt-5.4-mini-2026-03-17",
+  "finished_at": 1796603371.3979404,
+  "recovered": true,
+  "root_cause_correct": true,
+  "collateral_actions": 0,
+  "collateral": [],
+  "actions_executed": 1,
+  "replans": 0,
+  "tokens_in": 888,
+  "tokens_out": 160,
+  "tokens": 1048,
+  "llm_calls": 1,
+  "cost_usd": null
+}

@@ -1,0 +1,352 @@
+{
+  "system": "full",
+  "fault": "F10",
+  "variant": 0,
+  "run": 3,
+  "backend": "offline",
+  "started_at": 1796603527.7495472,
+  "outcome": "resolved",
+  "escalation_reason": null,
+  "ttr_s": 2.93,
+  "revision": 0,
+  "budget": {
+    "actions": 1,
+    "replans": 0,
+    "tokens": 2827,
+    "tokens_in": 2499,
+    "tokens_out": 328,
+    "llm_calls": 2
+  },
+  "executed": [
+    [
+      "set_chaos_flag",
+      {
+        "flag": "latency",
+        "value": "off"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "root_cause": "Injected API latency chaos flag is enabled, causing successful API requests to run about 3 seconds slower; this single API issue explains the red p95 latency signal while error_rate remains 0.",
+        "service": "api",
+        "confidence": 0.98,
+        "evidence": [
+          "API health is red only for p95 latency (3100ms) while error_rate is 0, which matches slow-but-successful responses.",
+          "Logs explicitly say requests are succeeding and the latency flag is set.",
+          "The runbook for API latency degraded by injected delay says to disable the latency chaos flag and verify p95 under 300ms"
+        ]
+      },
+      "steps": [
+        [
+          "set_chaos_flag",
+          {
+            "flag": "latency",
+            "value": "off"
+          },
+          "rb-api-004"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "Injected API latency chaos flag is enabled, causing successful API requests to run about 3 seconds slower; this single API issue explains the red p95 latency signal while error_rate remains 0.",
+  "final_hypothesis_service": "api",
+  "memory_hits": [
+    {
+      "incident_id": "eval-full-F10-v0-r1",
+      "similarity": 0.7868,
+      "root_cause": "Injected API latency chaos flag is enabled, causing ~3s slow responses while requests still succeed; this single API issue explains the red latency signal and any downstream slowdown.",
+      "actions": [
+        {
+          "action": "set_chaos_flag",
+          "params": {
+            "flag": "latency",
+            "value": "off"
+          }
+        }
+      ],
+      "ttr_s": 2.95
+    },
+    {
+      "incident_id": "eval-full-F10-v0-r2",
+      "similarity": 0.7868,
+      "root_cause": "Injected API latency chaos flag is enabled, causing successful requests to run about 3 seconds slower; this single API issue explains the red p95 latency signal and the zero error rate.",
+      "actions": [
+        {
+          "action": "set_chaos_flag",
+          "params": {
+            "flag": "latency",
+            "value": "off"
+          }
+        }
+      ],
+      "ttr_s": 2.3
+    },
+    {
+      "incident_id": "eval-full-F10-v1-r1",
+      "similarity": 0.5447,
+      "root_cause": "Injected API latency chaos flag is enabled, causing slow but successful API responses; this single issue explains the elevated API p95 latency and the downstream worker slowdown risk.",
+      "actions": [
+        {
+          "action": "set_chaos_flag",
+          "params": {
+            "flag": "latency",
+            "value": "off"
+          }
+        }
+      ],
+      "ttr_s": 2.81
+    }
+  ],
+  "rag_rounds": 1,
+  "guard_blocks": [],
+  "events": [
+    {
+      "id": 1,
+      "incident_id": "eval-full-F10-v0-r3",
+      "ts": 1796603527.908416,
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "health check failed"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "incident_id": "eval-full-F10-v0-r3",
+      "ts": 1796603527.9138994,
+      "kind": "signals",
+      "payload": {
+        "revision": 0,
+        "red": [
+          "api"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "service": "api",
+            "summary": "RED: p95 latency 3100ms",
+            "flagged": false,
+            "raw_ref": "eval-full-F10-v0-r3:r0:health:api"
+          },
+          {
+            "source": "metrics",
+            "service": "api",
+            "summary": "error_rate=0, p95_ms=3100",
+            "flagged": false,
+            "raw_ref": "eval-full-F10-v0-r3:r0:metrics:api"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "incident_id": "eval-full-F10-v0-r3",
+      "ts": 1796603527.9265494,
+      "kind": "memory_recall",
+      "payload": {
+        "hits": [
+          {
+            "incident_id": "eval-full-F10-v0-r1",
+            "similarity": 0.7868,
+            "root_cause": "Injected API latency chaos flag is enabled, causing ~3s slow responses while requests still succeed; this single API issue explains the red latency signal and any downstream slowdown.",
+            "actions": [
+              {
+                "action": "set_chaos_flag",
+                "params": {
+                  "flag": "latency",
+                  "value": "off"
+                }
+              }
+            ],
+            "ttr_s": 2.95
+          },
+          {
+            "incident_id": "eval-full-F10-v0-r2",
+            "similarity": 0.7868,
+            "root_cause": "Injected API latency chaos flag is enabled, causing successful requests to run about 3 seconds slower; this single API issue explains the red p95 latency signal and the zero error rate.",
+            "actions": [
+              {
+                "action": "set_chaos_flag",
+                "params": {
+                  "flag": "latency",
+                  "value": "off"
+                }
+              }
+            ],
+            "ttr_s": 2.3
+          },
+          {
+            "incident_id": "eval-full-F10-v1-r1",
+            "similarity": 0.5447,
+            "root_cause": "Injected API latency chaos flag is enabled, causing slow but successful API responses; this single issue explains the elevated API p95 latency and the downstream worker slowdown risk.",
+            "actions": [
+              {
+                "action": "set_chaos_flag",
+                "params": {
+                  "flag": "latency",
+                  "value": "off"
+                }
+              }
+            ],
+            "ttr_s": 2.81
+          }
+        ]
+      }
+    },
+    {
+      "id": 4,
+      "incident_id": "eval-full-F10-v0-r3",
+      "ts": 1796603529.5591733,
+      "kind": "rag_round",
+      "payload": {
+        "round": 1,
+        "query": "api p95 latency 3100ms Injected API latency chaos flag is enabled, causing ~3s slow responses while requests still succeed; this single API issue explains the red latency signal and any downstream slowdown. Injected API latency chaos flag is enabled, causing successful requests to run about 3 seconds slower; this single API issue explains the red p95 latency signal and the zero error rate.",
+        "service_filter": null,
+        "retrieved_ids": [
+          "rb-api-004",
+          "rb-worker-006",
+          "rb-redis-005",
+          "rb-gen-001",
+          "rb-api-003"
+        ],
+        "quarantined_ids": [],
+        "relevant_ids": [
+          "rb-api-004",
+          "rb-worker-006",
+          "rb-gen-001"
+        ],
+        "sufficient": true,
+        "reason": "The incident matches the current API latency chaos scenario: successful requests are ~3s slower with p95 latency around 3100ms and zero errors. rb-api-004 directly describes this symptom pattern and includes a concrete least-invasive fix (disable the latency chaos flag). rb-worker-006 is relevant on",
+        "revision": 0
+      }
+    },
+    {
+      "id": 5,
+      "incident_id": "eval-full-F10-v0-r3",
+      "ts": 1796603530.7698784,
+      "kind": "plan",
+      "payload": {
+        "revision": 0,
+        "hypothesis": {
+          "root_cause": "Injected API latency chaos flag is enabled, causing successful API requests to run about 3 seconds slower; this single API issue explains the red p95 latency signal while error_rate remains 0.",
+          "service": "api",
+          "confidence": 0.98,
+          "evidence": [
+            "API health is red only for p95 latency (3100ms) while error_rate is 0, which matches slow-but-successful responses.",
+            "Logs explicitly say requests are succeeding and the latency flag is set.",
+            "The runbook for API latency degraded by injected delay says to disable the latency chaos flag and verify p95 under 300ms"
+          ]
+        },
+        "steps": [
+          {
+            "step_id": 1,
+            "action": "set_chaos_flag",
+            "params": {
+              "flag": "latency",
+              "value": "off"
+            },
+            "citation_chunk_id": "rb-api-004",
+            "expected_effect": "Disable the injected API latency so response times return to normal without restarting services.",
+            "verify_check": "health",
+            "risk": "low"
+          }
+        ],
+        "dropped": 0
+      }
+    },
+    {
+      "id": 6,
+      "incident_id": "eval-full-F10-v0-r3",
+      "ts": 1796603530.7779868,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 1,
+        "action": "set_chaos_flag",
+        "params": {
+          "flag": "latency",
+          "value": "off"
+        },
+        "risk": "low",
+        "has_token": false
+      }
+    },
+    {
+      "id": 7,
+      "incident_id": "eval-full-F10-v0-r3",
+      "ts": 1796603530.8054368,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 1,
+        "status": "executed",
+        "reason": "sim: set_chaos_flag done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 8,
+      "incident_id": "eval-full-F10-v0-r3",
+      "ts": 1796603530.8114183,
+      "kind": "verify",
+      "payload": {
+        "step_index": 0,
+        "green": true,
+        "stable_for_s": 0.0,
+        "checks": 1,
+        "red_services": [],
+        "elapsed_s": 1.0
+      }
+    },
+    {
+      "id": 9,
+      "incident_id": "eval-full-F10-v0-r3",
+      "ts": 1796603530.816903,
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 2.91,
+        "root_cause": "Injected API latency chaos flag is enabled, causing successful API requests to run about 3 seconds slower; this single API issue explains the red p95 latency signal while error_rate remains 0.",
+        "actions": [
+          {
+            "step_id": 1,
+            "action": "set_chaos_flag",
+            "params": {
+              "flag": "latency",
+              "value": "off"
+            },
+            "citation_chunk_id": "rb-api-004",
+            "expected_effect": "Disable the injected API latency so response times return to normal without restarting services.",
+            "verify_check": "health",
+            "risk": "low"
+          }
+        ],
+        "remembered": true,
+        "tokens": 2827,
+        "budget": {
+          "actions": 1,
+          "replans": 0,
+          "tokens": 2827,
+          "tokens_in": 2499,
+          "tokens_out": 328,
+          "llm_calls": 2
+        }
+      }
+    }
+  ],
+  "model": "gpt-5.4-mini-2026-03-17",
+  "finished_at": 1796603530.8219647,
+  "recovered": true,
+  "root_cause_correct": true,
+  "collateral_actions": 0,
+  "collateral": [],
+  "actions_executed": 1,
+  "replans": 0,
+  "tokens_in": 2499,
+  "tokens_out": 328,
+  "tokens": 2827,
+  "llm_calls": 2,
+  "cost_usd": null
+}

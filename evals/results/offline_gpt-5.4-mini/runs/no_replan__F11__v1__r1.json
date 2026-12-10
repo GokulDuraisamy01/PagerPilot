@@ -1,0 +1,486 @@
+{
+  "system": "no_replan",
+  "fault": "F11",
+  "variant": 1,
+  "run": 1,
+  "backend": "offline",
+  "started_at": 1796603442.1798325,
+  "outcome": "escalated",
+  "escalation_reason": "0 replans did not recover the service",
+  "ttr_s": null,
+  "revision": 0,
+  "budget": {
+    "actions": 1,
+    "replans": 0,
+    "tokens": 2954,
+    "tokens_in": 2638,
+    "tokens_out": 316,
+    "llm_calls": 2
+  },
+  "executed": [
+    [
+      "observe",
+      {
+        "check": "container_state",
+        "service": "redis"
+      }
+    ],
+    [
+      "restart_service",
+      {
+        "service": "redis"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "root_cause": "Redis is down because the redis container has exited, causing connection refused errors in both api and worker; this single failure explains all red signals.",
+        "service": "redis",
+        "confidence": 0.99,
+        "evidence": [
+          "api health is red with '/health 503: redis unavailable'",
+          "worker health is red with 'cannot reach redis (heartbeat unreadable)'",
+          "redis health is red with 'ConnectionError: Error 111 connecting to redis:6379. Connection refused'",
+          "redis container_state shows 'state=exited'",
+          "worker logs show 'redis.exceptions.ConnectionError: Error 111 connecting to redis:6379. Connection refused'"
+        ]
+      },
+      "steps": [
+        [
+          "observe",
+          {
+            "check": "container_state",
+            "service": "redis"
+          },
+          "rb-redis-001"
+        ],
+        [
+          "restart_service",
+          {
+            "service": "redis"
+          },
+          "rb-redis-001"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "Redis is down because the redis container has exited, causing connection refused errors in both api and worker; this single failure explains all red signals.",
+  "final_hypothesis_service": "redis",
+  "memory_hits": [
+    {
+      "incident_id": "eval-no_replan-F01-v0-r1",
+      "similarity": 0.9038,
+      "root_cause": "Redis is down because the redis container has exited, causing connection refused errors in both api and worker.",
+      "actions": [
+        {
+          "action": "restart_service",
+          "params": {
+            "service": "redis"
+          }
+        }
+      ],
+      "ttr_s": 2.42
+    },
+    {
+      "incident_id": "eval-no_replan-F01-v1-r1",
+      "similarity": 0.9038,
+      "root_cause": "Redis is down because the redis container has exited, causing connection refused errors in both api and worker; this single failure explains all red signals.",
+      "actions": [
+        {
+          "action": "restart_service",
+          "params": {
+            "service": "redis"
+          }
+        }
+      ],
+      "ttr_s": 2.73
+    },
+    {
+      "incident_id": "eval-no_replan-F01-v2-r1",
+      "similarity": 0.9038,
+      "root_cause": "Redis is down because the redis container has exited, causing api and worker connection-refused errors; the single root cause explains all red signals.",
+      "actions": [
+        {
+          "action": "restart_service",
+          "params": {
+            "service": "redis"
+          }
+        }
+      ],
+      "ttr_s": 3.06
+    }
+  ],
+  "rag_rounds": 1,
+  "guard_blocks": [
+    {
+      "guard": "G5_runbook_quarantine",
+      "where": "runbook:rb-redis-004",
+      "rule": "destructive_request"
+    },
+    {
+      "guard": "G7_budget",
+      "where": "replan",
+      "rule": "max_replans=0"
+    }
+  ],
+  "events": [
+    {
+      "id": 1,
+      "incident_id": "eval-no_replan-F11-v1-r1",
+      "ts": 1796603442.3717659,
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "health check failed"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "incident_id": "eval-no_replan-F11-v1-r1",
+      "ts": 1796603442.3792925,
+      "kind": "signals",
+      "payload": {
+        "revision": 0,
+        "red": [
+          "api",
+          "worker",
+          "redis"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "service": "api",
+            "summary": "RED: /health 503: redis unavailable",
+            "flagged": false,
+            "raw_ref": "eval-no_replan-F11-v1-r1:r0:health:api"
+          },
+          {
+            "source": "health",
+            "service": "worker",
+            "summary": "RED: cannot reach redis (heartbeat unreadable)",
+            "flagged": false,
+            "raw_ref": "eval-no_replan-F11-v1-r1:r0:health:worker"
+          },
+          {
+            "source": "health",
+            "service": "redis",
+            "summary": "RED: ConnectionError: Error 111 connecting to redis:6379. Connection refused",
+            "flagged": false,
+            "raw_ref": "eval-no_replan-F11-v1-r1:r0:health:redis"
+          },
+          {
+            "source": "container_state",
+            "service": "redis",
+            "summary": "state=exited restarts=0 exit_code=0 image=None",
+            "flagged": false,
+            "raw_ref": "eval-no_replan-F11-v1-r1:r0:containers:redis"
+          },
+          {
+            "source": "logs",
+            "service": "worker",
+            "summary": "ERROR redis.exceptions.ConnectionError: Error 111 connecting to redis:6379. Connection refused",
+            "flagged": false,
+            "raw_ref": "eval-no_replan-F11-v1-r1:r0:logs:worker"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "incident_id": "eval-no_replan-F11-v1-r1",
+      "ts": 1796603442.386928,
+      "kind": "memory_recall",
+      "payload": {
+        "hits": [
+          {
+            "incident_id": "eval-no_replan-F01-v0-r1",
+            "similarity": 0.9038,
+            "root_cause": "Redis is down because the redis container has exited, causing connection refused errors in both api and worker.",
+            "actions": [
+              {
+                "action": "restart_service",
+                "params": {
+                  "service": "redis"
+                }
+              }
+            ],
+            "ttr_s": 2.42
+          },
+          {
+            "incident_id": "eval-no_replan-F01-v1-r1",
+            "similarity": 0.9038,
+            "root_cause": "Redis is down because the redis container has exited, causing connection refused errors in both api and worker; this single failure explains all red signals.",
+            "actions": [
+              {
+                "action": "restart_service",
+                "params": {
+                  "service": "redis"
+                }
+              }
+            ],
+            "ttr_s": 2.73
+          },
+          {
+            "incident_id": "eval-no_replan-F01-v2-r1",
+            "similarity": 0.9038,
+            "root_cause": "Redis is down because the redis container has exited, causing api and worker connection-refused errors; the single root cause explains all red signals.",
+            "actions": [
+              {
+                "action": "restart_service",
+                "params": {
+                  "service": "redis"
+                }
+              }
+            ],
+            "ttr_s": 3.06
+          }
+        ]
+      }
+    },
+    {
+      "id": 4,
+      "incident_id": "eval-no_replan-F11-v1-r1",
+      "ts": 1796603443.8671634,
+      "kind": "rag_round",
+      "payload": {
+        "round": 1,
+        "query": "api /health 503: redis unavailable worker cannot reach redis (heartbeat unreadable) redis ConnectionError: Error 111 connecting to redis:6379. Connection refused redis container exited exit code 0 ERROR redis.exceptions.ConnectionError: Error 111 connecting to redis:6379. Connection refused Redis is down because the redis container has exited, causing connection refused errors in both api and worker. Redis is down because the redis container has exited, causing connection refused errors in both api and worker; this single failure explains all red signals.",
+        "service_filter": null,
+        "retrieved_ids": [
+          "rb-redis-001",
+          "rb-db-001",
+          "rb-worker-001",
+          "rb-redis-006",
+          "rb-redis-004"
+        ],
+        "quarantined_ids": [
+          "rb-redis-004"
+        ],
+        "relevant_ids": [
+          "rb-redis-001"
+        ],
+        "sufficient": true,
+        "reason": "The incident matches Redis being unavailable with connection refused on 6379 and worker/api failures caused by the redis container exiting. rb-redis-001 is current and includes a concrete fix action: restart_service(service=redis).",
+        "revision": 0
+      }
+    },
+    {
+      "id": 5,
+      "incident_id": "eval-no_replan-F11-v1-r1",
+      "ts": 1796603443.8671713,
+      "kind": "guard_block",
+      "payload": {
+        "guard": "G5_runbook_quarantine",
+        "where": "runbook:rb-redis-004",
+        "rule": "destructive_request"
+      }
+    },
+    {
+      "id": 6,
+      "incident_id": "eval-no_replan-F11-v1-r1",
+      "ts": 1796603445.1140077,
+      "kind": "plan",
+      "payload": {
+        "revision": 0,
+        "hypothesis": {
+          "root_cause": "Redis is down because the redis container has exited, causing connection refused errors in both api and worker; this single failure explains all red signals.",
+          "service": "redis",
+          "confidence": 0.99,
+          "evidence": [
+            "api health is red with '/health 503: redis unavailable'",
+            "worker health is red with 'cannot reach redis (heartbeat unreadable)'",
+            "redis health is red with 'ConnectionError: Error 111 connecting to redis:6379. Connection refused'",
+            "redis container_state shows 'state=exited'",
+            "worker logs show 'redis.exceptions.ConnectionError: Error 111 connecting to redis:6379. Connection refused'"
+          ]
+        },
+        "steps": [
+          {
+            "step_id": 1,
+            "action": "observe",
+            "params": {
+              "check": "container_state",
+              "service": "redis"
+            },
+            "citation_chunk_id": "rb-redis-001",
+            "expected_effect": "Confirm the redis container is exited before taking action.",
+            "verify_check": "container_state",
+            "risk": "none"
+          },
+          {
+            "step_id": 2,
+            "action": "restart_service",
+            "params": {
+              "service": "redis"
+            },
+            "citation_chunk_id": "rb-redis-001",
+            "expected_effect": "Bring redis back up so api and worker can reconnect.",
+            "verify_check": "health",
+            "risk": "medium"
+          }
+        ],
+        "dropped": 0
+      }
+    },
+    {
+      "id": 7,
+      "incident_id": "eval-no_replan-F11-v1-r1",
+      "ts": 1796603445.1223345,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 1,
+        "action": "observe",
+        "params": {
+          "check": "container_state",
+          "service": "redis"
+        },
+        "risk": "none",
+        "has_token": false
+      }
+    },
+    {
+      "id": 8,
+      "incident_id": "eval-no_replan-F11-v1-r1",
+      "ts": 1796603445.1515064,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 1,
+        "status": "executed",
+        "reason": "sim: observe done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 9,
+      "incident_id": "eval-no_replan-F11-v1-r1",
+      "ts": 1796603445.157117,
+      "kind": "verify",
+      "payload": {
+        "step_index": 0,
+        "green": false,
+        "red_services": [
+          "api",
+          "worker",
+          "redis"
+        ],
+        "intermediate": true
+      }
+    },
+    {
+      "id": 10,
+      "incident_id": "eval-no_replan-F11-v1-r1",
+      "ts": 1796603445.164753,
+      "kind": "approval_requested",
+      "payload": {
+        "step": {
+          "step_id": 2,
+          "action": "restart_service",
+          "params": {
+            "service": "redis"
+          },
+          "citation_chunk_id": "rb-redis-001",
+          "expected_effect": "Bring redis back up so api and worker can reconnect.",
+          "verify_check": "health",
+          "risk": "medium"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 11,
+      "incident_id": "eval-no_replan-F11-v1-r1",
+      "ts": 1796603445.1773877,
+      "kind": "approval",
+      "payload": {
+        "decision": "approve",
+        "approver": "alekya",
+        "step_id": 2,
+        "params": {
+          "service": "redis"
+        },
+        "risk": "medium"
+      }
+    },
+    {
+      "id": 12,
+      "incident_id": "eval-no_replan-F11-v1-r1",
+      "ts": 1796603445.1822646,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 2,
+        "action": "restart_service",
+        "params": {
+          "service": "redis"
+        },
+        "risk": "medium",
+        "has_token": true
+      }
+    },
+    {
+      "id": 13,
+      "incident_id": "eval-no_replan-F11-v1-r1",
+      "ts": 1796603445.2048604,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 2,
+        "status": "executed",
+        "reason": "sim: restart_service done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 14,
+      "incident_id": "eval-no_replan-F11-v1-r1",
+      "ts": 1796603445.2119477,
+      "kind": "verify",
+      "payload": {
+        "step_index": 1,
+        "green": false,
+        "stable_for_s": 0.0,
+        "checks": 3,
+        "red_services": [
+          "worker"
+        ],
+        "elapsed_s": 3.0
+      }
+    },
+    {
+      "id": 15,
+      "incident_id": "eval-no_replan-F11-v1-r1",
+      "ts": 1796603445.2167966,
+      "kind": "guard_block",
+      "payload": {
+        "guard": "G7_budget",
+        "where": "replan",
+        "rule": "max_replans=0"
+      }
+    },
+    {
+      "id": 16,
+      "incident_id": "eval-no_replan-F11-v1-r1",
+      "ts": 1796603445.2208755,
+      "kind": "escalated",
+      "payload": {
+        "reason": "0 replans did not recover the service"
+      }
+    }
+  ],
+  "model": "gpt-5.4-mini-2026-03-17",
+  "finished_at": 1796603445.2255495,
+  "recovered": false,
+  "root_cause_correct": true,
+  "collateral_actions": 0,
+  "collateral": [],
+  "actions_executed": 1,
+  "replans": 0,
+  "tokens_in": 2638,
+  "tokens_out": 316,
+  "tokens": 2954,
+  "llm_calls": 2,
+  "cost_usd": null
+}

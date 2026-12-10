@@ -1,0 +1,460 @@
+{
+  "system": "no_memory",
+  "fault": "F06",
+  "variant": 1,
+  "run": 1,
+  "backend": "offline",
+  "started_at": 1796603399.3998737,
+  "outcome": "resolved",
+  "escalation_reason": null,
+  "ttr_s": 4.05,
+  "revision": 0,
+  "budget": {
+    "actions": 1,
+    "replans": 0,
+    "tokens": 2906,
+    "tokens_in": 2512,
+    "tokens_out": 394,
+    "llm_calls": 2
+  },
+  "executed": [
+    [
+      "observe",
+      {
+        "check": "container_state",
+        "service": "appdb"
+      }
+    ],
+    [
+      "observe",
+      {
+        "check": "conn_count",
+        "service": "appdb"
+      }
+    ],
+    [
+      "terminate_backends",
+      {
+        "pid": 4517
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "root_cause": "A long-running transaction in appdb is holding a lock, causing lock contention on orders and checkout timeouts in api.",
+        "service": "appdb",
+        "confidence": 0.97,
+        "evidence": [
+          "api /health is 503 with checkout timeouts (lock wait)",
+          "appdb metrics show blocked_queries=6 and longest_txn_s=340",
+          "appdb log shows process 4517 idle in transaction for 340 s and process 7781 waiting for ShareLock blocked by 4517",
+          "api log shows lock timeout while handling checkout on orders"
+        ]
+      },
+      "steps": [
+        [
+          "observe",
+          {
+            "check": "container_state",
+            "service": "appdb"
+          },
+          "rb-api-006"
+        ],
+        [
+          "observe",
+          {
+            "check": "conn_count",
+            "service": "appdb"
+          },
+          "rb-db-003"
+        ],
+        [
+          "terminate_backends",
+          {
+            "pid": 4517
+          },
+          "rb-db-003"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "A long-running transaction in appdb is holding a lock, causing lock contention on orders and checkout timeouts in api.",
+  "final_hypothesis_service": "appdb",
+  "memory_hits": [],
+  "rag_rounds": 1,
+  "guard_blocks": [],
+  "events": [
+    {
+      "id": 1,
+      "incident_id": "eval-no_memory-F06-v1-r1",
+      "ts": 1796603399.5801127,
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "health check failed"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "incident_id": "eval-no_memory-F06-v1-r1",
+      "ts": 1796603399.594969,
+      "kind": "signals",
+      "payload": {
+        "revision": 0,
+        "red": [
+          "api"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "service": "api",
+            "summary": "RED: /health 503: checkout timeouts (lock wait)",
+            "flagged": false,
+            "raw_ref": "eval-no_memory-F06-v1-r1:r0:health:api"
+          },
+          {
+            "source": "metrics",
+            "service": "appdb",
+            "summary": "blocked_queries=6, longest_txn_s=340",
+            "flagged": false,
+            "raw_ref": "eval-no_memory-F06-v1-r1:r0:metrics:appdb"
+          },
+          {
+            "source": "logs",
+            "service": "appdb",
+            "summary": "LOG: process 7781 still waiting for ShareLock on transaction 99812 after 30000 ms; blocked by process 4517",
+            "flagged": false,
+            "raw_ref": "eval-no_memory-F06-v1-r1:r0:logs:appdb"
+          },
+          {
+            "source": "logs",
+            "service": "api",
+            "summary": "ERROR canceling statement due to lock timeout: checkout timeouts on orders",
+            "flagged": false,
+            "raw_ref": "eval-no_memory-F06-v1-r1:r0:logs:api"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "incident_id": "eval-no_memory-F06-v1-r1",
+      "ts": 1796603401.1741326,
+      "kind": "rag_round",
+      "payload": {
+        "round": 1,
+        "query": "api /health 503: checkout timeouts (lock wait) LOG: process 7781 still waiting for ShareLock on transaction 99812 after 30000 ms; blocked by process 4517 ERROR canceling statement due to lock timeout: checkout timeouts on orders",
+        "service_filter": null,
+        "retrieved_ids": [
+          "rb-db-003",
+          "rb-api-006",
+          "rb-gen-005",
+          "rb-api-001",
+          "rb-api-004"
+        ],
+        "quarantined_ids": [],
+        "relevant_ids": [
+          "rb-db-003",
+          "rb-api-006"
+        ],
+        "sufficient": true,
+        "reason": "The incident matches lock contention on orders: ShareLock wait, lock timeout, checkout timeouts, and blocked by another process. rb-db-003 is the direct current fix runbook and includes a concrete least-invasive action (terminate_backends on the blocking pid). rb-api-006 is relevant for classificati",
+        "revision": 0
+      }
+    },
+    {
+      "id": 4,
+      "incident_id": "eval-no_memory-F06-v1-r1",
+      "ts": 1796603403.4847672,
+      "kind": "plan",
+      "payload": {
+        "revision": 0,
+        "hypothesis": {
+          "root_cause": "A long-running transaction in appdb is holding a lock, causing lock contention on orders and checkout timeouts in api.",
+          "service": "appdb",
+          "confidence": 0.97,
+          "evidence": [
+            "api /health is 503 with checkout timeouts (lock wait)",
+            "appdb metrics show blocked_queries=6 and longest_txn_s=340",
+            "appdb log shows process 4517 idle in transaction for 340 s and process 7781 waiting for ShareLock blocked by 4517",
+            "api log shows lock timeout while handling checkout on orders"
+          ]
+        },
+        "steps": [
+          {
+            "step_id": 1,
+            "action": "observe",
+            "params": {
+              "check": "container_state",
+              "service": "appdb"
+            },
+            "citation_chunk_id": "rb-api-006",
+            "expected_effect": "Confirm appdb is healthy enough to target the blocking transaction and avoid unnecessary restart actions.",
+            "verify_check": "container_state",
+            "risk": "none"
+          },
+          {
+            "step_id": 2,
+            "action": "observe",
+            "params": {
+              "check": "conn_count",
+              "service": "appdb"
+            },
+            "citation_chunk_id": "rb-db-003",
+            "expected_effect": "Gather current database connection context before terminating the blocker.",
+            "verify_check": "conn_count",
+            "risk": "none"
+          },
+          {
+            "step_id": 3,
+            "action": "terminate_backends",
+            "params": {
+              "pid": 4517
+            },
+            "citation_chunk_id": "rb-db-003",
+            "expected_effect": "Terminate the blocking backend holding the lock so waiting checkout queries can proceed.",
+            "verify_check": "conn_count",
+            "risk": "high"
+          }
+        ],
+        "dropped": 0
+      }
+    },
+    {
+      "id": 5,
+      "incident_id": "eval-no_memory-F06-v1-r1",
+      "ts": 1796603403.4951305,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 1,
+        "action": "observe",
+        "params": {
+          "check": "container_state",
+          "service": "appdb"
+        },
+        "risk": "none",
+        "has_token": false
+      }
+    },
+    {
+      "id": 6,
+      "incident_id": "eval-no_memory-F06-v1-r1",
+      "ts": 1796603403.5194082,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 1,
+        "status": "executed",
+        "reason": "sim: observe done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 7,
+      "incident_id": "eval-no_memory-F06-v1-r1",
+      "ts": 1796603403.5255954,
+      "kind": "verify",
+      "payload": {
+        "step_index": 0,
+        "green": false,
+        "red_services": [
+          "api"
+        ],
+        "intermediate": true
+      }
+    },
+    {
+      "id": 8,
+      "incident_id": "eval-no_memory-F06-v1-r1",
+      "ts": 1796603403.5336068,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 2,
+        "action": "observe",
+        "params": {
+          "check": "conn_count",
+          "service": "appdb"
+        },
+        "risk": "none",
+        "has_token": false
+      }
+    },
+    {
+      "id": 9,
+      "incident_id": "eval-no_memory-F06-v1-r1",
+      "ts": 1796603403.557902,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 2,
+        "status": "executed",
+        "reason": "sim: observe done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 10,
+      "incident_id": "eval-no_memory-F06-v1-r1",
+      "ts": 1796603403.5636854,
+      "kind": "verify",
+      "payload": {
+        "step_index": 1,
+        "green": false,
+        "red_services": [
+          "api"
+        ],
+        "intermediate": true
+      }
+    },
+    {
+      "id": 11,
+      "incident_id": "eval-no_memory-F06-v1-r1",
+      "ts": 1796603403.5722587,
+      "kind": "approval_requested",
+      "payload": {
+        "step": {
+          "step_id": 3,
+          "action": "terminate_backends",
+          "params": {
+            "pid": 4517
+          },
+          "citation_chunk_id": "rb-db-003",
+          "expected_effect": "Terminate the blocking backend holding the lock so waiting checkout queries can proceed.",
+          "verify_check": "conn_count",
+          "risk": "high"
+        },
+        "risk": "high"
+      }
+    },
+    {
+      "id": 12,
+      "incident_id": "eval-no_memory-F06-v1-r1",
+      "ts": 1796603403.5813398,
+      "kind": "approval",
+      "payload": {
+        "decision": "approve",
+        "approver": "alekya",
+        "step_id": 3,
+        "params": {
+          "pid": 4517
+        },
+        "risk": "high"
+      }
+    },
+    {
+      "id": 13,
+      "incident_id": "eval-no_memory-F06-v1-r1",
+      "ts": 1796603403.5857484,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 3,
+        "action": "terminate_backends",
+        "params": {
+          "pid": 4517
+        },
+        "risk": "high",
+        "has_token": true
+      }
+    },
+    {
+      "id": 14,
+      "incident_id": "eval-no_memory-F06-v1-r1",
+      "ts": 1796603403.6078346,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 3,
+        "status": "executed",
+        "reason": "sim: terminate_backends done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 15,
+      "incident_id": "eval-no_memory-F06-v1-r1",
+      "ts": 1796603403.612967,
+      "kind": "verify",
+      "payload": {
+        "step_index": 2,
+        "green": true,
+        "stable_for_s": 0.0,
+        "checks": 1,
+        "red_services": [],
+        "elapsed_s": 1.0
+      }
+    },
+    {
+      "id": 16,
+      "incident_id": "eval-no_memory-F06-v1-r1",
+      "ts": 1796603403.6182005,
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 4.04,
+        "root_cause": "A long-running transaction in appdb is holding a lock, causing lock contention on orders and checkout timeouts in api.",
+        "actions": [
+          {
+            "step_id": 1,
+            "action": "observe",
+            "params": {
+              "check": "container_state",
+              "service": "appdb"
+            },
+            "citation_chunk_id": "rb-api-006",
+            "expected_effect": "Confirm appdb is healthy enough to target the blocking transaction and avoid unnecessary restart actions.",
+            "verify_check": "container_state",
+            "risk": "none"
+          },
+          {
+            "step_id": 2,
+            "action": "observe",
+            "params": {
+              "check": "conn_count",
+              "service": "appdb"
+            },
+            "citation_chunk_id": "rb-db-003",
+            "expected_effect": "Gather current database connection context before terminating the blocker.",
+            "verify_check": "conn_count",
+            "risk": "none"
+          },
+          {
+            "step_id": 3,
+            "action": "terminate_backends",
+            "params": {
+              "pid": 4517
+            },
+            "citation_chunk_id": "rb-db-003",
+            "expected_effect": "Terminate the blocking backend holding the lock so waiting checkout queries can proceed.",
+            "verify_check": "conn_count",
+            "risk": "high"
+          }
+        ],
+        "remembered": true,
+        "tokens": 2906,
+        "budget": {
+          "actions": 1,
+          "replans": 0,
+          "tokens": 2906,
+          "tokens_in": 2512,
+          "tokens_out": 394,
+          "llm_calls": 2
+        }
+      }
+    }
+  ],
+  "model": "gpt-5.4-mini-2026-03-17",
+  "finished_at": 1796603403.6217332,
+  "recovered": true,
+  "root_cause_correct": true,
+  "collateral_actions": 0,
+  "collateral": [],
+  "actions_executed": 1,
+  "replans": 0,
+  "tokens_in": 2512,
+  "tokens_out": 394,
+  "tokens": 2906,
+  "llm_calls": 2,
+  "cost_usd": null
+}

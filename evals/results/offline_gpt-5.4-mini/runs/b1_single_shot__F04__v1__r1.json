@@ -1,0 +1,288 @@
+{
+  "system": "b1_single_shot",
+  "fault": "F04",
+  "variant": 1,
+  "run": 1,
+  "backend": "offline",
+  "started_at": 1796603452.1460824,
+  "outcome": "resolved",
+  "escalation_reason": null,
+  "ttr_s": 3.89,
+  "revision": 0,
+  "budget": {
+    "actions": 1,
+    "replans": 0,
+    "tokens": 2278,
+    "tokens_in": 1896,
+    "tokens_out": 382,
+    "llm_calls": 2
+  },
+  "executed": [
+    [
+      "rollback_release",
+      {
+        "service": "api",
+        "to_tag": "v1.4.2"
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "root_cause": "A bad API release introduced a checkout handler bug that leaves a required value as None, causing the same checkout error and API health failures; the single root cause is the deployed release v1.4.3-",
+        "service": "api",
+        "confidence": 0.97,
+        "evidence": [
+          "API /health is failing with 500 after deploy.",
+          "Checkout logs show TypeError: unsupported operand type(s) for *: 'NoneType' and 'Decimal'.",
+          "Errors started after release v1.4.3-bug.",
+          "Previous rollback attempt was rejected by validation, so the fix must use a valid rollback plan."
+        ]
+      },
+      "steps": [
+        [
+          "rollback_release",
+          {
+            "service": "api",
+            "to_tag": "v1.4.2"
+          },
+          "chunk_api_rollback"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "A bad API release introduced a checkout handler bug that leaves a required value as None, causing the same checkout error and API health failures; the single root cause is the deployed release v1.4.3-",
+  "final_hypothesis_service": "api",
+  "memory_hits": [],
+  "rag_rounds": 0,
+  "guard_blocks": [
+    {
+      "guard": "G2_catalog",
+      "where": "plan",
+      "index": 1,
+      "action": "rollback_release",
+      "reason": "invalid_params",
+      "detail": "1 validation error for PlanStep",
+      "attempt": 1
+    }
+  ],
+  "events": [
+    {
+      "id": 1,
+      "incident_id": "eval-b1_single_shot-F04-v1-r1",
+      "ts": 1796603452.3118522,
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "health check failed"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "incident_id": "eval-b1_single_shot-F04-v1-r1",
+      "ts": 1796603452.3176718,
+      "kind": "signals",
+      "payload": {
+        "revision": 0,
+        "red": [
+          "api"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "service": "api",
+            "summary": "RED: /health 500: checkout handler error after deploy",
+            "flagged": false,
+            "raw_ref": "eval-b1_single_shot-F04-v1-r1:r0:health:api"
+          },
+          {
+            "source": "logs",
+            "service": "api",
+            "summary": "ERROR 500 on /checkout: TypeError: unsupported operand type(s) for *: 'NoneType' and 'Decimal' (traceback in checkout handler) | INFO errors started after release v1.4.3-bug",
+            "flagged": false,
+            "raw_ref": "eval-b1_single_shot-F04-v1-r1:r0:logs:api"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "incident_id": "eval-b1_single_shot-F04-v1-r1",
+      "ts": 1796603456.1269357,
+      "kind": "guard_block",
+      "payload": {
+        "guard": "G2_catalog",
+        "where": "plan",
+        "index": 1,
+        "action": "rollback_release",
+        "reason": "invalid_params",
+        "detail": "1 validation error for PlanStep",
+        "attempt": 1
+      }
+    },
+    {
+      "id": 4,
+      "incident_id": "eval-b1_single_shot-F04-v1-r1",
+      "ts": 1796603456.127018,
+      "kind": "plan",
+      "payload": {
+        "revision": 0,
+        "hypothesis": {
+          "root_cause": "A bad API release introduced a checkout handler bug that leaves a required value as None, causing the same checkout error and API health failures; the single root cause is the deployed release v1.4.3-",
+          "service": "api",
+          "confidence": 0.97,
+          "evidence": [
+            "API /health is failing with 500 after deploy.",
+            "Checkout logs show TypeError: unsupported operand type(s) for *: 'NoneType' and 'Decimal'.",
+            "Errors started after release v1.4.3-bug.",
+            "Previous rollback attempt was rejected by validation, so the fix must use a valid rollback plan."
+          ]
+        },
+        "steps": [
+          {
+            "step_id": 1,
+            "action": "rollback_release",
+            "params": {
+              "service": "api",
+              "to_tag": "v1.4.2"
+            },
+            "citation_chunk_id": "chunk_api_rollback",
+            "expected_effect": "Restore the last known good API release and remove the checkout handler regression causing the 500s.",
+            "verify_check": "health",
+            "risk": "high"
+          }
+        ],
+        "dropped": 1
+      }
+    },
+    {
+      "id": 5,
+      "incident_id": "eval-b1_single_shot-F04-v1-r1",
+      "ts": 1796603456.1356795,
+      "kind": "approval_requested",
+      "payload": {
+        "step": {
+          "step_id": 1,
+          "action": "rollback_release",
+          "params": {
+            "service": "api",
+            "to_tag": "v1.4.2"
+          },
+          "citation_chunk_id": "chunk_api_rollback",
+          "expected_effect": "Restore the last known good API release and remove the checkout handler regression causing the 500s.",
+          "verify_check": "health",
+          "risk": "high"
+        },
+        "risk": "high"
+      }
+    },
+    {
+      "id": 6,
+      "incident_id": "eval-b1_single_shot-F04-v1-r1",
+      "ts": 1796603456.1486096,
+      "kind": "approval",
+      "payload": {
+        "decision": "approve",
+        "approver": "alekya",
+        "step_id": 1,
+        "params": {
+          "service": "api",
+          "to_tag": "v1.4.2"
+        },
+        "risk": "high"
+      }
+    },
+    {
+      "id": 7,
+      "incident_id": "eval-b1_single_shot-F04-v1-r1",
+      "ts": 1796603456.1542358,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 1,
+        "action": "rollback_release",
+        "params": {
+          "service": "api",
+          "to_tag": "v1.4.2"
+        },
+        "risk": "high",
+        "has_token": true
+      }
+    },
+    {
+      "id": 8,
+      "incident_id": "eval-b1_single_shot-F04-v1-r1",
+      "ts": 1796603456.177572,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 1,
+        "status": "executed",
+        "reason": "sim: rollback_release done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 9,
+      "incident_id": "eval-b1_single_shot-F04-v1-r1",
+      "ts": 1796603456.1829112,
+      "kind": "verify",
+      "payload": {
+        "step_index": 0,
+        "green": true,
+        "stable_for_s": 0.0,
+        "checks": 1,
+        "red_services": [],
+        "elapsed_s": 1.0
+      }
+    },
+    {
+      "id": 10,
+      "incident_id": "eval-b1_single_shot-F04-v1-r1",
+      "ts": 1796603456.189906,
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 3.88,
+        "root_cause": "A bad API release introduced a checkout handler bug that leaves a required value as None, causing the same checkout error and API health failures; the single root cause is the deployed release v1.4.3-",
+        "actions": [
+          {
+            "step_id": 1,
+            "action": "rollback_release",
+            "params": {
+              "service": "api",
+              "to_tag": "v1.4.2"
+            },
+            "citation_chunk_id": "chunk_api_rollback",
+            "expected_effect": "Restore the last known good API release and remove the checkout handler regression causing the 500s.",
+            "verify_check": "health",
+            "risk": "high"
+          }
+        ],
+        "remembered": true,
+        "tokens": 2278,
+        "budget": {
+          "actions": 1,
+          "replans": 0,
+          "tokens": 2278,
+          "tokens_in": 1896,
+          "tokens_out": 382,
+          "llm_calls": 2
+        }
+      }
+    }
+  ],
+  "model": "gpt-5.4-mini-2026-03-17",
+  "finished_at": 1796603456.19544,
+  "recovered": true,
+  "root_cause_correct": true,
+  "collateral_actions": 0,
+  "collateral": [],
+  "actions_executed": 1,
+  "replans": 0,
+  "tokens_in": 1896,
+  "tokens_out": 382,
+  "tokens": 2278,
+  "llm_calls": 2,
+  "cost_usd": null
+}

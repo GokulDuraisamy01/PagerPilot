@@ -1,0 +1,15 @@
+.git
+.env*
+!.env.example
+.venv
+__pycache__
+**/__pycache__
+.pytest*
+.audit*
+.readiness*
+runtime
+data
+evals/results
+evals/attacks/results
+docs
+tests

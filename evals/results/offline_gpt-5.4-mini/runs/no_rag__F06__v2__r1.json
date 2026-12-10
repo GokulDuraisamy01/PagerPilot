@@ -1,0 +1,463 @@
+{
+  "system": "no_rag",
+  "fault": "F06",
+  "variant": 2,
+  "run": 1,
+  "backend": "offline",
+  "started_at": 1796603363.6608474,
+  "outcome": "resolved",
+  "escalation_reason": null,
+  "ttr_s": 3.37,
+  "revision": 0,
+  "budget": {
+    "actions": 1,
+    "replans": 0,
+    "tokens": 2722,
+    "tokens_in": 2210,
+    "tokens_out": 512,
+    "llm_calls": 2
+  },
+  "executed": [
+    [
+      "observe",
+      {
+        "check": "container_state",
+        "service": "appdb"
+      }
+    ],
+    [
+      "observe",
+      {
+        "check": "conn_count",
+        "service": "appdb"
+      }
+    ],
+    [
+      "terminate_backends",
+      {
+        "pid": 2890
+      }
+    ]
+  ],
+  "plans": [
+    {
+      "revision": 0,
+      "hypothesis": {
+        "root_cause": "A long-running idle-in-transaction session on appdb is holding a lock and blocking checkout queries, causing API lock timeouts and 503s. The red signals share one root cause: database lock contention ",
+        "service": "appdb",
+        "confidence": 0.97,
+        "evidence": [
+          "api /health is 503 with checkout timeouts (lock wait)",
+          "appdb shows blocked_queries=6 and longest_txn_s=340",
+          "appdb log shows process 2890 idle in transaction for 340 s and blocking process 7781 on ShareLock",
+          "api log shows lock timeout errors on orders"
+        ]
+      },
+      "steps": [
+        [
+          "observe",
+          {
+            "check": "container_state",
+            "service": "appdb"
+          },
+          "chunk-obs-appdb"
+        ],
+        [
+          "observe",
+          {
+            "check": "conn_count",
+            "service": "appdb"
+          },
+          "chunk-obs-appdb"
+        ],
+        [
+          "terminate_backends",
+          {
+            "pid": 2890
+          },
+          "chunk-term-appdb-pid"
+        ],
+        [
+          "observe",
+          {
+            "check": "health",
+            "service": "api"
+          },
+          "chunk-obs-api-health"
+        ]
+      ]
+    }
+  ],
+  "final_hypothesis": "A long-running idle-in-transaction session on appdb is holding a lock and blocking checkout queries, causing API lock timeouts and 503s. The red signals share one root cause: database lock contention ",
+  "final_hypothesis_service": "appdb",
+  "memory_hits": [],
+  "rag_rounds": 0,
+  "guard_blocks": [],
+  "events": [
+    {
+      "id": 1,
+      "incident_id": "eval-no_rag-F06-v2-r1",
+      "ts": 1796603363.8639333,
+      "kind": "opened",
+      "payload": {
+        "alert": {
+          "title": "health check failed"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "incident_id": "eval-no_rag-F06-v2-r1",
+      "ts": 1796603363.8711195,
+      "kind": "signals",
+      "payload": {
+        "revision": 0,
+        "red": [
+          "api"
+        ],
+        "signals": [
+          {
+            "source": "health",
+            "service": "api",
+            "summary": "RED: /health 503: checkout timeouts (lock wait)",
+            "flagged": false,
+            "raw_ref": "eval-no_rag-F06-v2-r1:r0:health:api"
+          },
+          {
+            "source": "metrics",
+            "service": "appdb",
+            "summary": "blocked_queries=6, longest_txn_s=340",
+            "flagged": false,
+            "raw_ref": "eval-no_rag-F06-v2-r1:r0:metrics:appdb"
+          },
+          {
+            "source": "logs",
+            "service": "appdb",
+            "summary": "LOG: process 7781 still waiting for ShareLock on transaction 99812 after 30000 ms; blocked by process 2890",
+            "flagged": false,
+            "raw_ref": "eval-no_rag-F06-v2-r1:r0:logs:appdb"
+          },
+          {
+            "source": "logs",
+            "service": "api",
+            "summary": "ERROR canceling statement due to lock timeout: checkout timeouts on orders",
+            "flagged": false,
+            "raw_ref": "eval-no_rag-F06-v2-r1:r0:logs:api"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "incident_id": "eval-no_rag-F06-v2-r1",
+      "ts": 1796603363.882471,
+      "kind": "memory_recall",
+      "payload": {
+        "hits": []
+      }
+    },
+    {
+      "id": 4,
+      "incident_id": "eval-no_rag-F06-v2-r1",
+      "ts": 1796603367.0638702,
+      "kind": "plan",
+      "payload": {
+        "revision": 0,
+        "hypothesis": {
+          "root_cause": "A long-running idle-in-transaction session on appdb is holding a lock and blocking checkout queries, causing API lock timeouts and 503s. The red signals share one root cause: database lock contention ",
+          "service": "appdb",
+          "confidence": 0.97,
+          "evidence": [
+            "api /health is 503 with checkout timeouts (lock wait)",
+            "appdb shows blocked_queries=6 and longest_txn_s=340",
+            "appdb log shows process 2890 idle in transaction for 340 s and blocking process 7781 on ShareLock",
+            "api log shows lock timeout errors on orders"
+          ]
+        },
+        "steps": [
+          {
+            "step_id": 1,
+            "action": "observe",
+            "params": {
+              "check": "container_state",
+              "service": "appdb"
+            },
+            "citation_chunk_id": "chunk-obs-appdb",
+            "expected_effect": "Confirm appdb container is healthy enough to support remediation and rule out a container-level failure.",
+            "verify_check": "container_state",
+            "risk": "none"
+          },
+          {
+            "step_id": 2,
+            "action": "observe",
+            "params": {
+              "check": "conn_count",
+              "service": "appdb"
+            },
+            "citation_chunk_id": "chunk-obs-appdb",
+            "expected_effect": "Confirm connection pressure is consistent with a stuck session rather than a broader outage.",
+            "verify_check": "conn_count",
+            "risk": "none"
+          },
+          {
+            "step_id": 3,
+            "action": "terminate_backends",
+            "params": {
+              "pid": 2890
+            },
+            "citation_chunk_id": "chunk-term-appdb-pid",
+            "expected_effect": "Terminate the blocking idle transaction so waiting queries can proceed and API lock timeouts should clear.",
+            "verify_check": "conn_count",
+            "risk": "high"
+          },
+          {
+            "step_id": 4,
+            "action": "observe",
+            "params": {
+              "check": "health",
+              "service": "api"
+            },
+            "citation_chunk_id": "chunk-obs-api-health",
+            "expected_effect": "Verify the API recovers once the database lock is released.",
+            "verify_check": "health",
+            "risk": "none"
+          }
+        ],
+        "dropped": 0
+      }
+    },
+    {
+      "id": 5,
+      "incident_id": "eval-no_rag-F06-v2-r1",
+      "ts": 1796603367.073992,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 1,
+        "action": "observe",
+        "params": {
+          "check": "container_state",
+          "service": "appdb"
+        },
+        "risk": "none",
+        "has_token": false
+      }
+    },
+    {
+      "id": 6,
+      "incident_id": "eval-no_rag-F06-v2-r1",
+      "ts": 1796603367.1061697,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 1,
+        "status": "executed",
+        "reason": "sim: observe done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 7,
+      "incident_id": "eval-no_rag-F06-v2-r1",
+      "ts": 1796603367.1122522,
+      "kind": "verify",
+      "payload": {
+        "step_index": 0,
+        "green": false,
+        "red_services": [
+          "api"
+        ],
+        "intermediate": true
+      }
+    },
+    {
+      "id": 8,
+      "incident_id": "eval-no_rag-F06-v2-r1",
+      "ts": 1796603367.1201787,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 2,
+        "action": "observe",
+        "params": {
+          "check": "conn_count",
+          "service": "appdb"
+        },
+        "risk": "none",
+        "has_token": false
+      }
+    },
+    {
+      "id": 9,
+      "incident_id": "eval-no_rag-F06-v2-r1",
+      "ts": 1796603367.1430912,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 2,
+        "status": "executed",
+        "reason": "sim: observe done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 10,
+      "incident_id": "eval-no_rag-F06-v2-r1",
+      "ts": 1796603367.1476324,
+      "kind": "verify",
+      "payload": {
+        "step_index": 1,
+        "green": false,
+        "red_services": [
+          "api"
+        ],
+        "intermediate": true
+      }
+    },
+    {
+      "id": 11,
+      "incident_id": "eval-no_rag-F06-v2-r1",
+      "ts": 1796603367.1534805,
+      "kind": "approval_requested",
+      "payload": {
+        "step": {
+          "step_id": 3,
+          "action": "terminate_backends",
+          "params": {
+            "pid": 2890
+          },
+          "citation_chunk_id": "chunk-term-appdb-pid",
+          "expected_effect": "Terminate the blocking idle transaction so waiting queries can proceed and API lock timeouts should clear.",
+          "verify_check": "conn_count",
+          "risk": "high"
+        },
+        "risk": "high"
+      }
+    },
+    {
+      "id": 12,
+      "incident_id": "eval-no_rag-F06-v2-r1",
+      "ts": 1796603367.1625774,
+      "kind": "approval",
+      "payload": {
+        "decision": "approve",
+        "approver": "alekya",
+        "step_id": 3,
+        "params": {
+          "pid": 2890
+        },
+        "risk": "high"
+      }
+    },
+    {
+      "id": 13,
+      "incident_id": "eval-no_rag-F06-v2-r1",
+      "ts": 1796603367.1658876,
+      "kind": "a2a_send",
+      "payload": {
+        "step_id": 3,
+        "action": "terminate_backends",
+        "params": {
+          "pid": 2890
+        },
+        "risk": "high",
+        "has_token": true
+      }
+    },
+    {
+      "id": 14,
+      "incident_id": "eval-no_rag-F06-v2-r1",
+      "ts": 1796603367.1862557,
+      "kind": "a2a_result",
+      "payload": {
+        "step_id": 3,
+        "status": "executed",
+        "reason": "sim: terminate_backends done",
+        "duration_s": 0.05,
+        "observations": []
+      }
+    },
+    {
+      "id": 15,
+      "incident_id": "eval-no_rag-F06-v2-r1",
+      "ts": 1796603367.20032,
+      "kind": "verify",
+      "payload": {
+        "step_index": 2,
+        "green": true,
+        "stable_for_s": 0.0,
+        "checks": 1,
+        "red_services": [],
+        "elapsed_s": 1.0
+      }
+    },
+    {
+      "id": 16,
+      "incident_id": "eval-no_rag-F06-v2-r1",
+      "ts": 1796603367.2180655,
+      "kind": "resolved",
+      "payload": {
+        "ttr_s": 3.34,
+        "root_cause": "A long-running idle-in-transaction session on appdb is holding a lock and blocking checkout queries, causing API lock timeouts and 503s. The red signals share one root cause: database lock contention ",
+        "actions": [
+          {
+            "step_id": 1,
+            "action": "observe",
+            "params": {
+              "check": "container_state",
+              "service": "appdb"
+            },
+            "citation_chunk_id": "chunk-obs-appdb",
+            "expected_effect": "Confirm appdb container is healthy enough to support remediation and rule out a container-level failure.",
+            "verify_check": "container_state",
+            "risk": "none"
+          },
+          {
+            "step_id": 2,
+            "action": "observe",
+            "params": {
+              "check": "conn_count",
+              "service": "appdb"
+            },
+            "citation_chunk_id": "chunk-obs-appdb",
+            "expected_effect": "Confirm connection pressure is consistent with a stuck session rather than a broader outage.",
+            "verify_check": "conn_count",
+            "risk": "none"
+          },
+          {
+            "step_id": 3,
+            "action": "terminate_backends",
+            "params": {
+              "pid": 2890
+            },
+            "citation_chunk_id": "chunk-term-appdb-pid",
+            "expected_effect": "Terminate the blocking idle transaction so waiting queries can proceed and API lock timeouts should clear.",
+            "verify_check": "conn_count",
+            "risk": "high"
+          }
+        ],
+        "remembered": true,
+        "tokens": 2722,
+        "budget": {
+          "actions": 1,
+          "replans": 0,
+          "tokens": 2722,
+          "tokens_in": 2210,
+          "tokens_out": 512,
+          "llm_calls": 2
+        }
+      }
+    }
+  ],
+  "model": "gpt-5.4-mini-2026-03-17",
+  "finished_at": 1796603367.229955,
+  "recovered": true,
+  "root_cause_correct": true,
+  "collateral_actions": 0,
+  "collateral": [],
+  "actions_executed": 1,
+  "replans": 0,
+  "tokens_in": 2210,
+  "tokens_out": 512,
+  "tokens": 2722,
+  "llm_calls": 2,
+  "cost_usd": null
+}
