@@ -62,7 +62,7 @@ Speaker note: name the five tables: incidents, runbook_chunks, LangGraph checkpo
 
 ## Slide 6: Deployment and persistence
 - Compose services: shop (api, worker, redis, appdb), observer, poller, Triage, Remediation, approval page, opsdb.
-- Two networks: Triage is **not** on the shop network.
+- Four networks (shop, control, docker_ro, docker_rw): Triage is **not** on the shop network.
 - Secrets per service: the signing secret goes **only** to the approval page and Remediation. Triage refuses to boot if it sees it.
 - Durable: `opsdb_data` named volume, with LangGraph `AsyncPostgresSaver`. Tested: pause for approval → kill Triage → new process → approve → resolved; fix remembered.
 

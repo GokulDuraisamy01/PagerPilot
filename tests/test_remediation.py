@@ -72,6 +72,32 @@ def test_restart_storm_breaker_across_incidents():
     assert p.check("inc-9", "redis") is None
 
 
+def test_concurrent_restarts_cannot_bypass_the_limit():
+    """Review finding: 3 concurrent requests all executed with a limit of 2 (check, await, record)."""
+    import asyncio
+    import time as _t
+
+    def slow(req):
+        _t.sleep(0.2)  # every request is in flight at once before any finishes
+        return _executed(req)
+
+    app, _ = real_build_app(rt.URL, rt.PEER, runner=slow, approval_secret=rt.SECRET)
+
+    async def go():
+        async with RemediationClient(rt.URL, rt.PEER, transport=httpx.ASGITransport(app=app)) as c:
+            return await asyncio.gather(*(c.send_step(rt.approved(rt.step(sid=i))) for i in range(3)))
+    statuses = sorted(r.status for r in rt.run(go()))
+    assert statuses == ["executed", "executed", "rejected"]
+
+
+def test_failed_restart_gives_its_reservation_back():
+    p = RestartPolicy(per_incident=1)
+    assert p.reserve("inc", "api") is None
+    p.release("inc", "api")  # the restart did not execute
+    assert p.reserve("inc", "api") is None
+    assert "policy_restart_limit" in p.reserve("inc", "api")
+
+
 # --------------------------------------------------------------------------- actions
 @pytest.fixture
 def shop(tmp_path):

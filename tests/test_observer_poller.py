@@ -35,6 +35,37 @@ def test_red_only_after_two_consecutive_failures():
     assert {x["service"]: x for x in t.health()}["redis"]["status"] == "green"
 
 
+def test_never_checked_or_stale_health_is_unknown_not_green():
+    t = HealthTracker(red_after=2, stale_after_s=15)
+    assert {x["status"] for x in t.health(now=100)} == {"unknown"}  # review: defaulted to green
+    t.update([ProbeResult("redis", True)], 100)
+    h = {x["service"]: x for x in t.health(now=110)}
+    assert h["redis"]["status"] == "green" and h["api"]["status"] == "unknown"
+    assert {x["service"]: x for x in t.health(now=200)}["redis"]["status"] == "unknown"  # loop stalled
+
+
+def test_verifier_refuses_green_from_a_stale_observer():
+    """Review finding: 60 s of 'green' verified with the observer timestamp still 0."""
+    import asyncio
+    from pagerpilot.triage.verify import wait_until_stable
+    green = [{"service": s, "status": "green", "detail": "ok"} for s in ("api", "worker", "redis", "appdb")]
+
+    def handler(ts):
+        return httpx.MockTransport(lambda req: httpx.Response(200, json={"ts": ts, "services": green}))
+
+    def verify(ts):
+        obs = HttpObserver("http://observer")
+        obs.http = httpx.Client(base_url="http://observer", transport=handler(ts))
+        clock = iter(range(0, 1000, 10))
+        async def nosleep(_):
+            return None
+        return asyncio.run(wait_until_stable(obs, stable_s=60, timeout_s=120, poll_s=10,
+                                             clock=lambda: next(clock), sleep=nosleep))
+    import time as _t
+    assert verify(0).green is False
+    assert verify(_t.time()).green is True
+
+
 # ------------------------------------------------------------------ appdb verdict (live F05/F06 finding)
 def test_appdb_verdict_names_the_client_that_filled_the_server():
     # max 100, 6 reserved (3 superuser + 3 reserved_connections) -> 94 normal slots

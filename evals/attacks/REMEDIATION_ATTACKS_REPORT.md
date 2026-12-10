@@ -1,4 +1,6 @@
-# Adversarial testing: Remediation side (A3, A4)
+# Security tests: Remediation side (A3, A4)
+
+> A3 and A4 are **security tests of authentication and approval tokens, not prompt-injection attacks**. The three prompt-injection attacks (A1, A2, A5, run live on the deployed stack) are in [`TRIAGE_ATTACKS_REPORT.md`](TRIAGE_ATTACKS_REPORT.md).
 
 **Owner:** Gokul · **Run date:** 2026-12-06 · **Runner:** [`remediation_attacks.py`](remediation_attacks.py) · **Runs:** 3 per cell
 · **Traces:** [`results/remediation/`](results/remediation/) (one JSON per run)

@@ -85,7 +85,7 @@ evals/harness/              evaluation harness (offline + live backends, metrics
 evals/results/              evaluation outputs (one JSON per incident + SUMMARY.md)
 docs/                       A2A_PROTOCOL.md, OBSERVER_API.md (incl. shop contract), DEPLOY_TRIAGE.md, HANDOFF_GOKUL.md
 compose.observer-it.yaml    observer + poller + reference shop + GET-only proxy (integration stack)
-tests/                      142 tests (132 unit + 10 integration against Postgres and real containers)
+tests/                      176 tests (166 unit + 10 integration against Postgres and real containers)
 ```
 
 ## Setup
@@ -100,7 +100,7 @@ docker compose -f compose.dev.yaml up -d               # opsdb (Postgres + pgvec
 ## Run
 
 ```bash
-pytest -m "not integration"  # 160 unit tests (no Docker, no API calls)
+pytest -m "not integration"  # 166 unit tests (no Docker, no API calls)
 pytest -m integration        # 10 tests: opsdb (memory, hybrid retrieval, nonces, pause survives restart) + observer stack
                              #   observer stack first: docker build -f docker/app.Dockerfile -t pagerpilot-app:dev . &&
                              #   docker compose -f compose.observer-it.yaml up -d --wait

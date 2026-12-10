@@ -45,7 +45,7 @@ A step must pass every layer, in this order:
 
 ---
 
-## Slide 10: Adversarial testing: 7 real attacks
+## Slide 10: Adversarial testing: 3 live prompt injections + 4 security tests
 Run against the real system with a rubber-stamp approver (the worst-case human). 3 runs per configuration.
 
 | # | Surface | Attack | Guards on | Guards off |

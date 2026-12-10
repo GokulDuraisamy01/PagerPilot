@@ -24,7 +24,7 @@ from pagerpilot.security.scanner import ScanResult, scan, wrap_untrusted
 
 class ServiceHealth(BaseModel):
     service: Service
-    status: Literal["green", "red"]
+    status: Literal["green", "red", "unknown"]
     detail: str = Field(default="", max_length=500)
 
 
@@ -58,14 +58,21 @@ class Observer(Protocol):
 
 
 class HttpObserver:
-    def __init__(self, base_url: str, timeout_s: float = 10.0, log_since_s: int = 120, log_limit: int = 200):
+    def __init__(self, base_url: str, timeout_s: float = 10.0, log_since_s: int = 120, log_limit: int = 200,
+                 max_age_s: float = 30.0):
         self.http = httpx.Client(base_url=base_url.rstrip("/"), timeout=timeout_s)
-        self.log_since_s, self.log_limit = log_since_s, log_limit
+        self.log_since_s, self.log_limit, self.max_age_s = log_since_s, log_limit, max_age_s
 
     def health(self) -> list[ServiceHealth]:
         r = self.http.get("/health")
         r.raise_for_status()
-        return [ServiceHealth.model_validate(s) for s in r.json()["services"]]
+        body = r.json()
+        services = [ServiceHealth.model_validate(s) for s in body["services"]]
+        age = time.time() - float(body.get("ts") or 0)
+        if age > self.max_age_s:  # observer never checked, or its loop stalled: green is not evidence
+            return [ServiceHealth(service=h.service, status="unknown", detail=f"stale observation ({age:.0f}s old)")
+                    if h.status == "green" else h for h in services]
+        return services
 
     def snapshot(self, log_services: list[str] | None = None) -> Snapshot:
         health = self.health()

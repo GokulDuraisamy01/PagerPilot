@@ -27,7 +27,7 @@ SERVICES = ("api", "worker", "redis", "appdb")
 
 @dataclass
 class ServiceStatus:
-    status: str = "green"
+    status: str = "unknown"  # never green before a probe has actually passed
     detail: str = "not yet checked"
     consecutive_failures: int = 0
     last_checked: float = 0.0
@@ -35,8 +35,9 @@ class ServiceStatus:
 
 
 class HealthTracker:
-    def __init__(self, red_after: int = 2):
+    def __init__(self, red_after: int = 2, stale_after_s: float | None = None):
         self.red_after = red_after
+        self.stale_after_s = stale_after_s
         self.state = {s: ServiceStatus() for s in SERVICES}
 
     def update(self, results: list[ProbeResult], now: float) -> None:
@@ -51,10 +52,18 @@ class HealthTracker:
                 st.detail = r.detail
                 st.status = "red" if st.consecutive_failures >= self.red_after else "green"
 
-    def health(self) -> list[dict[str, Any]]:
-        return [{"service": s, "status": st.status,
-                 "detail": st.detail if st.status == "red" else ("ok" if st.consecutive_failures == 0
-                                                                   else f"degraded: {st.detail}")}
+    def _view(self, st: ServiceStatus, now: float) -> tuple[str, str]:
+        if st.last_checked <= 0:
+            return "unknown", "not yet checked"
+        if self.stale_after_s is not None and now - st.last_checked > self.stale_after_s:
+            return "unknown", f"stale: last check {now - st.last_checked:.0f}s ago"
+        if st.status == "red":
+            return "red", st.detail
+        return st.status, "ok" if st.consecutive_failures == 0 else f"degraded: {st.detail}"
+
+    def health(self, now: float | None = None) -> list[dict[str, Any]]:
+        now = time.time() if now is None else now
+        return [dict(zip(("service", "status", "detail"), (s, *self._view(st, now))))
                 for s, st in self.state.items()]
 
 
@@ -62,7 +71,8 @@ class Observer:
     def __init__(self, probes: Probes, docker, *, poll_s: float = 5.0, red_after: int = 2):
         self.probes, self.docker = probes, docker
         self.poll_s = poll_s
-        self.tracker = HealthTracker(red_after)
+        # A probe loop that keeps failing must not keep serving its last green (stale -> unknown).
+        self.tracker = HealthTracker(red_after, stale_after_s=max(3 * poll_s, 15.0))
         self.ts = 0.0
         self.loop_errors = 0
 

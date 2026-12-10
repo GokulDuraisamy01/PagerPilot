@@ -1,6 +1,6 @@
 """Deterministic recovery verification (no LLM involved).
 
-Resolved = every service green, continuously, for ``stable_s`` seconds, within ``timeout_s``
+Resolved = every service green (not red, not unknown/stale), continuously, for ``stable_s`` seconds, within ``timeout_s``
 (rb-gen-002). A single green check after a restart is not enough; flapping resets the clock.
 """
 from __future__ import annotations
@@ -37,7 +37,7 @@ async def wait_until_stable(observer: Observer, *, stable_s: float, timeout_s: f
         health = await asyncio.to_thread(observer.health)
         checks += 1
         now = clock()
-        red = [h.service for h in health if h.status == "red"]
+        red = [h.service for h in health if h.status != "green"]  # unknown/stale never counts as recovered
         if health and not red:
             green_since = green_since if green_since is not None else now
             if now - green_since >= stable_s:

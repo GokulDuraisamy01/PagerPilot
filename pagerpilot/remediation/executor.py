@@ -64,6 +64,22 @@ class RestartPolicy:
         self._by_incident[(incident_id, service)] += 1
         self._window(service).append(self.now())
 
+    def reserve(self, incident_id: str, service: str) -> str | None:
+        """Check and record in one synchronous step (no await in between), so concurrent requests
+        cannot all pass the check before any of them counts. Returns a refusal reason or None."""
+        why = self.check(incident_id, service)
+        if why is None:
+            self.record(incident_id, service)
+        return why
+
+    def release(self, incident_id: str, service: str) -> None:
+        """Give back a reservation whose restart did not actually execute."""
+        key = (incident_id, service)
+        self._by_incident[key] = max(0, self._by_incident[key] - 1)
+        q = self._window(service)
+        if q:
+            q.pop()
+
 
 def _restart_target(req: ActionRequest) -> str | None:
     a = req.step.action
@@ -152,13 +168,18 @@ class RemediationExecutor(AgentExecutor):
                 return
 
         target = _restart_target(req)
-        if target and (why := self.policy.check(req.incident_id, target)):
+        if target and (why := self.policy.reserve(req.incident_id, target)):
             await self._finish(up, req, self._reject(req, why), "rejected", why, approver)
             return
 
-        result = await asyncio.to_thread(self.runner, req)
-        if target and result.status == "executed":
-            self.policy.record(req.incident_id, target)
+        try:
+            result = await asyncio.to_thread(self.runner, req)
+        except BaseException:
+            if target:
+                self.policy.release(req.incident_id, target)
+            raise
+        if target and result.status != "executed":
+            self.policy.release(req.incident_id, target)
         await self._finish(up, req, result, result.status, result.reason, approver)
 
     async def cancel(self, context: RequestContext, event_queue: EventQueue) -> None:  # pragma: no cover
