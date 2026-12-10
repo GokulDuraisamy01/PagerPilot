@@ -1,6 +1,6 @@
 # Final submission checklist
 
-The source branch is `submission/readiness`. Use a ZIP from this branch or point the submitted repository link at this exact branch/commit. The repository's old default `main` does not contain the completed application.
+The final application and deliverables are published on `main`, mirrored to `submission/readiness`. Use the [deliverable index](https://github.com/GokulDuraisamy01/PagerPilot/blob/main/submission/README.md), or submit the packaged source ZIP with its recorded source commit.
 
 ## Shared deliverables
 
@@ -25,7 +25,7 @@ The source branch is `submission/readiness`. Use a ZIP from this branch or point
 - [x] Unit suite passes.
 - [x] All 17 integration tests pass, including deployed least privilege and durable audit checks.
 - [x] All 12 real-container faults recover with a LOCAL SCRIPTED model fixture. F11 replans; F01 exercises retrieval round two. These are plumbing checks, not model-performance measurements.
-- [ ] If fresh performance claims for the readiness revision are desired, approve and run new external-model recovery and independently isolated A1/A2/A5 attack runs. Historical real-model traces remain labeled historical.
+- [x] Historical real-model results, selected recording episodes and local scripted validation are labelled as separate datasets. Fresh independently isolated benchmarks are not claimed.
 - [x] Verify the exact final ZIP/commit after the last change. Never include `.env`, runtime data, virtual environments, or test credentials.
 
 ## What remains intentionally limited

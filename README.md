@@ -11,6 +11,18 @@ Two AI agents that act as the on-call engineer for a small microservice shop. Wh
 
 CSCI 599 Assignment 4 capstone · Team: Alekya + Gokul.
 
+## Final deliverables
+
+The completed combined application is on **main**, mirrored to **submission/readiness**. Start with the [submission files and checklist](https://github.com/GokulDuraisamy01/PagerPilot/blob/main/submission/README.md).
+
+- [Walkthrough Demo MP4 (11:18)](https://github.com/GokulDuraisamy01/PagerPilot/blob/main/submission/PagerPilot_walkthrough_demo.mp4) — real application footage, terminal/Docker views, all five advanced features, security evidence and all 18 slides.
+- [Presentation PDF](https://github.com/GokulDuraisamy01/PagerPilot/blob/main/submission/PagerPilot_Slides.pdf) · [PowerPoint](https://github.com/GokulDuraisamy01/PagerPilot/blob/main/submission/PagerPilot_Slides.pptx) · [Evaluation report](docs/EVALUATION_REPORT.md).
+- [Source ZIP](https://github.com/GokulDuraisamy01/PagerPilot/blob/main/submission/PagerPilot_submission.zip) · [timestamped video coverage](https://github.com/GokulDuraisamy01/PagerPilot/blob/main/submission/PagerPilot_demo_coverage.md) · [recording evidence](https://github.com/GokulDuraisamy01/PagerPilot/blob/main/submission/PagerPilot_demo_evidence.zip).
+- Individual logs: [Alekya](https://github.com/GokulDuraisamy01/PagerPilot/blob/main/submission/Alekya/PROCESS_LOG.md) and [Gokul](https://github.com/GokulDuraisamy01/PagerPilot/blob/main/submission/Gokul/PROCESS_LOG.md). Each student must confirm their own account before academic submission.
+
+The video uses on-screen explanations and has no audio track. Reading holds and playback rates are documented in the [recording notes](docs/RECORDING_NOTES.md). The source ZIP is a reproducible snapshot of the code/documentation commit identified in its `SOURCE_COMMIT.txt`; media and the packaged ZIP are added in a separate artifact commit to avoid a self-containing archive.
+
+
 > **Submission readiness:** final branches consolidated; audit regressions repaired. Start with [the checklist](docs/SUBMISSION_CHECKLIST.md), [repair/validation notes](docs/READINESS_CHANGES.md), and [the demo script](docs/DEMO_SCRIPT.md). Historical model results below are unchanged; local scripted validation is reported separately.
 
 ---
@@ -26,7 +38,7 @@ CSCI 599 Assignment 4 capstone · Team: Alekya + Gokul.
                     │                       checks token (G3), peer auth (G4),
                     ▼                       least-privilege creds (G8)
    ┌────────────────────────────┐   A2A JSON-RPC  ▲
-   │ Triage agent (LangGraph)   │─────────────────┘   message/send + bearer
+   │ Triage agent (LangGraph)   │─────────────────┘   SendMessage + bearer
    │ scan → memory → RAG loop → │
    │ plan → policy → approval → │◄──── Approval page (FastAPI + HTMX)
    │ dispatch → verify → replan │      human Approve/Edit/Reject, mints HMAC token
@@ -42,7 +54,7 @@ CSCI 599 Assignment 4 capstone · Team: Alekya + Gokul.
 
 | # | Feature | Where it shows |
 |---|---|---|
-| F1 | Multi-agent collaboration via A2A (v1.0, `a2a-sdk` 1.4.0) | Agent Card with bearer security scheme, JSON-RPC `message/send`, task states, `ActionResult` artifacts |
+| F1 | Multi-agent collaboration via A2A (v1.0, `a2a-sdk` 1.4.0) | Agent Card with bearer security scheme, JSON-RPC `SendMessage`, task states, `ActionResult` artifacts |
 | F2 | Agentic RAG with iterative retrieval | Retrieve → scan/quarantine → grade sufficiency → rewrite query / narrow service (≤3 rounds); hybrid pgvector + full-text; citations verified in code |
 | F3 | Multi-step planning with self-correction | Typed plan, deterministic health verification, replan with failed attempts as evidence (red-herring fault F12) |
 | F4 | Human-in-the-loop approval | LangGraph `interrupt()` / `Command(resume=…)`, web page for non-developers, HMAC tokens bound to exact params, pause survives restart |

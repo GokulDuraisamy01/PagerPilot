@@ -1,3 +1,6 @@
 *.sh text eol=lf
 Dockerfile text eol=lf
 *.Dockerfile text eol=lf
+
+# Preserve the exact bytes of submitted artifacts and their checksums on every OS.
+submission/** -text
