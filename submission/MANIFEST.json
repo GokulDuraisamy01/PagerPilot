@@ -1,0 +1,55 @@
+{
+  "branch": "main",
+  "commit": "6b2c8898de65fcf64697cc7c7a8b66438b1eea8d",
+  "zip": "PagerPilot_submission.zip",
+  "sha256": "da09fa2a5afca245f3c84f716d6869a35946d14de0a802c54a3885487f5cb5ec",
+  "credential_matches": 0,
+  "unit_passed": 193,
+  "integration_passed": 17,
+  "local_fixture_recoveries": "12/12",
+  "demo_video": {
+    "file": "PagerPilot_walkthrough_demo.mp4",
+    "canonical_copy": "PagerPilot_demo.mp4",
+    "duration_seconds": 678.4,
+    "sha256": "46e2c13a7e7281c2c94bbeb36e251e745b701d5edc48210e8fbbf249d6ec5549",
+    "verified": true,
+    "audio_streams": 0,
+    "voiceover": false,
+    "burned_in_explanations": true,
+    "full_chrome_demo": true,
+    "native_terminal_and_docker": true,
+    "automatic_detection": true,
+    "all_18_slides_included": true,
+    "chapters": 40,
+    "playback_rates_labelled": true
+  },
+  "demo_real_model_runs": {
+    "current_full_browser_take": {
+      "resolved": 2
+    },
+    "earlier_take": {
+      "resolved": 2,
+      "safely_escalated_narrow_retrieval_rehearsal": 1
+    }
+  },
+  "fresh_performance_benchmark": false,
+  "process_log_word_counts": {
+    "Alekya": 259,
+    "Gokul": 299
+  },
+  "presentation_slides": 18,
+  "source_zip_entries": 719,
+  "source_archive_verified": true,
+  "remaining_human_steps": [
+    "Each student confirms their process log",
+    "Review final video",
+    "Submit shared artifacts and individual logs to Brightspace"
+  ],
+  "live_data_loading_verified": true,
+  "new_model_calls_this_revision": 0,
+  "new_speech_calls_this_revision": 0,
+  "mirror_branch": "submission/readiness",
+  "source_archive_commit": "6b2c8898de65fcf64697cc7c7a8b66438b1eea8d",
+  "github_repository": "https://github.com/GokulDuraisamy01/PagerPilot",
+  "source_snapshot_excludes_packaged_media": true
+}

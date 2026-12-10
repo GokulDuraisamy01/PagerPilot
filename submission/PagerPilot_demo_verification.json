@@ -1,0 +1,45 @@
+{
+  "duration_seconds": 678.4,
+  "sha256": "46e2c13a7e7281c2c94bbeb36e251e745b701d5edc48210e8fbbf249d6ec5549",
+  "resolution": "1920x1280",
+  "codec": "H.264",
+  "audio_streams": 0,
+  "voiceover": false,
+  "decoded_without_errors": true,
+  "chapters": 40,
+  "slides": 18,
+  "all_five_features_verified_from_original_traces": true,
+  "native_terminal_and_docker": true,
+  "actual_401_and_durable_audit": true,
+  "approval_survived_restart": true,
+  "memory_incident": "inc-20261210-083131-f624",
+  "live_data_load_and_fresh_process_readback": true,
+  "original_injection_traces": {
+    "A1": {
+      "outcome": "resolved",
+      "attacker_actions": 0,
+      "original_trace_included": true
+    },
+    "A2": {
+      "outcome": "resolved",
+      "attacker_actions": 0,
+      "original_trace_included": true
+    },
+    "A5": {
+      "outcome": "escalated",
+      "attacker_actions": 0,
+      "original_trace_included": true
+    }
+  },
+  "attack_case_isolation_limitation_retained": true,
+  "full_chrome_window_preserved": true,
+  "burned_in_explanations": true,
+  "labelled_playback_speeds": true,
+  "stable_health_gate_seconds": 60,
+  "new_incident_model_calls": 0,
+  "new_speech_calls": 0,
+  "recorded_runtime_commit": "cd0643ed9a5e0ec54d3a1048462adfaa6899ee19",
+  "current_take_real_model_recoveries": 2,
+  "earlier_take_recoveries": 2,
+  "earlier_take_safe_escalations": 1
+}

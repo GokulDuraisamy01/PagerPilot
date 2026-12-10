@@ -1,0 +1,235 @@
+1
+00:00:00,000 --> 00:00:08,000
+Follow the captions. Playback speeds and shortened waits are labelled; pause for detailed evidence.
+
+2
+00:00:08,000 --> 00:00:11,000
+Source checkout: submission/readiness. The ZIP contains this completed branch.
+
+3
+00:00:11,000 --> 00:00:19,000
+Actual Docker CLI output shows the running application and control services.
+
+4
+00:00:19,000 --> 00:00:24,000
+Resource usage is a live snapshot, separate from the dated evaluation measurements.
+
+5
+00:00:24,000 --> 00:00:32,375
+The observer reports api, worker, Redis and appdb green.
+
+6
+00:00:32,400 --> 00:00:38,400
+Actual Docker Desktop, filtered to pagerpilot-browser-demo.
+
+7
+00:00:38,400 --> 00:00:44,400
+The poller is paused for this supplemental check; the recovery take below uses automatic detection.
+
+8
+00:00:44,400 --> 00:00:52,400
+Recorded recovery take: all four shop services are healthy, and no incidents exist yet.
+
+9
+00:00:52,400 --> 00:01:01,400
+Redis is stopped. The production poller detects red health and opens a new incident.
+
+10
+00:01:01,400 --> 00:01:10,400
+Runbook search round 1: a general checklist is relevant but insufficient.
+
+11
+00:01:10,400 --> 00:01:18,533
+The query is rewritten. Round 2 finds rb-redis-001, supporting the proposed Redis repair.
+
+12
+00:01:18,530 --> 00:01:29,530
+The approval card shows the target, code-computed risk, parameters and cited runbook.
+
+13
+00:01:29,530 --> 00:01:41,643
+Triage is restarted while approval is pending. The same incident and pending step remain.
+
+14
+00:01:41,660 --> 00:01:54,660
+Saved receipt from the real restart in this recovery run. Different process start times; identical pending approval.
+
+15
+00:01:54,660 --> 00:02:02,660
+The reviewer approves the exact Redis action. Remediation receives the signed request over A2A.
+
+16
+00:02:02,660 --> 00:02:14,660
+Remediation executes the repair. Triage independently checks all four services.
+
+17
+00:02:14,660 --> 00:02:23,291
+Recovery requires 60 seconds of stable green health. Only then is verified incident memory saved.
+
+18
+00:02:23,260 --> 00:02:33,260
+Agent Card: A2A 1.0 over JSON-RPC. Actual method: SendMessage.
+
+19
+00:02:33,260 --> 00:02:47,533
+Matching response: completed Task with ActionResult. This earlier read-only probe makes no mutation or model call.
+
+20
+00:02:47,530 --> 00:02:57,530
+Triage has been recreated with the same Postgres storage. The poller opens the new cascade incident.
+
+21
+00:02:57,530 --> 00:03:11,310
+First plan: restart Redis. The reviewer inspects the citation and approves. The worker can still remain stuck.
+
+22
+00:03:11,330 --> 00:03:21,330
+Redis is back, but the worker is still red. The first repair did not satisfy verification.
+
+23
+00:03:21,330 --> 00:03:38,374
+Triage gathers new evidence and produces revision 1: restart the worker. This is a new decision after failure.
+
+24
+00:03:38,400 --> 00:03:49,400
+The revised worker repair needs a new review and exact-parameter approval.
+
+25
+00:03:49,400 --> 00:04:01,400
+A2A executes the second repair. The timeline preserves Redis first, then worker after replanning.
+
+26
+00:04:01,400 --> 00:04:07,794
+All four services pass the same 60-second stability gate; the compound incident resolves.
+
+27
+00:04:07,800 --> 00:04:12,300
+The new incident recalls the earlier verified record: inc-20261210-083131-f624.
+
+28
+00:04:12,300 --> 00:04:18,100
+The earlier record is opened for comparison. Triage was recreated between the two runs.
+
+29
+00:04:18,100 --> 00:04:35,150
+Back on the new incident, the memory event references that same ID. Storage is durable Postgres.
+
+30
+00:04:35,130 --> 00:04:47,130
+Before loading: rb-demo-001 is absent. The prepared YAML is shown on the left.
+
+31
+00:04:47,130 --> 00:04:53,130
+The live button runs production YAML validation and runbook indexing.
+
+32
+00:04:53,130 --> 00:05:04,997
+After loading: the same record is retrieved by a separate process. Local embeddings; zero model calls.
+
+33
+00:05:05,000 --> 00:05:10,000
+A real POST is sent to Remediation without the peer credential.
+
+34
+00:05:10,000 --> 00:05:15,000
+Actual response: HTTP 401, unauthorized peer. No action is executed.
+
+35
+00:05:15,000 --> 00:05:27,400
+The Postgres audit query returns 5|unauthorized_peer. The refusal is durably recorded.
+
+36
+00:05:27,400 --> 00:05:51,400
+Saved live traces, not a new attack run. Earlier payloads contaminated later cases in this historical sequence.
+
+37
+00:05:51,400 --> 00:06:15,400
+Saved live traces, not a new attack run. Earlier payloads contaminated later cases in this historical sequence.
+
+38
+00:06:15,400 --> 00:06:39,400
+Saved live traces, not a new attack run. Earlier payloads contaminated later cases in this historical sequence.
+
+39
+00:06:39,400 --> 00:06:53,400
+The earlier failed narrow-retrieval rehearsal is retained. No new model or speech calls were made for this edit.
+
+40
+00:06:57,400 --> 00:07:02,400
+PagerPilot: two agents and a human approval boundary for a deliberately breakable online shop.
+
+41
+00:07:02,400 --> 00:07:08,400
+The deck covers system design, safety, adversarial evidence, evaluation, limitations and future work.
+
+42
+00:07:08,400 --> 00:07:11,400
+System design: the operational problem, component boundaries and reasons for the architecture.
+
+43
+00:07:11,400 --> 00:07:21,400
+Incident response needs diagnosis, a bounded repair and verification. Logs and documents can contain attacker instructions.
+
+44
+00:07:21,400 --> 00:07:33,400
+Triage investigates and proposes. Remediation validates and executes. The approval service signs the exact action.
+
+45
+00:07:33,400 --> 00:07:51,400
+Trust boundaries: read-only observation, separate execution, human-signed approval and durable Postgres state. Wire capture uses SendMessage.
+
+46
+00:07:51,400 --> 00:08:07,400
+Why this design: the component reading untrusted text has no shop write access or approval-signing secret.
+
+47
+00:08:07,400 --> 00:08:24,400
+The graph repeats retrieval when evidence is insufficient and replans when deterministic health verification fails.
+
+48
+00:08:24,400 --> 00:08:40,400
+Four networks and service-specific secrets separate capabilities. Postgres volumes preserve checkpoints and verified memory.
+
+49
+00:08:40,400 --> 00:08:58,400
+Current limits: one incident at a time, heuristic scanning and lexical embeddings. Ordinary interrupted work escalates instead of replaying.
+
+50
+00:08:58,400 --> 00:09:01,400
+Safety, evaluation and what remains to improve.
+
+51
+00:09:01,400 --> 00:09:17,400
+Permissions are enforced by code and infrastructure. A persuasive model output cannot grant Docker access or sign its own approval.
+
+52
+00:09:17,400 --> 00:09:36,400
+Catalog, citations, budgets, approval, peer authentication, token bindings, restart limits, least privilege and audit act at separate boundaries.
+
+53
+00:09:36,400 --> 00:09:55,400
+Three live prompt injections: A1, A2 and A5. Protocol security tests are separate. The historical case-isolation limitation is disclosed.
+
+54
+00:09:55,400 --> 00:10:17,400
+Dated live benchmark: 12/12 recoveries versus 5/12 baseline. TTR p50/p95: 78/272 seconds. Offline ablations use a simulated shop.
+
+55
+00:10:17,400 --> 00:10:34,400
+Real-stack failures drove better observations, reset handling, scanning and secret generation. Memory added tokens rather than saving them.
+
+56
+00:10:34,400 --> 00:10:48,400
+Next: incident concurrency, durable executor idempotency, semantic memory, broader tests, true image rollback and additional approval channels.
+
+57
+00:10:48,400 --> 00:10:52,400
+Reason about the incident, approve risky changes, execute only permitted actions, then verify the real system.
+
+58
+00:10:52,400 --> 00:11:09,400
+No model calls while the shop is healthy. Local hashing embeddings add no external embedding charge.
+
+59
+00:11:09,400 --> 00:11:18,400
+Five advanced features, a real guardrail, live data loading, deployment, attacks and all five presentation topics covered.
