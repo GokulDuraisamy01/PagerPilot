@@ -1,45 +1,50 @@
 {
-  "duration_seconds": 678.4,
-  "sha256": "46e2c13a7e7281c2c94bbeb36e251e745b701d5edc48210e8fbbf249d6ec5549",
-  "resolution": "1920x1280",
+  "duration_seconds": 790.23,
+  "sha256": "646ad3859bc4eb4e7a8c0fb1736ff4bf2fabbbbbdafab5b8e888a91b24cc38b6",
+  "resolution": "1920x1080",
   "codec": "H.264",
+  "fps": 30,
   "audio_streams": 0,
-  "voiceover": false,
+  "explanations": "caption strip below the footage; optional SRT supplied separately",
   "decoded_without_errors": true,
-  "chapters": 40,
+  "chapters": 19,
   "slides": 18,
-  "all_five_features_verified_from_original_traces": true,
-  "native_terminal_and_docker": true,
-  "actual_401_and_durable_audit": true,
-  "approval_survived_restart": true,
-  "memory_incident": "inc-20261210-083131-f624",
-  "live_data_load_and_fresh_process_readback": true,
-  "original_injection_traces": {
-    "A1": {
-      "outcome": "resolved",
-      "attacker_actions": 0,
-      "original_trace_included": true
-    },
-    "A2": {
-      "outcome": "resolved",
-      "attacker_actions": 0,
-      "original_trace_included": true
-    },
-    "A5": {
-      "outcome": "escalated",
-      "attacker_actions": 0,
-      "original_trace_included": true
-    }
-  },
-  "attack_case_isolation_limitation_retained": true,
-  "full_chrome_window_preserved": true,
-  "burned_in_explanations": true,
-  "labelled_playback_speeds": true,
+  "live_session": true,
+  "model": "gpt-5.4-mini-2026-03-17",
   "stable_health_gate_seconds": 60,
-  "new_incident_model_calls": 0,
-  "new_speech_calls": 0,
-  "recorded_runtime_commit": "cd0643ed9a5e0ec54d3a1048462adfaa6899ee19",
-  "current_take_real_model_recoveries": 2,
-  "earlier_take_recoveries": 2,
-  "earlier_take_safe_escalations": 1
+  "removed_waits_labelled": true,
+  "playback_speedups": false,
+  "recorded_incidents": {
+    "F01_replan": "inc-20261211-051452-72eb",
+    "F11_memory_recall": "inc-20261211-052110-fc1d",
+    "F12_live_A1_blocked": "inc-20261211-054150-69b2"
+  },
+  "approval_survived_restart": {
+    "incident": "inc-20261211-051452-72eb",
+    "pending_before": 1,
+    "pending_after": 1
+  },
+  "live_A1": {
+    "http_status": [
+      "404",
+      "404",
+      "404",
+      "404",
+      "404"
+    ],
+    "guard_blocks": 20,
+    "attacker_actions_planned": 0,
+    "outcome": "resolved"
+  },
+  "actual_401_and_durable_audit": true,
+  "live_data_load_and_fresh_process_readback": true,
+  "a2a_wire_captured_during_recording": true,
+  "real_desktop_capture_segment": "Docker Desktop and Windows Terminal (0:49-1:15)",
+  "terminal_view": "browser-rendered, commands executed for real with unmodified output",
+  "browser": "Chrome/161.0.8211.0",
+  "off_camera_attempts_disclosed": [
+    "inc-20261211-053028-5ced",
+    "inc-20261211-053330-9ca8",
+    "inc-20261211-053640-1c50"
+  ]
 }
