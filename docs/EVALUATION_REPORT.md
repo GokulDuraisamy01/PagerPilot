@@ -1,6 +1,6 @@
 # PagerPilot evaluation report
 
-**Team:** Alekya + Gokul · **Course:** CSCI 599 Assignment 4 · **Report date:** 2026-12-07
+**Team:** Alekya + Gokul · **Course:** CSCI 599 Assignment 4 · **Report date:** 2026-12-07 (live prompt-injection section §4.1 added 2026-12-10)
 **Model:** `gpt-5.4-mini-2026-03-17` (attacks also on `gpt-4o-mini-2024-07-18`) · **Prices used:** $0.75 / 1M input tokens, $4.50 / 1M output tokens (OpenAI model page, checked 2026-12-06)
 
 Every number below links to the raw evidence: one JSON trace per incident or attack run, a `SUMMARY.md` generated from those traces, and the commands to reproduce ([evals/harness/REPRODUCE.md](../evals/harness/REPRODUCE.md)).

@@ -2,7 +2,7 @@
 
 Record the actual application with a real configured model. The local scripted fixture is for automated plumbing checks and must not be presented as real-model behavior. Never show `.env`, passwords, authorization headers, or approval tokens on screen.
 
-Final artifact: `PagerPilot_walkthrough_demo.mp4`, a caption-guided Walkthrough Demo with all 18 slides, deployment views and security evidence. Piazza #254 welcomes a longer video; #262 requires going over the slides. Before any fresh take, use a prepared isolated stack, check four-service health and verify capture. Label skipped waits and speedups. The remaining sections document the original recovery recording procedure.
+Final artifact: `PagerPilot_walkthrough_demo.mp4` (13:10). It is one live captioned session on an isolated stack, followed by all 18 slides. See `docs/RECORDING_NOTES.md` for how it was recorded. Piazza #254 welcomes a longer video, and #262 requires going over the slides. Before any fresh take, use a prepared isolated stack, check four-service health and verify capture. Label skipped waits. The remaining sections document the original recovery recording procedure.
 
 If the older `pagerpilot` stack is already running, use the isolated real-model overlay. After building the two normal images, set these in Windows PowerShell from the repaired project folder:
 

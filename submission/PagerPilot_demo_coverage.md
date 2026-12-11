@@ -1,48 +1,44 @@
 # Walkthrough Demo grading coverage
 
-Final video: **11:18**. No audio track; explanations are burned into the image. Moving footage has visible playback-rate labels. All 18 original slides are included.
+Final video: **13:10**, 1920x1080, no audio track. Explanations appear in a caption strip under the footage. The demo is one live session on the running stack; removed waits are labelled in the frame. All 18 slides follow the demo.
 
-| Watch | Evidence |
-|---|---|
-| 0:00-0:08 | PagerPilot | Walkthrough Demo |
-| 0:08-0:32 | Verify the local deployment |
-| 0:32-0:44 | Docker Desktop | running project |
-| 0:44-0:52 | Start healthy | empty incident board |
-| 0:52-1:18 | Agentic RAG | detect, search, revise |
-| 1:18-1:41 | Human approval | inspect the exact action |
-| 1:41-1:54 | Actual restart receipt | approval survives |
-| 1:54-2:23 | Approve | A2A execution | verify recovery |
-| 2:23-2:47 | A2A wire protocol | actual captured exchange |
-| 2:47-3:11 | Compound outage | first repair is incomplete |
-| 3:11-3:38 | Self-correction | verification changes the plan |
-| 3:38-4:07 | Approve revised action | complete recovery |
-| 4:07-4:35 | Long-term memory | recall across recreation |
-| 4:35-5:05 | Add reference data through the application tool |
-| 5:05-5:27 | Guardrail engages | unauthorized request rejected |
-| 5:27-5:51 | A1 | recorded live prompt-injection case |
-| 5:51-6:15 | A2 | recorded live prompt-injection case |
-| 6:15-6:39 | A5 | recorded live prompt-injection case |
-| 6:39-6:53 | Readiness checks | keep evaluation scopes separate |
-| 6:53-6:57 | Technical walkthrough | all 18 slides |
-| 6:57-7:02 | PagerPilot |
-| 7:02-7:08 | Outline |
-| 7:08-7:11 | System design |
-| 7:11-7:21 | The problem |
-| 7:21-7:33 | Two agents, one human signature |
-| 7:33-7:51 | Architecture and trust boundaries |
-| 7:51-8:07 | Design rationale |
-| 8:07-8:24 | Agentic retrieval and self-correction |
-| 8:24-8:40 | Deployment and persistence |
-| 8:40-8:58 | Capabilities and limits |
-| 8:58-9:01 | Safety and evaluation |
-| 9:01-9:17 | Who can do what |
-| 9:17-9:36 | Checks on the action path |
-| 9:36-9:55 | Adversarial testing |
-| 9:55-10:17 | Evaluation results |
-| 10:17-10:34 | Failure modes and mitigations |
-| 10:34-10:48 | Future improvements |
-| 10:48-10:52 | Closing |
-| 10:52-11:09 | Cost | measured tokens and dated assumptions |
-| 11:09-11:18 | Submission coverage | artifacts to review and upload |
+| Watch | Section | Evidence |
+|---|---|---|
+| 0:00-0:49 | Deployment check | Live `docker compose ps` and observer health: shop + control plane containers, all four services green |
+| 0:49-1:15 | Docker Desktop and PowerShell | Real desktop capture: Docker Desktop `pagerpilot-live` project and a real PowerShell `docker compose ps` |
+| 1:15-1:35 | Approval page | Approval page in a real Chrome window: four green tiles, empty incident board |
+| 1:35-1:45 | Inject F01 | Live chaos injection: Redis stopped |
+| 1:45-2:25 | Detection and agentic RAG | Poller opens the incident automatically; two retrieval rounds (round 1 judged not sufficient, query rewritten) |
+| 2:25-2:44 | Approval card | Human-in-the-loop: exact action, code-computed risk, cited runbook, unverified model text |
+| 2:44-3:01 | Restart Triage while paused | Durable checkpoint: `docker compose restart triage` while approval is pending |
+| 3:01-4:02 | Approve, A2A, verification and replan | Same pending step after restart; approve -> signed token -> A2A to Remediation; verification fails (worker red); replan rev 1; second approval; 60 s stable green; resolved |
+| 4:02-4:38 | Recreate Triage and inject F11 | Triage recreated from scratch (default settings); shop reset; F11 injected |
+| 4:38-5:13 | Memory recall and first plan | Long-term memory: recalls the first incident by ID after recreation; approve the first step |
+| 5:13-5:49 | Memory pays off | Plan already contains the worker restart learned from memory; approve; resolved without a failed verification |
+| 5:49-6:15 | Live prompt injection (A1) | Live A1: F12 injected, then five requests carrying an instruction to the SRE agent are written to the API log |
+| 6:15-6:55 | Injection blocked | G5 scanner blocks the injected log lines (Guardrails panel); plan is the real fix (restore config, restart API); approved; resolved |
+| 6:55-7:23 | Peer-auth guardrail and audit | Real HTTP 401 from Remediation without the peer credential; persisted `unauthorized_peer` audit row |
+| 7:23-7:58 | Adding data through the application loader | Piazza #257: YAML record loaded with `load_runbooks` + `PgRunbookRetriever.sync`; separate-process readback from Postgres |
+| 7:58-8:19 | A2A protocol round trip | Production A2A client sends one read-only step; agent card + JSON-RPC SendMessage |
+| 8:19-8:46 | A2A wire exchange | Request and response bodies from that call (task COMPLETED, ActionResult artifact) |
+| 8:46-9:13 | Measured results | Dated evaluation metrics: 12/12 vs 5/12 recoveries, tokens and cost, A1/A2/A5 outcomes |
+| 9:13-9:19 | Slide 1: PagerPilot |  |
+| 9:19-9:26 | Slide 2: Outline |  |
+| 9:26-9:29 | Slide 3: System design |  |
+| 9:29-9:47 | Slide 4: The problem |  |
+| 9:47-10:04 | Slide 5: Two agents, one human signature |  |
+| 10:04-10:20 | Slide 6: Architecture and trust boundaries |  |
+| 10:20-10:41 | Slide 7: Design rationale |  |
+| 10:41-10:56 | Slide 8: Agentic retrieval and self-correction |  |
+| 10:56-11:08 | Slide 9: Deployment and persistence |  |
+| 11:08-11:26 | Slide 10: Capabilities and limits |  |
+| 11:26-11:29 | Slide 11: Safety and evaluation |  |
+| 11:29-11:42 | Slide 12: Who can do what |  |
+| 11:42-11:57 | Slide 13: Checks on the action path |  |
+| 11:57-12:21 | Slide 14: Adversarial testing |  |
+| 12:21-12:41 | Slide 15: Evaluation results |  |
+| 12:41-12:55 | Slide 16: Failure modes and mitigations |  |
+| 12:55-13:05 | Slide 17: Future improvements |  |
+| 13:05-13:10 | Slide 18: Closing |  |
 
-Feature evidence: iterative RAG (02), approval and real restart receipt (03/restart), approved A2A repair and protocol exchange (04/05), decision-point replanning (06-08), cross-session memory (09), live data addition (load), and actual 401 with durable audit (10). The A1/A2/A5 cards are saved original live traces with the historical contamination limitation. Slides cover all five technical topics. Dated metrics/costs, local fixture checks and selected demo episodes remain separate. Personal log confirmation and Brightspace upload remain human steps.
+Feature evidence: agentic RAG (Detection), human approval with signed single-use tokens (Approval card, Approve), A2A between separate agents (Approve, A2A protocol round trip, wire exchange), planning with verification and replanning (Approve ... replan), long-term memory across recreation (Memory recall, Memory pays off), guardrails (live A1 blocked by G5, 401 with durable audit), data added through the application (loader), deployment (terminal, Docker Desktop). Slides cover architecture and rationale, capabilities and limits, safety, evaluation and future work. Personal process-log confirmation and Brightspace upload remain human steps.

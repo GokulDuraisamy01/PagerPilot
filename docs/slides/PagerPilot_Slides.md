@@ -111,7 +111,7 @@ style: |
 
 8. Safety model
 9. Guardrails on the action path
-10. Adversarial testing: 7 attacks
+10. Adversarial testing: 3 live injections + 4 security tests
 11. Evaluation results
 12. Failure modes we found
 13. Future improvements

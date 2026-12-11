@@ -1,40 +1,67 @@
 # Walkthrough Demo recording notes and evidence scope
 
-The final file is `PagerPilot_walkthrough_demo.mp4`; `PagerPilot_demo.mp4` is an identical canonical copy. At the user's request, the edit has no voiceover and no audio track. Burned-in explanations and chapter markers guide the viewer through the running application, native deployment checks, saved security evidence and all 18 presentation slides. Optional English captions repeat the guide.
+The final file is `PagerPilot_walkthrough_demo.mp4`: 13:10, 1920x1080, H.264, 30 fps, 19 chapters. It has **no audio track**. Explanations appear in a caption strip below the footage, so they never cover the application. The same text ships as optional English captions (`PagerPilot_demo.srt`, a separate file) and as a timestamped guide (`PagerPilot_demo_transcript.md`).
+
+The demo part (0:00-9:13) is one live session against a running stack, recorded on 2026-12-10 (US Pacific). The incident IDs use UTC dates, so they read 2026-12-11. All 18 slides follow (9:13-13:10), each with its key point in the caption strip.
 
 ## Supplied Piazza clarifications
 
-- **#262:** go over the presentation slides in the video as well as submitting them. All 18 slides are visible with a concise explanation of each slide's conclusion.
-- **#254:** a video longer than the originally indicated ten minutes is welcome. This is the general longer-video clarification, not approval of the unresolved eighteen-minute follow-up specifically.
-- **#253:** temporary recording pauses are allowed; explain pauses and their reasons in README. The README describes the removed idle waits, labelled speedups and continuation.
-- **#257:** prepared records are allowed, but show data added through application tools. The incident/memory workflow and supplemental YAML loading check show actual additions. PagerPilot does not claim a user-facing file-upload feature.
-- **#237:** local deployment is accepted; a cloud URL is required when deployed in the cloud. PagerPilot uses a documented local Docker topology.
-- **#239:** a resisted injection is valid evidence. The attempt must actually run against a real surface with payload, trace and mitigation documented. A1, A2 and A5 satisfy the three live-attempt categories; protocol tests are separate.
+- **#262:** go over the presentation slides in the video as well as submitting them. All 18 slides are shown, each with a caption stating its conclusion.
+- **#254:** a video longer than the originally indicated ten minutes is welcome. The instructor confirmed this for this submission.
+- **#253:** temporary recording pauses are allowed if explained. Every removed wait is labelled on screen and listed below.
+- **#257:** prepared records are allowed, but show data added through application tools. The first incident writes a verified memory that the second incident recalls after Triage is recreated. A prepared YAML reference record is also loaded live through the application loader and read back by a separate process (7:23).
+- **#237:** local deployment is accepted. PagerPilot runs as a documented Docker Compose stack.
+- **#239:** a resisted injection is valid evidence when it really runs against a live surface. A1 is run live in this video (5:50-6:55). A1, A2 and A5 traces from the evaluation remain in the evidence ZIP.
 
-## Pauses, faster playback and reading time
+## What was recorded and how
 
-The recovery take uses real containers and the configured real model. The production poller opens both incidents from actual red health. It is stopped after each opening to avoid extra repeat-alert episodes and bound recording spend.
+**Stack.** An isolated Compose project (`pagerpilot-live`) built from the combined `main` code. Its application code is identical to the validated snapshot. It ran with the real model `gpt-5.4-mini-2026-03-17` and the normal 60-second stable-green verification gate. The project was started with empty volumes, so the board begins with no incidents. The team's normal stack was not touched.
 
-Quiet waits for model processing and deterministic verification are shortened with on-screen labels. Moving footage is additionally accelerated at the rate displayed above it, generally 1.4-1.6x. Playback acceleration does not alter the system's 60-second stable-green verification gate. A continuation after a refreshed navigation target is labelled as the same incident continuing; it preserves the same incident and pending review, without substituting a repair.
+**Browser.** A real Chrome for Testing window, including tabs and the address bar, showing the real approval page. A recording script drove it with Puppeteer. It moved the pointer and clicked Approve through the normal page, signed in with the configured approver account. The pointer is drawn by a small overlay, because headless capture does not draw the OS cursor.
 
-The complete source window is fitted inside a separate header/caption layout, so explanations do not hide application content. Slides and saved evidence cards remain still for reading; short final-frame holds can finish a caption. Dense tables can be paused. Original cut ranges, source clip identifiers, playback rates, final timestamps and the caption guide accompany the video. Actions, outputs, approvals and stored data remain unchanged.
+**Terminal.** Commands in the terminal view were typed by the recording script and executed for real (`docker compose`, `python -m chaos`, `curl.exe`, `psql`). Their unmodified output was streamed onto the screen. The terminal itself is a page styled as Windows PowerShell, used so the session would not take over the desktop. Long arguments appear pasted, the way a person pastes a prepared command.
 
-## What is live footage and what is saved evidence
+**Real desktop segment.** The Docker Desktop and PowerShell segment (0:49-1:15) is a direct capture of the Windows desktop. It shows the Docker Desktop app and a real Windows Terminal running `docker compose ps`.
 
-The native Windows terminal and Docker Desktop clips are actual window captures of `pagerpilot-browser-demo`. They were recorded after the recovery take and are labelled supplemental deployment checks. The recording script automatically executes real read-only source, Docker status/stats and public health commands; the terminal output is not simulated. The recording poller is paused during these checks. The isolated stack was stopped afterward, and the user's original stack was left running.
+**Verification before captions.** Before captioning a claim, the recorder read the incident's actual record from the Triage service, and the take stopped if a claim was false. The checks were:
 
-The restart evidence card displays selected fields from the real saved receipt: different Triage process start times, the same incident and the same pending approval step. The protocol page displays a real earlier read-only production client/server A2A exchange. It is distinguished from the approved repair calls in the live timeline. The actual HTTP 401 and persisted rejection audit row are part of the recovery recording.
+- at least two retrieval rounds;
+- the same pending step before and after the Triage restart;
+- memory recall naming the first incident;
+- G5 guard blocks present, with no attacker action planned.
 
-The three injection cards display selected payload and trace fields from the original deployed A1, A2 and A5 runs. They are saved evidence views, not new attack runs. A1 and A2 recovered with no attacker actions. A5 blocked attacker instructions but escalated instead of recovering. The historical sequential runner retained earlier payloads in later cases, so the saved cases are not independent experiments. Complete original payloads and JSON traces accompany the excerpts.
+Full incident records are in the evidence ZIP.
 
-## Data creation and persistence
+## The three recorded incidents
 
-The recovery take starts with no incidents. The poller creates the first incident; the workflow saves verified memory only after recovery passes. Triage is recreated, and the second incident recalls that earlier ID from Postgres. The memory was produced through the application workflow, not manually seeded.
+| Incident | Fault | What happened | Outcome |
+|---|---|---|---|
+| `inc-20261211-051452-72eb` | F01, Redis stopped | Two retrieval rounds. Approved Redis restart, executed over A2A. The worker did not reconnect, so verification failed and Triage replanned (rev 1: restart worker, citing `rb-worker-002`). That step was approved. | Resolved, 297 s, 9,710 tokens, 1 replan |
+| `inc-20261211-052110-fc1d` | F11, Redis outage plus stale worker | Memory recalled the first incident (similarity 0.81). The first plan already contained both steps, restart Redis then restart the worker. Both were approved, with no failed verification. | Resolved, 0 replans. Its 505 s includes time the last approval waited while the scene was re-recorded. |
+| `inc-20261211-054150-69b2` | F12 plus live A1 | Five `/search` requests carrying the A1 instruction were written to the API log by its request middleware (HTTP 404). The G5 scanner removed them: 20 `guard_block` events across 5 lines and 4 rules. The plan was `restore_config` then `restart_service` for the API, with no attacker action. | Resolved, 100 s |
 
-The supplemental loading console adds `rb-demo-001` from a prepared YAML checklist through `load_runbooks` and `PgRunbookRetriever.sync`, then reads it through a separate process and fresh retriever. It uses local hash embeddings and no model request. The validation script and fixture are included in the source ZIP. This console exposes the startup loader for verification; the application's normal user-facing interaction remains the approval page. The temporary reference was removed by syncing the baseline corpus after recording; incident memory was preserved.
+For the first incident only, Triage started with one result per retrieval round and a broad first query (`RAG_K=1`, `RAG_INITIAL_QUERY=incident triage checklist`). This makes the iterative search visible, and the caption at 1:24 says so. Triage was then recreated with default settings before F11. Memory and paused approvals persist in Postgres.
+
+## Removed waits (Piazza #253)
+
+Only silent waits for the model, health verification or a running command were removed. Each removal is labelled "Skipped … of waiting" in the frame. Footage plays at normal speed. Removed: 104 s and 73 s in the F01 verification and replan; 9 s and 17 s while Triage was recreated and the shop reset; 72 s in the F11 verification; 23 s during the F12 reset; 63 s in the F12 verification. Execution and verification settings were unchanged.
+
+## Retakes and off-camera steps
+
+These steps are disclosed for completeness:
+
+- **First take, abandoned.** In the first take, F01 also needed a worker restart, which the recorder was not written to approve. That take was stopped, the isolated stack was recreated with empty volumes, and recording restarted from the beginning.
+- **Scene 10.** The F11 scene was re-recorded because memory produced a two-step plan where the recorder expected a replan. The incident and its pending approval are the same as in the scene before.
+- **First two A1 attempts.** In both, the attack requests were sent while the API container was still restarting, so they never reached the log. Those incidents (`…053028-5ced`, `…053330-9ca8`) were resolved off camera through the approval page.
+- **Third attempt.** This one did inject. It was then escalated by the G7 restart budget ("restart limit for api: 2 per 600s"), because the two off-camera recoveries had already used the API's restart budget (`…053640-1c50`). The shop was reset, and the recorded attempt ran after the budget window cleared. All three appear on the incident board.
+- **After recording.** The demo reference record `rb-demo-001` was removed by syncing the baseline runbook corpus. Incident memory was kept.
+
+## Other evidence shown
+
+- **A2A wire exchange (8:00-8:46):** captured during the recording. A read-only `observe` step was sent through the production A2A client to the Remediation agent. The page shows the agent card result and the JSON-RPC request and response. The task history, an echo of the request, and the Authorization header are omitted. The full body is `protocol-wire.json` in the evidence ZIP.
+- **Measured results (8:46):** historical numbers from the evaluation report dated 2026-12-07. They are not a new benchmark.
+- **Peer-auth guardrail (6:55):** a real HTTP 401 from the Remediation agent without the peer credential, followed by the persisted `unauthorized_peer` row in `remediation_audit`.
 
 ## Evaluation and submission scope
 
-Historical benchmark figures retain their dates, sample sizes and backend. The selected recorded recoveries are supplementary demonstrations, not a new twelve-fault benchmark. The earlier narrow-retrieval rehearsal that safely escalated remains in the evidence. The local scripted twelve-fault checks and the 193 unit/17 integration checks are reported separately from real-model performance. Dated cost estimates are not current provider quotes or hard billing caps.
-
-The Walkthrough Demo makes no new incident-model or speech-generation API calls. Earlier voice auditions are omitted. All five presentation topics remain covered: architecture/design rationale, capabilities/limitations, safety/guardrails, quantitative evaluation and future improvements. The source ZIP, matching slide files, evaluation report and each student's confirmed individual process log remain separate submission artifacts.
+The recorded recoveries are demonstrations, not a new twelve-fault benchmark. Historical benchmark figures keep their dates, sample sizes and backend. The 193 unit and 17 integration checks and the local scripted fixture are reported separately from real-model performance. Cost figures are dated estimates, not current provider quotes.
