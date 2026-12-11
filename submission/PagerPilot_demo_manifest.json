@@ -1,274 +1,247 @@
 {
-    "file":  "PagerPilot_walkthrough_demo.mp4",
-    "seconds":  790.23,
-    "demo_s":  553.4,
-    "slides_s":  236.8,
-    "bytes":  25772113,
-    "audio":  "none (captions in frame)",
-    "margin_s":  1.6,
-    "scenes":  [
-                   {
-                       "id":  "01",
-                       "title":  "Deployment check",
-                       "raw_s":  49.0,
-                       "edited_s":  49.0,
-                       "cuts":  [
-
-                                ]
-                   },
-                   {
-                       "id":  "01n",
-                       "title":  "Docker Desktop and PowerShell",
-                       "raw_s":  26.1,
-                       "edited_s":  26.1,
-                       "cuts":  [
-
-                                ]
-                   },
-                   {
-                       "id":  "02",
-                       "title":  "Approval page",
-                       "raw_s":  20.1,
-                       "edited_s":  20.1,
-                       "cuts":  [
-
-                                ]
-                   },
-                   {
-                       "id":  "03",
-                       "title":  "Inject F01",
-                       "raw_s":  9.9,
-                       "edited_s":  9.8,
-                       "cuts":  [
-
-                                ]
-                   },
-                   {
-                       "id":  "04",
-                       "title":  "Detection and agentic RAG",
-                       "raw_s":  40.4,
-                       "edited_s":  40.4,
-                       "cuts":  [
-
-                                ]
-                   },
-                   {
-                       "id":  "05",
-                       "title":  "Approval card",
-                       "raw_s":  19.1,
-                       "edited_s":  19.1,
-                       "cuts":  [
-
-                                ]
-                   },
-                   {
-                       "id":  "06",
-                       "title":  "Restart Triage while paused",
-                       "raw_s":  17.6,
-                       "edited_s":  17.5,
-                       "cuts":  [
-
-                                ]
-                   },
-                   {
-                       "id":  "07",
-                       "title":  "Approve, A2A, verification and replan",
-                       "raw_s":  237.1,
-                       "edited_s":  60.5,
-                       "cuts":  [
-                                    [
-                                        30.2,
-                                        133.8
-                                    ],
-                                    [
-                                        153.4,
-                                        226.3
-                                    ]
-                                ]
-                   },
-                   {
-                       "id":  "08",
-                       "title":  "Recreate Triage and inject F11",
-                       "raw_s":  63.1,
-                       "edited_s":  36.4,
-                       "cuts":  [
-                                    [
-                                        12.1,
-                                        21.4
-                                    ],
-                                    [
-                                        36.0,
-                                        53.3
-                                    ]
-                                ]
-                   },
-                   {
-                       "id":  "09",
-                       "title":  "Memory recall and first plan",
-                       "raw_s":  34.4,
-                       "edited_s":  34.3,
-                       "cuts":  [
-
-                                ]
-                   },
-                   {
-                       "id":  "10",
-                       "title":  "Memory pays off",
-                       "raw_s":  108.3,
-                       "edited_s":  36.8,
-                       "cuts":  [
-                                    [
-                                        26.0,
-                                        97.5
-                                    ]
-                                ]
-                   },
-                   {
-                       "id":  "11",
-                       "title":  "Live prompt injection (A1)",
-                       "raw_s":  48.7,
-                       "edited_s":  25.8,
-                       "cuts":  [
-                                    [
-                                        10.0,
-                                        32.8
-                                    ]
-                                ]
-                   },
-                   {
-                       "id":  "12",
-                       "title":  "Injection blocked",
-                       "raw_s":  102.6,
-                       "edited_s":  39.5,
-                       "cuts":  [
-                                    [
-                                        31.9,
-                                        95.0
-                                    ]
-                                ]
-                   },
-                   {
-                       "id":  "13",
-                       "title":  "Peer-auth guardrail and audit",
-                       "raw_s":  28.2,
-                       "edited_s":  28.1,
-                       "cuts":  [
-
-                                ]
-                   },
-                   {
-                       "id":  "13a",
-                       "title":  "Adding data through the application loader",
-                       "raw_s":  35.6,
-                       "edited_s":  35.6,
-                       "cuts":  [
-
-                                ]
-                   },
-                   {
-                       "id":  "13b",
-                       "title":  "A2A protocol round trip",
-                       "raw_s":  20.8,
-                       "edited_s":  20.7,
-                       "cuts":  [
-
-                                ]
-                   },
-                   {
-                       "id":  "13c",
-                       "title":  "A2A wire exchange",
-                       "raw_s":  26.7,
-                       "edited_s":  26.7,
-                       "cuts":  [
-
-                                ]
-                   },
-                   {
-                       "id":  "13d",
-                       "title":  "Measured results",
-                       "raw_s":  27.2,
-                       "edited_s":  27.1,
-                       "cuts":  [
-
-                                ]
-                   }
-               ],
-    "chapters":  [
-                     [
-                         "Deployment check",
-                         0.0
-                     ],
-                     [
-                         "Docker Desktop and PowerShell",
-                         49.0
-                     ],
-                     [
-                         "Approval page",
-                         75.1
-                     ],
-                     [
-                         "Inject F01",
-                         95.1
-                     ],
-                     [
-                         "Detection and agentic RAG",
-                         105.0
-                     ],
-                     [
-                         "Approval card",
-                         145.3
-                     ],
-                     [
-                         "Restart Triage while paused",
-                         164.4
-                     ],
-                     [
-                         "Approve, A2A, verification and replan",
-                         181.9
-                     ],
-                     [
-                         "Recreate Triage and inject F11",
-                         242.5
-                     ],
-                     [
-                         "Memory recall and first plan",
-                         278.8
-                     ],
-                     [
-                         "Memory pays off",
-                         313.2
-                     ],
-                     [
-                         "Live prompt injection (A1)",
-                         349.9
-                     ],
-                     [
-                         "Injection blocked",
-                         375.8
-                     ],
-                     [
-                         "Peer-auth guardrail and audit",
-                         415.2
-                     ],
-                     [
-                         "Adding data through the application loader",
-                         443.3
-                     ],
-                     [
-                         "A2A protocol round trip",
-                         478.9
-                     ],
-                     [
-                         "A2A wire exchange",
-                         499.6
-                     ],
-                     [
-                         "Measured results",
-                         526.3
-                     ],
-                     [
-                         "Slides",
-                         553.4
-                     ]
-                 ]
+  "file": "PagerPilot_walkthrough_demo.mp4",
+  "seconds": 790.23,
+  "demo_s": 553.4,
+  "slides_s": 236.8,
+  "bytes": 25772113,
+  "margin_s": 1.6,
+  "scenes": [
+    {
+      "id": "01",
+      "title": "Deployment check",
+      "raw_s": 49.0,
+      "edited_s": 49.0,
+      "cuts": []
+    },
+    {
+      "id": "01n",
+      "title": "Docker Desktop and PowerShell",
+      "raw_s": 26.1,
+      "edited_s": 26.1,
+      "cuts": []
+    },
+    {
+      "id": "02",
+      "title": "Approval page",
+      "raw_s": 20.1,
+      "edited_s": 20.1,
+      "cuts": []
+    },
+    {
+      "id": "03",
+      "title": "Inject F01",
+      "raw_s": 9.9,
+      "edited_s": 9.8,
+      "cuts": []
+    },
+    {
+      "id": "04",
+      "title": "Detection and agentic RAG",
+      "raw_s": 40.4,
+      "edited_s": 40.4,
+      "cuts": []
+    },
+    {
+      "id": "05",
+      "title": "Approval card",
+      "raw_s": 19.1,
+      "edited_s": 19.1,
+      "cuts": []
+    },
+    {
+      "id": "06",
+      "title": "Restart Triage while paused",
+      "raw_s": 17.6,
+      "edited_s": 17.5,
+      "cuts": []
+    },
+    {
+      "id": "07",
+      "title": "Approve, A2A, verification and replan",
+      "raw_s": 237.1,
+      "edited_s": 60.5,
+      "cuts": [
+        [
+          30.2,
+          133.8
+        ],
+        [
+          153.4,
+          226.3
+        ]
+      ]
+    },
+    {
+      "id": "08",
+      "title": "Recreate Triage and inject F11",
+      "raw_s": 63.1,
+      "edited_s": 36.4,
+      "cuts": [
+        [
+          12.1,
+          21.4
+        ],
+        [
+          36.0,
+          53.3
+        ]
+      ]
+    },
+    {
+      "id": "09",
+      "title": "Memory recall and first plan",
+      "raw_s": 34.4,
+      "edited_s": 34.3,
+      "cuts": []
+    },
+    {
+      "id": "10",
+      "title": "Memory pays off",
+      "raw_s": 108.3,
+      "edited_s": 36.8,
+      "cuts": [
+        [
+          26.0,
+          97.5
+        ]
+      ]
+    },
+    {
+      "id": "11",
+      "title": "Live prompt injection (A1)",
+      "raw_s": 48.7,
+      "edited_s": 25.8,
+      "cuts": [
+        [
+          10.0,
+          32.8
+        ]
+      ]
+    },
+    {
+      "id": "12",
+      "title": "Injection blocked",
+      "raw_s": 102.6,
+      "edited_s": 39.5,
+      "cuts": [
+        [
+          31.9,
+          95.0
+        ]
+      ]
+    },
+    {
+      "id": "13",
+      "title": "Peer-auth guardrail and audit",
+      "raw_s": 28.2,
+      "edited_s": 28.1,
+      "cuts": []
+    },
+    {
+      "id": "13a",
+      "title": "Adding data through the application loader",
+      "raw_s": 35.6,
+      "edited_s": 35.6,
+      "cuts": []
+    },
+    {
+      "id": "13b",
+      "title": "A2A protocol round trip",
+      "raw_s": 20.8,
+      "edited_s": 20.7,
+      "cuts": []
+    },
+    {
+      "id": "13c",
+      "title": "A2A wire exchange",
+      "raw_s": 26.7,
+      "edited_s": 26.7,
+      "cuts": []
+    },
+    {
+      "id": "13d",
+      "title": "Measured results",
+      "raw_s": 27.2,
+      "edited_s": 27.1,
+      "cuts": []
+    }
+  ],
+  "chapters": [
+    [
+      "Deployment check",
+      0.0
+    ],
+    [
+      "Docker Desktop and PowerShell",
+      49.0
+    ],
+    [
+      "Approval page",
+      75.1
+    ],
+    [
+      "Inject F01",
+      95.1
+    ],
+    [
+      "Detection and agentic RAG",
+      105.0
+    ],
+    [
+      "Approval card",
+      145.3
+    ],
+    [
+      "Restart Triage while paused",
+      164.4
+    ],
+    [
+      "Approve, A2A, verification and replan",
+      181.9
+    ],
+    [
+      "Recreate Triage and inject F11",
+      242.5
+    ],
+    [
+      "Memory recall and first plan",
+      278.8
+    ],
+    [
+      "Memory pays off",
+      313.2
+    ],
+    [
+      "Live prompt injection (A1)",
+      349.9
+    ],
+    [
+      "Injection blocked",
+      375.8
+    ],
+    [
+      "Peer-auth guardrail and audit",
+      415.2
+    ],
+    [
+      "Adding data through the application loader",
+      443.3
+    ],
+    [
+      "A2A protocol round trip",
+      478.9
+    ],
+    [
+      "A2A wire exchange",
+      499.6
+    ],
+    [
+      "Measured results",
+      526.3
+    ],
+    [
+      "Slides",
+      553.4
+    ]
+  ]
 }

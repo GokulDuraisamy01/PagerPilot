@@ -4,8 +4,6 @@
   "resolution": "1920x1080",
   "codec": "H.264",
   "fps": 30,
-  "audio_streams": 0,
-  "explanations": "caption strip below the footage; optional SRT supplied separately",
   "decoded_without_errors": true,
   "chapters": 19,
   "slides": 18,

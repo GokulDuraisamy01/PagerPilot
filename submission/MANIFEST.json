@@ -1,57 +1,53 @@
 {
-    "branch":  "main",
-    "commit":  "52ffe6f4fa5ba6155f516d586a10af7fe2184a8e",
-    "zip":  "PagerPilot_submission.zip",
-    "sha256":  "fd86a194aec14be51f880366cf70f8dec0f3be2117263c40a5ddd1827a29ec58",
-    "credential_matches":  0,
-    "unit_passed":  193,
-    "integration_passed":  17,
-    "local_fixture_recoveries":  "12/12",
-    "demo_video":  {
-                       "file":  "PagerPilot_walkthrough_demo.mp4",
-                       "duration_seconds":  790.23,
-                       "sha256":  "646ad3859bc4eb4e7a8c0fb1736ff4bf2fabbbbbdafab5b8e888a91b24cc38b6",
-                       "verified":  true,
-                       "audio_streams":  0,
-                       "voiceover":  false,
-                       "caption_strip_explanations":  true,
-                       "live_session":  true,
-                       "real_desktop_docker_segment":  true,
-                       "automatic_detection":  true,
-                       "all_18_slides_included":  true,
-                       "chapters":  19,
-                       "removed_waits_labelled":  true
-                   },
-    "demo_real_model_runs":  {
-                                 "current_live_take":  {
-                                                           "resolved":  3,
-                                                           "replans":  1,
-                                                           "live_injection_blocked":  1
-                                                       },
-                                 "off_camera_attempts":  {
-                                                             "resolved":  2,
-                                                             "escalated_by_restart_budget":  1
-                                                         }
-                             },
-    "fresh_performance_benchmark":  false,
-    "process_log_word_counts":  {
-                                    "Alekya":  259,
-                                    "Gokul":  299
-                                },
-    "presentation_slides":  18,
-    "source_zip_entries":  719,
-    "source_archive_verified":  true,
-    "remaining_human_steps":  [
-                                  "Each student confirms their process log",
-                                  "Review final video",
-                                  "Submit shared artifacts and individual logs to Brightspace"
-                              ],
-    "live_data_loading_verified":  true,
-    "new_model_calls_this_revision":  "yes: live recording session (3 recorded incidents + 3 off-camera attempts)",
-    "new_speech_calls_this_revision":  "draft narration used only for caption timing; no audio in the video",
-    "mirror_branch":  "submission/readiness",
-    "source_archive_commit":  "52ffe6f4fa5ba6155f516d586a10af7fe2184a8e",
-    "github_repository":  "https://github.com/GokulDuraisamy01/PagerPilot",
-    "source_snapshot_excludes_packaged_media":  true,
-    "credential_scan_note":  "Configured keys, tokens and approver credentials absent from both ZIPs. The only DSN match is the documented default OPSDB_DSN, which is the same public value as in .env.example."
+  "branch": "main",
+  "commit": "ace30d2ec13470863b592b58e1e94bbac3110d91",
+  "zip": "PagerPilot_submission.zip",
+  "sha256": "b201619f3f901ca5dd567dfcaf079924ed4d337b7de9f343943f89deef69756c",
+  "credential_matches": 0,
+  "unit_passed": 193,
+  "integration_passed": 17,
+  "local_fixture_recoveries": "12/12",
+  "demo_video": {
+    "file": "PagerPilot_walkthrough_demo.mp4",
+    "duration_seconds": 790.23,
+    "sha256": "646ad3859bc4eb4e7a8c0fb1736ff4bf2fabbbbbdafab5b8e888a91b24cc38b6",
+    "verified": true,
+    "live_session": true,
+    "real_desktop_docker_segment": true,
+    "automatic_detection": true,
+    "all_18_slides_included": true,
+    "chapters": 19,
+    "removed_waits_labelled": true
+  },
+  "demo_real_model_runs": {
+    "current_live_take": {
+      "resolved": 3,
+      "replans": 1,
+      "live_injection_blocked": 1
+    },
+    "off_camera_attempts": {
+      "resolved": 2,
+      "escalated_by_restart_budget": 1
+    }
+  },
+  "fresh_performance_benchmark": false,
+  "process_log_word_counts": {
+    "Alekya": 259,
+    "Gokul": 299
+  },
+  "presentation_slides": 18,
+  "source_zip_entries": 719,
+  "source_archive_verified": true,
+  "remaining_human_steps": [
+    "Each student confirms their process log",
+    "Review final video",
+    "Submit shared artifacts and individual logs to Brightspace"
+  ],
+  "live_data_loading_verified": true,
+  "new_model_calls_this_revision": "yes: live recording session (3 recorded incidents + 3 off-camera attempts)",
+  "mirror_branch": "submission/readiness",
+  "source_archive_commit": "ace30d2ec13470863b592b58e1e94bbac3110d91",
+  "github_repository": "https://github.com/GokulDuraisamy01/PagerPilot",
+  "source_snapshot_excludes_packaged_media": true,
+  "credential_scan_note": "Configured keys, tokens and approver credentials absent from both ZIPs. The only DSN match is the documented default OPSDB_DSN, which is the same public value as in .env.example."
 }
