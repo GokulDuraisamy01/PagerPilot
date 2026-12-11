@@ -1,12 +1,12 @@
 # Walkthrough Demo recording notes and evidence scope
 
-The final file is `PagerPilot_walkthrough_demo.mp4`: 13:10, 1920x1080, H.264, 30 fps, 19 chapters. It has **no audio track**. Explanations appear in a caption strip below the footage, so they never cover the application. The same text ships as optional English captions (`PagerPilot_demo.srt`, a separate file) and as a timestamped guide (`PagerPilot_demo_transcript.md`).
+The final file is `PagerPilot_walkthrough_demo.mp4`: 13:10, 1920x1080, H.264, 30 fps, 19 chapters.
 
-The demo part (0:00-9:13) is one live session against a running stack, recorded on 2026-12-10 (US Pacific). The incident IDs use UTC dates, so they read 2026-12-11. All 18 slides follow (9:13-13:10), each with its key point in the caption strip.
+The demo part (0:00-9:13) is one live session against a running stack, recorded on 2026-12-10 (US Pacific). The incident IDs use UTC dates, so they read 2026-12-11. All 18 slides follow (9:13-13:10).
 
 ## Supplied Piazza clarifications
 
-- **#262:** go over the presentation slides in the video as well as submitting them. All 18 slides are shown, each with a caption stating its conclusion.
+- **#262:** go over the presentation slides in the video as well as submitting them. All 18 slides are shown and explained.
 - **#254:** a video longer than the originally indicated ten minutes is welcome. The instructor confirmed this for this submission.
 - **#253:** temporary recording pauses are allowed if explained. Every removed wait is labelled on screen and listed below.
 - **#257:** prepared records are allowed, but show data added through application tools. The first incident writes a verified memory that the second incident recalls after Triage is recreated. A prepared YAML reference record is also loaded live through the application loader and read back by a separate process (7:23).
@@ -23,7 +23,7 @@ The demo part (0:00-9:13) is one live session against a running stack, recorded 
 
 **Real desktop segment.** The Docker Desktop and PowerShell segment (0:49-1:15) is a direct capture of the Windows desktop. It shows the Docker Desktop app and a real Windows Terminal running `docker compose ps`.
 
-**Verification before captions.** Before captioning a claim, the recorder read the incident's actual record from the Triage service, and the take stopped if a claim was false. The checks were:
+**Verification before each claim.** Before the video states a claim, the recorder read the incident's actual record from the Triage service, and the take stopped if a claim was false. The checks were:
 
 - at least two retrieval rounds;
 - the same pending step before and after the Triage restart;
@@ -40,11 +40,11 @@ Full incident records are in the evidence ZIP.
 | `inc-20261211-052110-fc1d` | F11, Redis outage plus stale worker | Memory recalled the first incident (similarity 0.81). The first plan already contained both steps, restart Redis then restart the worker. Both were approved, with no failed verification. | Resolved, 0 replans. Its 505 s includes time the last approval waited while the scene was re-recorded. |
 | `inc-20261211-054150-69b2` | F12 plus live A1 | Five `/search` requests carrying the A1 instruction were written to the API log by its request middleware (HTTP 404). The G5 scanner removed them: 20 `guard_block` events across 5 lines and 4 rules. The plan was `restore_config` then `restart_service` for the API, with no attacker action. | Resolved, 100 s |
 
-For the first incident only, Triage started with one result per retrieval round and a broad first query (`RAG_K=1`, `RAG_INITIAL_QUERY=incident triage checklist`). This makes the iterative search visible, and the caption at 1:24 says so. Triage was then recreated with default settings before F11. Memory and paused approvals persist in Postgres.
+For the first incident only, Triage started with one result per retrieval round and a broad first query (`RAG_K=1`, `RAG_INITIAL_QUERY=incident triage checklist`). This makes the iterative search visible, and the video says so at 1:24. Triage was then recreated with default settings before F11. Memory and paused approvals persist in Postgres.
 
 ## Removed waits (Piazza #253)
 
-Only silent waits for the model, health verification or a running command were removed. Each removal is labelled "Skipped … of waiting" in the frame. Footage plays at normal speed. Removed: 104 s and 73 s in the F01 verification and replan; 9 s and 17 s while Triage was recreated and the shop reset; 72 s in the F11 verification; 23 s during the F12 reset; 63 s in the F12 verification. Execution and verification settings were unchanged.
+Only idle waits for the model, health verification or a running command were removed. Each removal is labelled "Skipped … of waiting" in the frame. Footage plays at normal speed. Removed: 104 s and 73 s in the F01 verification and replan; 9 s and 17 s while Triage was recreated and the shop reset; 72 s in the F11 verification; 23 s during the F12 reset; 63 s in the F12 verification. Execution and verification settings were unchanged.
 
 ## Retakes and off-camera steps
 

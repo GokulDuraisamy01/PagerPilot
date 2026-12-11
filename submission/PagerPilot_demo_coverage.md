@@ -1,6 +1,6 @@
 # Walkthrough Demo grading coverage
 
-Final video: **13:10**, 1920x1080, no audio track. Explanations appear in a caption strip under the footage. The demo is one live session on the running stack; removed waits are labelled in the frame. All 18 slides follow the demo.
+Final video: **13:10**, 1920x1080. The demo is one live session on the running stack; removed waits are labelled in the frame. All 18 slides follow the demo.
 
 | Watch | Section | Evidence |
 |---|---|---|

@@ -20,7 +20,7 @@ The completed combined application is on **main**, mirrored to **submission/read
 - [Source ZIP](https://github.com/GokulDuraisamy01/PagerPilot/blob/main/submission/PagerPilot_submission.zip) · [timestamped video coverage](https://github.com/GokulDuraisamy01/PagerPilot/blob/main/submission/PagerPilot_demo_coverage.md) · [recording evidence](https://github.com/GokulDuraisamy01/PagerPilot/blob/main/submission/PagerPilot_demo_evidence.zip).
 - Individual logs: [Alekya](https://github.com/GokulDuraisamy01/PagerPilot/blob/main/submission/Alekya/PROCESS_LOG.md) and [Gokul](https://github.com/GokulDuraisamy01/PagerPilot/blob/main/submission/Gokul/PROCESS_LOG.md). Each student must confirm their own account before academic submission.
 
-The video has no audio track. Explanations appear in a caption strip under the footage. Removed waits are labelled in the frame and listed in the [recording notes](docs/RECORDING_NOTES.md). The source ZIP is a reproducible snapshot of the code/documentation commit identified in its `SOURCE_COMMIT.txt`; media and the packaged ZIP are added in a separate artifact commit to avoid a self-containing archive.
+Removed waits are labelled in the frame and listed in the [recording notes](docs/RECORDING_NOTES.md). The source ZIP is a reproducible snapshot of the code/documentation commit identified in its `SOURCE_COMMIT.txt`; media and the packaged ZIP are added in a separate artifact commit to avoid a self-containing archive.
 
 
 > **Submission readiness:** final branches consolidated; audit regressions repaired. Start with [the checklist](docs/SUBMISSION_CHECKLIST.md), [repair/validation notes](docs/READINESS_CHANGES.md), and [the demo script](docs/DEMO_SCRIPT.md). Historical model results below are unchanged; local scripted validation is reported separately.
@@ -202,9 +202,9 @@ Line numbers refer to the `main` branch; each range spans the whole function or 
 
 ## Submission recording and Piazza clarifications
 
-The final recording is `PagerPilot_walkthrough_demo.mp4` (13:10, no audio track). It is one live session on a running stack, using the real model and the normal 60-second stable-green gate, followed by all 18 slides. Explanations appear in a caption strip under the footage. Piazza #262 requires going over the slides. #254 welcomes a recording longer than the original ten-minute indication, which the instructor confirmed for this submission.
+The final recording is `PagerPilot_walkthrough_demo.mp4` (13:10). It is one live session on a running stack, using the real model and the normal 60-second stable-green gate, followed by all 18 slides. Piazza #262 requires going over the slides. #254 welcomes a recording longer than the original ten-minute indication, which the instructor confirmed for this submission.
 
-**Recording pauses (Piazza #253).** Only silent waits for the model, health verification or a running command were removed. Each removal is labelled "Skipped … of waiting" in the frame, and footage plays at normal speed. Execution and verification settings were unchanged. Retakes and off-camera steps are listed in the [recording notes](docs/RECORDING_NOTES.md).
+**Recording pauses (Piazza #253).** Only idle waits for the model, health verification or a running command were removed. Each removal is labelled "Skipped … of waiting" in the frame, and footage plays at normal speed. Execution and verification settings were unchanged. Retakes and off-camera steps are listed in the [recording notes](docs/RECORDING_NOTES.md).
 
 **Loading data (Piazza #257).** The session begins with no incidents. The production poller opens the first incident, recovery saves its verified memory, and the next incident recalls that ID after Triage is recreated. A prepared YAML reference is also loaded live through the application's loader and indexer, and a separate process reads it back. See the [validation script](evals/validation/data_loading.py), [fixture](evals/validation/fixtures/recording_checklist.yaml) and [recording notes](docs/RECORDING_NOTES.md).
 

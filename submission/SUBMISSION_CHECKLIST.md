@@ -9,7 +9,7 @@ The final application and deliverables are published on `main`, mirrored to `sub
 - [x] Enforceable safety boundaries, adversarial traces, quantitative evaluation report and cost analysis.
 - [x] Technical presentation: 18 slides covering all five required topics. See `docs/slides/`.
 - [x] Update the presentation against `READINESS_CHANGES.md`; regenerate matching PDF and PowerPoint exports and inspect the PDF rendering.
-- [x] Record the live full-Chrome demonstration and a caption-guided walkthrough of all 18 slides. Piazza #262 requires discussing the slides; #254 welcomes a longer video.
+- [x] Record the live full-Chrome demonstration and a walkthrough of all 18 slides. Piazza #262 requires discussing the slides; #254 welcomes a longer video.
 - [x] Show all five claimed features actually triggering and one guardrail rejection in the recording.
 - [x] Show new data added through the application loader and read back through a separate process; explain recording pauses in README as required by Piazza #253/#257.
 - [ ] Confirm the final artifact/branch and video link in the Brightspace submission.
@@ -34,4 +34,4 @@ One incident is processed at a time. Scanner rules are heuristic. Memory embeddi
 
 ## Final recording
 
-Submit `PagerPilot_walkthrough_demo.mp4` (13:10, no audio track; explanations in a caption strip under the footage). It is one live session on the running stack, followed by all 18 slides. It covers deployment (terminal and Docker Desktop), three real-model recoveries with replanning and memory recall, a live A1 prompt injection blocked by the G5 scanner, a 401 with its durable audit row, live reference loading, the A2A wire exchange and the measured results. Removed waits are labelled in the frame. Recording notes, a timestamped coverage map, captions and complete trace evidence accompany it. Each student must still confirm their personal process log, and the artifacts must be uploaded to Brightspace.
+Submit `PagerPilot_walkthrough_demo.mp4` (13:10). It is one live session on the running stack, followed by all 18 slides. It covers deployment (terminal and Docker Desktop), three real-model recoveries with replanning and memory recall, a live A1 prompt injection blocked by the G5 scanner, a 401 with its durable audit row, live reference loading, the A2A wire exchange and the measured results. Removed waits are labelled in the frame. Recording notes, a timestamped coverage map and complete trace evidence accompany it. Each student must still confirm their personal process log, and the artifacts must be uploaded to Brightspace.

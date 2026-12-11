@@ -12,7 +12,7 @@ The combined working application is on [main](../README.md), mirrored to `submis
 | Gokul's individual log | [PROCESS_LOG.md](Gokul/PROCESS_LOG.md) | 299 words including headings; personal confirmation required |
 
 To download the video directly, use [the MP4 download](https://github.com/GokulDuraisamy01/PagerPilot/raw/refs/heads/main/submission/PagerPilot_walkthrough_demo.mp4).
-It has no audio track. A caption strip under the footage and 19 chapters guide the walkthrough.
+19 chapters mark the sections of the walkthrough.
 
 ## Package checklist
 
@@ -31,7 +31,6 @@ It has no audio track. A caption strip under the footage and 19 chapters guide t
 - [Recording/editing notes and Piazza mappings](PagerPilot_demo_notes.md)
 - [Recording evidence ZIP](PagerPilot_demo_evidence.zip): incident records, A2A wire capture and recording scripts
 - [Video verification](PagerPilot_demo_verification.json) and [package manifest](MANIFEST.json)
-- [Caption guide with timestamps](PagerPilot_demo_transcript.md) and [optional captions](PagerPilot_demo.srt)
 - [Readiness validation](VALIDATION.md): 193 unit and 17 integration tests; the 12-fault local scripted fixture is separate from real-model performance.
 
 The source ZIP identifies its source snapshot commit. The packaged video/archive files are added in a following artifact commit, avoiding a recursive ZIP. Application code remains identical to the validated combined snapshot; subsequent changes concern documentation and packaging. Historical model results and selected recording episodes are not a new twelve-fault benchmark. The original attack runner's case-isolation limitation remains disclosed.
